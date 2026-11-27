@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObject } from 'react';
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
-import * as opentype from 'opentype.js';
+import * as opentype from '../lib/opentype';
 import { fetchFontData } from '../lib/api';
 import { measureXHeight } from '../lib/glyphMeasures';
 import { COMPARE_MAX, entryKey, parseCompareParam, type CompareRef } from '../lib/compareEntries';

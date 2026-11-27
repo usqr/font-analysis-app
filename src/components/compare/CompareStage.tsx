@@ -1,4 +1,5 @@
 import { fontScales, spreadLabels } from '../../lib/compareLayout';
+import { layoutText } from '../../lib/textLayout';
 import type { ComparedFont } from './types';
 
 const GUT = 120;      // left gutter for the guide labels
@@ -25,7 +26,7 @@ export function CompareStage({ fonts, text, size, normalize, width }: {
   const base = Math.round(PAD + top);
   const H = Math.ceil(base + bottom + PAD);
   // opentype.js measures the default instance. A heavier weight is wider, so keep a margin.
-  const textW = Math.max(...fonts.map((f, i) => f.font.getAdvanceWidth(text, f.upm * ks[i]) * 1.15));
+  const textW = Math.max(...fonts.map((f, i) => layoutText(f.font, text).advance * ks[i] * 1.15));
   const W = Math.ceil(Math.max(width - 40, GUT + 16 + textW + 24));
   const ref = fonts[0];
   const labels = spreadLabels(GUIDE_NAMES.map(([key, name]) => ({ name, y: key === 'base' ? base : base - ref[key] * ks[0] })), LABEL_GAP);

@@ -14,6 +14,9 @@ declare module 'opentype.js' {
     getAdvanceWidth(text: string, fontSize: number, options?: object): number;
     stringToGlyphs(str: string): Glyph[];
     tables: Record<string, any>;
+    getKerningValue(left: Glyph | number, right: Glyph | number): number;
+    /** Set for variable fonts (opentype.js 2). */
+    variation?: { getTransform(glyph: Glyph, coords: Record<string, number>): Glyph };
   }
 
   export interface Glyph {
@@ -21,6 +24,7 @@ declare module 'opentype.js' {
     unicode: number;
     index: number;
     advanceWidth: number | undefined;
+    leftSideBearing?: number;
     xMin: number;
     yMin: number;
     xMax: number;
@@ -40,12 +44,14 @@ declare module 'opentype.js' {
 
   export interface Path {
     commands: PathCommand[];
+    unitsPerEm?: number;
+    extend(pathOrCommands: Path | PathCommand[]): void;
     fill: string | null;
     stroke: string | null;
     strokeWidth: number;
     draw(ctx: CanvasRenderingContext2D): void;
     getBoundingBox(): BoundingBox;
-    toPathData(decimalPlaces?: number): string;
+    toPathData(options?: number | { decimalPlaces?: number; optimize?: boolean; flipY?: boolean }): string;
     toSVG(options?: object): string;
   }
 
@@ -56,6 +62,12 @@ declare module 'opentype.js' {
     | { type: 'C'; x: number; y: number; x1: number; y1: number; x2: number; y2: number }
     | { type: 'Z' };
 
+  export const Path: { new (): Path };
   export function parse(buffer: ArrayBuffer, options?: object): Font;
   export function load(url: string, callback?: (err: Error | null, font?: Font) => void): Promise<Font>;
+}
+
+// The ESM build of opentype.js 2 (see src/lib/opentype.ts).
+declare module 'opentype.js/dist/opentype.mjs' {
+  export * from 'opentype.js';
 }

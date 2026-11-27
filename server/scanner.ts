@@ -1,10 +1,12 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
-import * as opentype from 'opentype.js';
+import * as opentype from '../src/lib/opentype.js';
 import { decompress as woff2Decompress } from 'wawoff2';
 import type { StoredFont, FontMetrics, FontCategory, FontSource, GlyphSvg, FullAnalysis } from './database.js';
 import type { ProportionsResult, SpacingResult } from '../src/types/index.js';
+import { glyphCommands } from '../src/lib/glyphPath.js';
+import { layoutText } from '../src/lib/textLayout.js';
 import { measureContrast, measureFillRatio, measureWeight, measureXHeight } from '../src/lib/glyphMeasures.js';
 
 const FONT_EXTENSIONS = new Set(['.ttf', '.otf', '.woff', '.woff2']);
@@ -290,8 +292,7 @@ function detectSerifFromGlyph(font: opentype.Font): 'serif' | 'sans-serif' | nul
   const gH = bb.y2 - bb.y1;
   if (gW === 0 || gH === 0) return null;
 
-  const p = iGlyph.getPath(0, 0, font.unitsPerEm);
-  const cmds = p.commands as PathCmd[];
+  const cmds = glyphCommands(iGlyph, 0, 0, font.unitsPerEm) as PathCmd[];
   const pts = flattenCommands(cmds);
   if (pts.length < 4) return null;
 
@@ -452,8 +453,9 @@ export function extractGlyphSvgs(font: opentype.Font): Record<string, GlyphSvg> 
     try {
       const glyph = font.charToGlyph(ch);
       if (!glyph || glyph.index === 0) continue;
-      const p = glyph.getPath(0, 0, font.unitsPerEm);
-      const d = p.toPathData(2);
+      const p = new opentype.Path();
+      p.extend(glyphCommands(glyph, 0, 0, font.unitsPerEm));
+      const d = p.toPathData({ decimalPlaces: 2, optimize: false, flipY: false });
       if (!d || d.length === 0) continue;
       result[ch] = { d, advWidth: glyph.advanceWidth ?? 0 };
     } catch { /* skip broken glyphs */ }
@@ -477,7 +479,7 @@ export function computeFullAnalysis(font: opentype.Font): FullAnalysis {
   const mGlyph = font.charToGlyph('M');
   if (mGlyph && mGlyph.index !== 0 && (mGlyph.advanceWidth ?? 0) > 0) {
     const testStr = 'Hamburgerfonsz';
-    const totalAdv = font.getAdvanceWidth(testStr, font.unitsPerEm);
+    const totalAdv = layoutText(font, testStr).advance;
     const mAdv = mGlyph.advanceWidth!;
     spacing = { testString: testStr, totalAdvanceWidth: totalAdv, mAdvanceWidth: mAdv, ratio: totalAdv / mAdv, charCount: testStr.length, avgCharWidth: totalAdv / testStr.length };
   }

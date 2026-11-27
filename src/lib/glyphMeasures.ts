@@ -7,6 +7,8 @@ import type { Font, Glyph } from 'opentype.js';
 import type { ContrastResult, WeightResult, XHeightResult } from '../types/index.js';
 import { rasterizePath, filledArea, type PathCmd } from './glyphRaster.js';
 import { measureStrokeContrast } from './strokeContrast.js';
+import { glyphCommands } from './glyphPath.js';
+import { baseFontOf } from './fontInstance.js';
 
 /** Grid cells per em for the fill area. Area error is far below 1%. */
 const FILL_CELLS_PER_EM = 400;
@@ -19,7 +21,7 @@ function realGlyph(font: Font, char: string): Glyph | null {
 }
 
 function commandsOf(font: Font, g: Glyph): PathCmd[] {
-  return g.getPath(0, 0, font.unitsPerEm).commands as PathCmd[];
+  return glyphCommands(g, 0, 0, font.unitsPerEm) as PathCmd[];
 }
 
 /** A scan asks for the "o" contrast two times (metrics and analysis); measure it once. */
@@ -81,13 +83,29 @@ function os2Height(font: Font, key: 'sxHeight' | 'sCapHeight', min: number, max:
 }
 
 /**
+ * A height that the font declares in OS/2, or else the top of the first
+ * flat-topped glyph. For an instance of a variable font (see `fontAt`), the
+ * OS/2 value is for the default instance only: the result is that value plus
+ * the change of the glyph top at the instance.
+ */
+function declaredHeight(font: Font, key: 'sxHeight' | 'sCapHeight', range: [number, number], chars: string[]): number | null {
+  const base = baseFontOf(font);
+  const declared = os2Height(base, key, range[0], range[1]);
+  if (declared === null) return glyphTop(font, chars);
+  if (base === font) return declared;
+  const top = glyphTop(font, chars);
+  const baseTop = glyphTop(base, chars);
+  return top !== null && baseTop !== null ? declared + top - baseTop : declared;
+}
+
+/**
  * X-height and cap height. The OS/2 values come first: they are the values of
  * the designer, and script or swash glyphs ("x", "T") do not change them.
  * If the font does not set them, the top of flat-topped glyphs is used.
  */
 export function measureXHeight(font: Font): XHeightResult | null {
-  const xHeight = os2Height(font, 'sxHeight', 0.2, 0.9) ?? glyphTop(font, ['x', 'z', 'v']);
-  const capHeight = os2Height(font, 'sCapHeight', 0.3, 1.2) ?? glyphTop(font, ['H', 'I', 'T']);
+  const xHeight = declaredHeight(font, 'sxHeight', [0.2, 0.9], ['x', 'z', 'v']);
+  const capHeight = declaredHeight(font, 'sCapHeight', [0.3, 1.2], ['H', 'I', 'T']);
   if (!xHeight || !capHeight) return null;
   const upm = font.unitsPerEm;
   return {

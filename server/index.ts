@@ -3,7 +3,7 @@ import cors from 'cors';
 import fs from 'node:fs';
 import path from 'node:path';
 import { execFile } from 'node:child_process';
-import * as opentype from 'opentype.js';
+import * as opentype from '../src/lib/opentype.js';
 import {
   readDatabase, writeDatabase, mergeFonts, deduplicateFonts, clearAllFontData,
   readFontPaths, writeFontPaths,

@@ -1,5 +1,5 @@
 import { useCallback, useState, type CSSProperties, type DragEvent } from 'react';
-import * as opentype from 'opentype.js';
+import * as opentype from '../lib/opentype';
 import { decompress as woff2Decompress } from 'wawoff2';
 import type { FontData, SampleFont } from '../types';
 import { SAMPLE_FONTS, sampleFontUrl } from '../lib/sampleFonts';

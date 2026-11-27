@@ -1,4 +1,6 @@
 import type { Font, Glyph, PathCommand } from 'opentype.js';
+import { glyphCommands } from './glyphPath';
+import { layoutText } from './textLayout';
 
 const GLYPH_FILL = '#ffffff';
 const GLYPH_ALPHA = 0.65;
@@ -28,9 +30,8 @@ export function drawGlyph(
   fontSize: number,
   outline?: GlyphOutline,
 ) {
-  const path = glyph.getPath(x, y, fontSize);
   ctx.save();
-  tracePath(ctx, path.commands);
+  tracePath(ctx, glyphCommands(glyph, x, y, fontSize));
   if (outline) {
     ctx.fillStyle = outline.fill;
     ctx.fill('evenodd');
@@ -53,12 +54,14 @@ export function drawTextPath(
   y: number,
   fontSize: number,
 ) {
-  const path = font.getPath(text, x, y, fontSize);
+  const scale = fontSize / font.unitsPerEm;
   ctx.save();
   ctx.globalAlpha = GLYPH_ALPHA;
   ctx.fillStyle = GLYPH_FILL;
-  tracePath(ctx, path.commands);
-  ctx.fill();
+  for (const { glyph, x: gx } of layoutText(font, text).glyphs) {
+    tracePath(ctx, glyphCommands(glyph, x + gx * scale, y, fontSize));
+    ctx.fill();
+  }
   ctx.restore();
 }
 
