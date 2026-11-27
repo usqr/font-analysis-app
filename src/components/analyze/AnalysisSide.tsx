@@ -1,5 +1,6 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { FontData, VariableAxis } from '../../types';
+import { variationSettings, type AxisValues } from '../../lib/fontInstance';
 import { getAxisInfo } from '../../lib/axisDescriptions';
 import { pctOf, signedInt } from '../../lib/format';
 import { OTF_FEATURE_NAMES } from '../../lib/otfFeatures';
@@ -18,16 +19,21 @@ function Section({ id, title, count, children }: { id: string; title: string; co
   );
 }
 
-/** Sliders for the axes of a variable font. A new list of axes (a new font) resets the values. */
-function AxisControls({ axes, previewFamily }: { axes: VariableAxis[]; previewFamily: string | null }) {
-  const [state, setState] = useState<{ axes: VariableAxis[]; values: Record<string, number> }>({ axes, values: {} });
-  if (state.axes !== axes) setState({ axes, values: {} });
-  const { values } = state;
-  const setValue = (tag: string, v: number) => setState((s) => ({ ...s, values: { ...s.values, [tag]: v } }));
-  const settings = Object.entries(values).map(([t, v]) => `'${t}' ${v}`).join(', ');
+/** The axes of a variable font, their values, and the callbacks that change them. */
+export interface AxisState {
+  list: VariableAxis[];
+  values: AxisValues;
+  onChange: (tag: string, value: number) => void;
+  onReset: () => void;
+}
+
+/** Sliders for the axes of a variable font. The values change the analysis and the views of all tabs. */
+/** The axis sliders. The side panel and the glyph tab show them. */
+export function AxisControls({ axes, previewFamily }: { axes: AxisState; previewFamily: string | null }) {
+  const { values } = axes;
   return (
     <>
-      {axes.map((a) => {
+      {axes.list.map((a) => {
         const info = getAxisInfo(a.tag, a.name);
         const fine = a.maxValue - a.minValue <= 10;
         const v = values[a.tag] ?? a.defaultValue;
@@ -41,16 +47,16 @@ function AxisControls({ axes, previewFamily }: { axes: VariableAxis[]; previewFa
               className="slider" type="range" min={a.minValue} max={a.maxValue} step={fine ? 0.01 : 1} value={v}
               style={{ '--p': pctOf(v, a.minValue, a.maxValue) } as CSSProperties}
               aria-label={`${info.name} (${a.tag})`}
-              onChange={(e) => setValue(a.tag, Number(e.target.value))}
+              onChange={(e) => axes.onChange(a.tag, Number(e.target.value))}
             />
           </div>
         );
       })}
-      <button type="button" className="btn btn-ghost btn-sm axis-reset" onClick={() => setState({ axes, values: {} })}>
+      <button type="button" className="btn btn-ghost btn-sm axis-reset" onClick={axes.onReset}>
         Reset axes
       </button>
       {previewFamily && (
-        <p className="axis-preview" style={{ fontFamily: `'${previewFamily}', var(--font-ui)`, fontVariationSettings: settings }}>
+        <p className="axis-preview" style={{ fontFamily: `'${previewFamily}', var(--font-ui)`, fontVariationSettings: variationSettings(values) }}>
           The quick brown fox jumps over the lazy dog
         </p>
       )}
@@ -62,7 +68,7 @@ export function AnalysisSide({ stats, fontData, filePath, axes, previewFamily, f
   stats: Stat[];
   fontData: FontData;
   filePath?: string;
-  axes: VariableAxis[];
+  axes: AxisState;
   previewFamily: string | null;
   features: string[];
   rawMeta: RawMetaSection[];
@@ -87,8 +93,8 @@ export function AnalysisSide({ stats, fontData, filePath, axes, previewFamily, f
       <Section id="h-info" title="Font info">
         <dl className="kv">{info.map(([l, v, num]) => <Kv key={l} label={l} value={v} num={num} />)}</dl>
       </Section>
-      {axes.length > 0 && (
-        <Section id="h-axes" title="Variable axes" count={`${axes.length} ${axes.length === 1 ? 'axis' : 'axes'}`}>
+      {axes.list.length > 0 && (
+        <Section id="h-axes" title="Variable axes" count={`${axes.list.length} ${axes.list.length === 1 ? 'axis' : 'axes'}`}>
           <AxisControls axes={axes} previewFamily={previewFamily} />
         </Section>
       )}

@@ -108,6 +108,11 @@
   .axis-head b { font-weight: 400; color: var(--text); }
   .axis-head output { font-family: var(--font-mono); color: var(--text); }
   .axis-reset { align-self: flex-start; }
+  .axis-bar {
+    display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3) var(--sp-5);
+    padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border);
+  }
+  .axis-bar .axis-ctl { flex: 0 1 220px; }
   .action-error { align-self: center; font-size: var(--fs-xs); color: var(--danger); }
   .axis-preview {
     margin: var(--sp-2) 0 0; padding: var(--sp-3); overflow: hidden;

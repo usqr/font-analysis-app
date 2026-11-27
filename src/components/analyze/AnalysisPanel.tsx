@@ -1,5 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
 import type { AnalysisTab, FontData, FullAnalysis } from '../../types';
+import { variationSettings, type AxisValues } from '../../lib/fontInstance';
 import { ContrastView } from '../ContrastView';
 import { XHeightView } from '../XHeightView';
 import { ProportionsView } from '../ProportionsView';
@@ -13,10 +14,12 @@ interface PanelProps {
   fontId?: string;
   analysis: FullAnalysis | null;
   canvasRef: RefObject<HTMLCanvasElement | null>;
+  /** The glyph view shows these axis values with CSS; the other views get a `fontData.font` at these values. */
+  axisValues: AxisValues;
 }
 
 /** The view of one Analyze tab. */
-function AnalysisPanel({ tab, fontData, fontId, analysis, canvasRef }: PanelProps) {
+function AnalysisPanel({ tab, fontData, fontId, analysis, canvasRef, axisValues }: PanelProps) {
   switch (tab) {
     case 'contrast':
       return <ContrastView fontData={fontData} contrastLower={analysis?.contrastLower ?? null} contrastUpper={analysis?.contrastUpper ?? null} xHeight={analysis?.xHeight} canvasRef={canvasRef} />;
@@ -29,16 +32,20 @@ function AnalysisPanel({ tab, fontData, fontId, analysis, canvasRef }: PanelProp
     case 'spacing':
       return <SpacingView fontData={fontData} result={analysis?.spacing ?? null} canvasRef={canvasRef} />;
     case 'glyphs':
-      return fontId ? <GlyphsView fontData={fontData} fontId={fontId} /> : null;
+      return fontId ? <GlyphsView fontData={fontData} fontId={fontId} variation={variationSettings(axisValues)} /> : null;
   }
 }
 
-/** The tab panel, with `side` next to it. The glyph tab has no side panel. */
-export function AnalysisArea({ analyzing, side, ...panel }: PanelProps & { analyzing: boolean; side: ReactNode }) {
+/**
+ * The tab panel, with `side` next to it. The glyph tab has no side panel, so
+ * it shows `axisBar` (the axis sliders) above the glyphs.
+ */
+export function AnalysisArea({ analyzing, side, axisBar, ...panel }: PanelProps & { analyzing: boolean; side: ReactNode; axisBar: ReactNode }) {
   const glyphs = panel.tab === 'glyphs';
   return (
     <div className={`analysis${glyphs ? ' no-side' : ''}`}>
       <div className={`stage${glyphs ? ' is-flush' : ''}`}>
+        {glyphs && axisBar}
         <div className="panel" role="tabpanel" id={`panel-${panel.tab}`} aria-labelledby={`tab-${panel.tab}`}>
           <div className="canvas">
             {analyzing

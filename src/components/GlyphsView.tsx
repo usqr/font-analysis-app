@@ -1,4 +1,4 @@
-import { useState, useMemo, useCallback, useEffect, Component, type ReactNode } from 'react';
+import { useState, useMemo, useCallback, useEffect, Component, type ReactNode, type CSSProperties } from 'react';
 import type { Font, Glyph } from 'opentype.js';
 import type { FontData } from '../types';
 import { OTF_FEATURE_NAMES } from '../lib/otfFeatures';
@@ -176,6 +176,8 @@ function GlyphCell({ info, cellSize, fontFamily }: {
               fontFamily: `'${fontFamily}'`,
               fontSize: `${glyphFontSize}px`,
               lineHeight: 1,
+              // The axis values of the grid. Only the glyphs get them, not the labels.
+              fontVariationSettings: 'var(--glyph-variation)',
             }}
           >
             {info.char}
@@ -196,15 +198,16 @@ function GlyphCell({ info, cellSize, fontFamily }: {
   );
 }
 
-export function GlyphsView({ fontData, fontId }: { fontData: FontData; fontId: string }) {
+/** `variation` is a CSS `font-variation-settings` value: the axis values of the Analyze view. */
+export function GlyphsView({ fontData, fontId, variation }: { fontData: FontData; fontId: string; variation: string }) {
   return (
     <GlyphsErrorBoundary>
-      <GlyphsViewInner fontData={fontData} fontId={fontId} />
+      <GlyphsViewInner fontData={fontData} fontId={fontId} variation={variation} />
     </GlyphsErrorBoundary>
   );
 }
 
-function GlyphsViewInner({ fontData, fontId }: { fontData: FontData; fontId: string }) {
+function GlyphsViewInner({ fontData, fontId, variation }: { fontData: FontData; fontId: string; variation: string }) {
   const [cellSize, setCellSize] = useState(72);
   const [page, setPage] = useState(0);
   const [search, setSearch] = useState('');
@@ -335,7 +338,7 @@ function GlyphsViewInner({ fontData, fontId }: { fontData: FontData; fontId: str
       )}
 
       <div className="flex-1 overflow-y-auto p-4">
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2" data-testid="glyph-grid" style={{ '--glyph-variation': variation } as CSSProperties}>
           {pageGlyphs.map((info) => (
             <GlyphCell
               key={info.index}
