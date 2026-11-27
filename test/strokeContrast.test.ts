@@ -87,6 +87,16 @@ test('a bowl with a small gap is still measured, without the tapered ends at the
   near(r.minWidth, 100, 3);
 });
 
+test('a thin wall at the end of a narrow outer notch is not a stroke (Dancing Script wght 650)', () => {
+  // A ring 100 units wide. A slit about 25 units wide cuts in from the outside and leaves a wall of 8 units.
+  const slit = 2;
+  const polar = (r: number, a: number): [number, number] => [500 + r * Math.cos((a * Math.PI) / 180), 500 + r * Math.sin((a * Math.PI) / 180)];
+  const outer = poly([...arc(500, 500, 400, 400, slit, 360 - slit), polar(308, 360 - slit), polar(308, slit)]);
+  const notched = [...outer, ...poly(arc(500, 500, 300, 300, 0, 359, true))];
+  const r = measureStrokeContrast(notched, 'o', UPM)!;
+  near(r.minWidth, 100, 3);
+});
+
 test('a glyph without a counter returns null', () => {
   assert.equal(measureStrokeContrast(poly([[0, 0], [100, 0], [100, 700], [0, 700]]), 'l', UPM), null);
 });

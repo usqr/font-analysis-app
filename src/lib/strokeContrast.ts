@@ -148,7 +148,14 @@ interface Scene {
   r: GlyphRaster;
   dist: Float64Array;
   labels: Int32Array;
+  /** The labels of the empty regions before the gaps close. */
+  rawLabels: Int32Array;
+  /** A closed notch of the outside deeper than this (cells) makes the run before it a tip. */
+  notchCells: number;
 }
+
+/** A dent in the stroke edge less deep than this part of the em is not a notch (rough fonts). */
+const NOTCH_EM = 0.02;
 
 /** Cells on a ray from c, in steps of half a cell, until the ray leaves the grid. */
 function* rayCells(r: GlyphRaster, c: Point, angle: number): Generator<number> {
@@ -168,22 +175,29 @@ function* rayCells(r: GlyphRaster, c: Point, angle: number): Generator<number> {
 /**
  * Walks a ray out of the counter. A filled run counts as a stroke only if the
  * empty regions on its two sides differ: a tail inside the counter has the
- * counter on both sides. Returns 'gap' if the ray leaves through a closed gap.
+ * counter on both sides. Returns 'gap' if the ray leaves through a closed gap,
+ * or if a run ends in a deep closed notch of the outside: the run is a stroke
+ * tip next to the notch (Dancing Script wght 650), not a stroke.
  */
 function castRay(s: Scene, c: Point, angle: number): RayHit | 'gap' | null {
-  const { r, dist, labels } = s;
+  const { r, dist, labels, rawLabels } = s;
   let before = labels[Math.floor(c.y) * r.w + Math.floor(c.x)];
   let run: RayHit | null = null;
   let sawFill = false;
+  let notch = 0;
   for (const i of rayCells(r, c, angle)) {
     if (r.mask[i]) {
+      if (notch > 0) return 'gap'; // a tip, a notch, and then a different stroke
       sawFill = true;
       if (!run) run = { width: 0, at: i };
       if (dist[i] > dist[run.at]) run.at = i;
       continue;
     }
     const label = labels[i];
-    if (!label) continue; // filled only in the closed shape
+    if (!label) {
+      if (run && rawLabels[i] === 1 && ++notch > s.notchCells) return 'gap';
+      continue; // filled only in the closed shape
+    }
     if (run && label !== before) return finishRun(dist, run);
     if (!run && label !== before) return sawFill ? null : 'gap';
     before = label;
@@ -261,19 +275,58 @@ function castRays(s: Scene, center: Point): AngledHit[] {
 }
 
 /** Measures contrast on glyph path commands (font units, any y direction). */
+/**
+ * Enclosed empty regions smaller than this (a square of this part of the em)
+ * are slivers between overlapping contours, not counters. They are filled.
+ */
+const SLIVER_EM = 0.03;
+/** Fills the enclosed empty regions of fewer than `maxCells` cells. */
+function fillSlivers(r: GlyphRaster, maxCells: number): GlyphRaster {
+  const { labels, sizes } = labelEmpty(r);
+  const mask = Uint8Array.from(r.mask, (m, i) => (m || (labels[i] > 1 && sizes[labels[i]] < maxCells) ? 1 : 0));
+  return { ...r, mask };
+}
+
+/**
+ * The counter of the glyph, after gaps narrower than the closing size close.
+ * A narrow counter (condensed fonts) closes too, so smaller sizes come next.
+ */
+function counterOf(r: GlyphRaster, gapRadius: number): { center: Point; labels: Int32Array } | null {
+  for (const radius of [gapRadius, gapRadius / 2, 0]) {
+    const closed = radius > 0 ? closeGaps(r, radius) : r;
+    const { labels, sizes } = labelEmpty(closed);
+    const center = findCounter(closed, labels, sizes);
+    if (center) return { center, labels };
+  }
+  return null;
+}
+
+/** A thin width of fewer cells than this, or no counter, is measured again on a finer grid. */
+const MIN_RELIABLE_CELLS = 4;
+/** The finer grid has this many times more cells per em. */
+const FINE_FACTOR = 3;
+
 export function measureStrokeContrast(
   commands: PathCmd[],
   char: string,
   unitsPerEm: number,
 ): ContrastResult | null {
-  const gapRadius = (GAP_CLOSE_EM * CELLS_PER_EM) / 2;
-  const r = rasterizePath(commands, unitsPerEm / CELLS_PER_EM, Math.ceil(gapRadius) + 2);
-  if (!r) return null;
-  const closed = closeGaps(r, gapRadius);
-  const { labels, sizes } = labelEmpty(closed);
-  const center = findCounter(closed, labels, sizes);
-  if (!center) return null;
-  const hits = castRays({ r, dist: distanceToEmpty(r), labels }, center);
+  const result = measureOnGrid(commands, char, unitsPerEm, CELLS_PER_EM);
+  if (result && result.minWidth >= (MIN_RELIABLE_CELLS * unitsPerEm) / CELLS_PER_EM) return result;
+  // A hairline of a few cells: one cell of error changes the ratio too much,
+  // and a hairline thinner than one cell can open the counter.
+  return measureOnGrid(commands, char, unitsPerEm, CELLS_PER_EM * FINE_FACTOR) ?? result;
+}
+
+/** The measurement on a grid of `cellsPerEm` cells per em. */
+function measureOnGrid(commands: PathCmd[], char: string, unitsPerEm: number, cellsPerEm: number): ContrastResult | null {
+  const gapRadius = (GAP_CLOSE_EM * cellsPerEm) / 2;
+  const raw = rasterizePath(commands, unitsPerEm / cellsPerEm, Math.ceil(gapRadius) + 2);
+  if (!raw) return null;
+  const r = fillSlivers(raw, (SLIVER_EM * cellsPerEm) ** 2);
+  const counter = counterOf(r, gapRadius);
+  if (!counter) return null;
+  const hits = castRays({ r, dist: distanceToEmpty(r), labels: counter.labels, rawLabels: labelEmpty(r).labels, notchCells: NOTCH_EM * cellsPerEm }, counter.center);
   if (hits.length < RAYS / 3) return null;
   return summarize(r, char, hits);
 }
