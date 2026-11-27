@@ -52,6 +52,22 @@ The server (scan, DB build) and the browser (local fonts) use the same code in `
 - Weight = filled area of "o" / its box, with overlaps counted once.
 - X-height and cap height: OS/2 `sxHeight` / `sCapHeight` first (if plausible), else the top of "x" / "H". Script swashes on "T" no longer change the cap height.
 - If a glyph has no counter, the contrast is `null` (the view shows only the other glyph).
+- A run that ends in a closed notch of the outside, deeper than 0.02 em, is a stroke tip, not a stroke (Dancing Script wght ≥ 650). Less deep dents are rough edges (Pangolin, Skranji).
+- If the thin width is less than 4 grid cells, or if no counter is found, the code measures again on a grid 3 times finer (Playfair opsz hairlines).
+- Known limitations: Bungee Shade (an outline drawing on a filled shadow, ratio 18.5), Rubik Vinyl (the "o" narrows to 0.8 units where the groove opens, ratio 78), sketch fonts such as Fredericka the Great (hatch lines), and dot-matrix fonts such as Bitcount (no counter, so no value).
+
+## opentype.js 2 and variable fonts (2026-11-27)
+
+- Import opentype.js only from `src/lib/opentype.ts`. In Node, the package main has only a default export. `parse` also flattens `font.names`, which 2.0 groups by platform.
+- Do not use `glyph.getPath` (it drops Z) or `font.getAdvanceWidth` (GSUB throws on some fonts). Use `glyphCommands` (`glyphPath.ts`) and `layoutText` (`textLayout.ts`).
+- `fontAt(font, values)` (`fontInstance.ts`) gives a font at the axis values. The Analyze tabs use it, so the axis sliders change each tab. The Glyphs tab shows the sliders above the grid and uses CSS `font-variation-settings`.
+- After a dependency change, Vite can serve an old optimized copy (504 "Outdated Optimize Dep"). Run `touch vite.config.ts` to restart it.
+
+## Measurement tests
+
+- `npm run test:unit` (CI): synthetic outlines, and an Akshar sweep (`test/fixtures/Akshar-VF.ttf`) at each step of 10 on each axis.
+- `npm run test:variable` (local, about 10 min): the same sweep on 12 Google Fonts. A font file that is not there is skipped. On `opsz`, only spikes are problems, because the design changes the contrast fast.
+- `npx playwright test e2e/visual-measurements.spec.ts`: screenshots of 16 risky fonts, and of each Analyze tab of Akshar at wght 700. Add `--update-snapshots` after an intended change, and examine the new images.
 
 ## Follow-up work (TODO, 2026-11-20)
 

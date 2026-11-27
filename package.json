@@ -13,7 +13,8 @@
     "preview": "vite preview",
     "build:pages": "tsc -b && VITE_STATIC=1 vite build --base=./ && tsx server/buildStaticDb.ts dist",
     "test:unit": "tsx --test test/*.test.ts",
-    "test:static": "playwright test -c playwright.static.config.ts"
+    "test:static": "playwright test -c playwright.static.config.ts",
+    "test:variable": "tsx --test --test-concurrency=4 test-variable/*.test.ts"
   },
   "dependencies": {
     "cors": "^2.8.6",
