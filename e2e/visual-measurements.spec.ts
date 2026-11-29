@@ -37,13 +37,8 @@ const RISKY: [family: string, style: string, why: string][] = [
   ['Wavefont Thin', 'Thin', 'no letters: no counter'],
 ];
 
-/**
- * Known wrong measurements. The screenshot records them, but the ratio check
- * does not block. Bungee Shade: the letter is an outline drawing on a filled
- * shadow, so the method measures the shadow against one outline line.
- * Rubik Vinyl: the "o" narrows to 0.8 units where the groove opens (78:1).
- */
-const KNOWN_OFF = new Set(['Bungee Shade', 'Rubik Vinyl']);
+/** Fonts in src/lib/unreliableContrast.ts: the app shows a note, not a value. */
+const NO_VALUE = new Set(['Bungee Shade', 'Rubik Vinyl']);
 
 async function openTab(page: Page, id: string, tab: string) {
   await page.goto(`/analyze/${id}`);
@@ -58,7 +53,11 @@ for (const [family, style, why] of RISKY) {
     await openTab(page, fontId(family, style), 'Contrast');
     await expect(stage(page)).toHaveScreenshot(`contrast-${slug(family)}.png`, { maxDiffPixelRatio: 0.01 });
     const ratios = (await page.locator('aside').innerText()).match(/\d+\.\d+(?=:1)/g)?.map(Number) ?? [];
-    if (KNOWN_OFF.has(family)) return;
+    if (NO_VALUE.has(family)) {
+      await expect(page.getByRole('note')).toContainText('could not get a good contrast value');
+      expect(ratios, `${family}: a wrong value shows`).toEqual([]);
+      return;
+    }
     for (const r of ratios) expect(r, `${family}: a contrast ratio out of range`).toBeGreaterThanOrEqual(1);
     for (const r of ratios) expect(r, `${family}: a contrast ratio out of range`).toBeLessThan(15);
   });

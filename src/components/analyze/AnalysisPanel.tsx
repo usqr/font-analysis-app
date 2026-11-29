@@ -1,6 +1,7 @@
 import type { ReactNode, RefObject } from 'react';
 import type { AnalysisTab, FontData, FullAnalysis } from '../../types';
 import { variationSettings, type AxisValues } from '../../lib/fontInstance';
+import { contrastNote } from '../../lib/unreliableContrast';
 import { ContrastView } from '../ContrastView';
 import { XHeightView } from '../XHeightView';
 import { ProportionsView } from '../ProportionsView';
@@ -22,7 +23,7 @@ interface PanelProps {
 function AnalysisPanel({ tab, fontData, fontId, analysis, canvasRef, axisValues }: PanelProps) {
   switch (tab) {
     case 'contrast':
-      return <ContrastView fontData={fontData} contrastLower={analysis?.contrastLower ?? null} contrastUpper={analysis?.contrastUpper ?? null} xHeight={analysis?.xHeight} canvasRef={canvasRef} />;
+      return <ContrastView fontData={fontData} contrastLower={analysis?.contrastLower ?? null} contrastUpper={analysis?.contrastUpper ?? null} xHeight={analysis?.xHeight} canvasRef={canvasRef} note={contrastNote(fontData.familyName)} />;
     case 'xheight':
       return <XHeightView fontData={fontData} result={analysis?.xHeight ?? null} canvasRef={canvasRef} />;
     case 'proportions':

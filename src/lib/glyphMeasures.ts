@@ -9,6 +9,7 @@ import { rasterizePath, filledArea, type PathCmd } from './glyphRaster.js';
 import { measureStrokeContrast } from './strokeContrast.js';
 import { glyphCommands } from './glyphPath.js';
 import { baseFontOf } from './fontInstance.js';
+import { contrastNote, familyOf } from './unreliableContrast.js';
 
 /** Grid cells per em for the fill area. Area error is far below 1%. */
 const FILL_CELLS_PER_EM = 400;
@@ -24,14 +25,17 @@ function commandsOf(font: Font, g: Glyph): PathCmd[] {
   return glyphCommands(g, 0, 0, font.unitsPerEm) as PathCmd[];
 }
 
-/** A scan asks for the "o" contrast two times (metrics and analysis); measure it once. */
+/**
+ * A scan asks for the "o" contrast two times (metrics and analysis); measure it once.
+ * A family with a known wrong value (unreliableContrast.ts) gets null.
+ */
 const contrastCache = new WeakMap<Font, Map<string, ContrastResult | null>>();
 
 export function measureContrast(font: Font, char: string): ContrastResult | null {
   let perFont = contrastCache.get(font);
   if (!perFont) contrastCache.set(font, (perFont = new Map()));
   if (perFont.has(char)) return perFont.get(char)!;
-  const g = realGlyph(font, char);
+  const g = contrastNote(familyOf(font)) ? null : realGlyph(font, char);
   const result = g ? measureStrokeContrast(commandsOf(font, g), char, font.unitsPerEm) : null;
   perFont.set(char, result);
   return result;

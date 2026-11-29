@@ -54,7 +54,8 @@ The server (scan, DB build) and the browser (local fonts) use the same code in `
 - If a glyph has no counter, the contrast is `null` (the view shows only the other glyph).
 - A run that ends in a closed notch of the outside, deeper than 0.02 em, is a stroke tip, not a stroke (Dancing Script wght ≥ 650). Less deep dents are rough edges (Pangolin, Skranji).
 - If the thin width is less than 4 grid cells, or if no counter is found, the code measures again on a grid 3 times finer (Playfair opsz hairlines).
-- Known limitations: Bungee Shade (an outline drawing on a filled shadow, ratio 18.5), Rubik Vinyl (the "o" narrows to 0.8 units where the groove opens, ratio 78), sketch fonts such as Fredericka the Great (hatch lines), and dot-matrix fonts such as Bitcount (no counter, so no value).
+- Clearly wrong values are not shown. `src/lib/unreliableContrast.ts` lists the families (Bungee Shade, Rubik Vinyl, Rubik Glitch Pop, Playwrite Guides, Micro 5, Tiny5, Yarndings). `measureContrast` gives null for them, and the Contrast tab shows a note. Add a family there when the visual tests show a wrong value.
+- Other limits: sketch fonts such as Fredericka the Great (hatch lines), and dot-matrix fonts such as Bitcount (no counter, so no value).
 
 ## opentype.js 2 and variable fonts (2026-11-27)
 
@@ -67,7 +68,17 @@ The server (scan, DB build) and the browser (local fonts) use the same code in `
 
 - `npm run test:unit` (CI): synthetic outlines, and an Akshar sweep (`test/fixtures/Akshar-VF.ttf`) at each step of 10 on each axis.
 - `npm run test:variable` (local, about 10 min): the same sweep on 12 Google Fonts. A font file that is not there is skipped. On `opsz`, only spikes are problems, because the design changes the contrast fast.
-- `npx playwright test e2e/visual-measurements.spec.ts`: screenshots of 16 risky fonts, and of each Analyze tab of Akshar at wght 700. Add `--update-snapshots` after an intended change, and examine the new images.
+- `npx playwright test e2e/visual-measurements.spec.ts`: screenshots of 16 risky fonts (the listed ones must show the note), and of each Analyze tab of Akshar at wght 700. Add `--update-snapshots` after an intended change, and examine the new images.
+
+## Next steps (TODO, 2026-11-29)
+
+Branch `fix/measurement-reliability`, PR #8. The user approved a push and a merge after these steps.
+
+- [ ] Regenerate the screenshot baselines: `npx playwright test e2e/visual-measurements.spec.ts --update-snapshots`. Run it again without the flag and make sure that 22 tests pass. The last local run took 2 hours with browser launch timeouts, so its images were discarded.
+- [ ] Examine the new images. Bungee Shade and Rubik Vinyl must show the note and no ratio.
+- [ ] Run `npm run test:unit`, `npx eslint .` (33 old errors only), `npm run build:pages` and `npm run test:static`.
+- [ ] Commit the baselines, push, and merge PR #8. The merge deploys GitHub Pages.
+- [ ] Optional: look for more families with clearly wrong values and add them to `src/lib/unreliableContrast.ts`. Then rebuild the DB (`npm run build:google-db`, about 15 min).
 
 ## Follow-up work (TODO, 2026-11-20)
 
