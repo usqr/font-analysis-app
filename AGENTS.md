@@ -74,9 +74,9 @@ The server (scan, DB build) and the browser (local fonts) use the same code in `
 
 Branch `fix/measurement-reliability`, PR #8. The user approved a push and a merge after these steps.
 
-- [ ] Regenerate the screenshot baselines: `npx playwright test e2e/visual-measurements.spec.ts --update-snapshots`. Run it again without the flag and make sure that 22 tests pass. The last local run took 2 hours with browser launch timeouts, so its images were discarded.
-- [ ] Examine the new images. Bungee Shade and Rubik Vinyl must show the note and no ratio.
-- [ ] Run `npm run test:unit`, `npx eslint .` (33 old errors only), `npm run build:pages` and `npm run test:static`.
+- [x] Regenerate the screenshot baselines: `npx playwright test e2e/visual-measurements.spec.ts --update-snapshots`. Run it again without the flag and make sure that 22 tests pass. The last local run took 2 hours with browser launch timeouts, so its images were discarded. Done on Linux (2026-11-29): the new baselines are `*-chromium-linux.png`, and 22 tests pass. Playwright selects the baselines by the platform, so the old `*-darwin.png` files are only for macOS. Make them again on a Mac.
+- [x] Examine the new images. Bungee Shade and Rubik Vinyl must show the note and no ratio.
+- [x] Run `npm run test:unit`, `npx eslint .` (33 old errors only), `npm run build:pages` and `npm run test:static`.
 - [ ] Commit the baselines, push, and merge PR #8. The merge deploys GitHub Pages.
 - [ ] Optional: look for more families with clearly wrong values and add them to `src/lib/unreliableContrast.ts`. Then rebuild the DB (`npm run build:google-db`, about 15 min).
 
