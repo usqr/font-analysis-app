@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { FontData, ContrastResult, XHeightResult } from '../types';
 import { drawGlyph } from '../lib/pathUtils';
 import { useCanvasResize } from '../lib/useCanvasResize';
-import { analyzeXHeight } from '../analysis/xHeight';
+import { measureXHeight } from '../lib/glyphMeasures';
 
 // Palette of the Analyze mock (design/library-redesign/analyze.html).
 const C = {
@@ -24,6 +24,8 @@ interface Props {
   contrastUpper: ContrastResult | null;
   xHeight?: XHeightResult | null;
   canvasRef?: React.RefObject<HTMLCanvasElement | null>;
+  /** Why the font has no contrast value (unreliableContrast.ts). */
+  note?: string | null;
 }
 
 export function ContrastView({
@@ -32,6 +34,7 @@ export function ContrastView({
   contrastUpper,
   xHeight: precomputedXHeight,
   canvasRef: externalRef,
+  note,
 }: Props) {
   const internalRef = useRef<HTMLCanvasElement>(null);
   const ref = externalRef ?? internalRef;
@@ -65,12 +68,12 @@ export function ContrastView({
       ctx.fillStyle = C.label;
       ctx.font = '14px system-ui';
       ctx.textAlign = 'center';
-      ctx.fillText('Contrast analysis unavailable', W / 2, H / 2);
+      ctx.fillText(note ? 'No contrast value' : 'Contrast analysis unavailable', W / 2, H / 2);
       return;
     }
 
     const { font } = fontData;
-    const xhResult = precomputedXHeight ?? analyzeXHeight(font);
+    const xhResult = precomputedXHeight ?? measureXHeight(font);
     const totalHeight = font.ascender - font.descender;
     const padding = 60;
     const leftMargin = 100;
@@ -217,13 +220,14 @@ export function ContrastView({
     for (let x = 0; x < 20; x += 5) ctx.fillRect(leftMargin + 200 + x, ly - 5, 3, 2);
     ctx.fillStyle = C.label;
     ctx.fillText('Thinnest stroke (dashed)', leftMargin + 228, ly);
-  }, [fontData, contrastLower, contrastUpper, precomputedXHeight, ref, resizeCount]);
+  }, [fontData, contrastLower, contrastUpper, precomputedXHeight, ref, resizeCount, note]);
 
+  const canvas = <canvas ref={ref} className="h-full w-full rounded-lg" style={{ minHeight: 400 }} />;
+  if (!note) return canvas;
   return (
-    <canvas
-      ref={ref}
-      className="h-full w-full rounded-lg"
-      style={{ minHeight: 400 }}
-    />
+    <div className="with-note">
+      <p className="measure-note" role="note">{note}</p>
+      {canvas}
+    </div>
   );
 }

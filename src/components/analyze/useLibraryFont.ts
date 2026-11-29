@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import * as opentype from 'opentype.js';
+import * as opentype from '../../lib/opentype';
 import type { FontData, FullAnalysis, StoredFontData, StoredFontMeta } from '../../types';
 import { fetchDatabase, fetchFontData } from '../../lib/api';
 import { familyKey, superFamilyName } from '../../lib/fontFamilies';

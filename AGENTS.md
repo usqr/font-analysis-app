@@ -43,6 +43,43 @@ npm run dev          # Vite :5173 + Express API :3001 (concurrently)
 
 **Gotcha:** static weight/slant swaps load a new font file asynchronously. Poll until the rendered `fontFamily` changes.
 
+## Measurements (2026-11-27)
+
+The server (scan, DB build) and the browser (local fonts) use the same code in `src/lib/glyphMeasures.ts`. It has no DOM code.
+
+- `glyphRaster.ts` fills the outline on a grid with the nonzero rule. Overlapping contours (variable fonts, for example Akshar) merge, so the result does not depend on how the font splits the outline.
+- `strokeContrast.ts`: contrast of "o" / "O". The code finds the counter (largest enclosed empty region, after it closes gaps narrower than 6% of the em). Rays go out from the counter center. On each ray, the width is the diameter of the largest circle in the stroke. A stroke counts only if the empty regions on its two sides differ, so tails inside the counter (Alex Brush "O") do not count. Rays near a gap are ignored (tapered ends). A median over 9 rays removes joins and spurs. Outline faces (Almendra Display) measure the drawn line.
+- Weight = filled area of "o" / its box, with overlaps counted once.
+- X-height and cap height: OS/2 `sxHeight` / `sCapHeight` first (if plausible), else the top of "x" / "H". Script swashes on "T" no longer change the cap height.
+- If a glyph has no counter, the contrast is `null` (the view shows only the other glyph).
+- A run that ends in a closed notch of the outside, deeper than 0.02 em, is a stroke tip, not a stroke (Dancing Script wght ≥ 650). Less deep dents are rough edges (Pangolin, Skranji).
+- If the thin width is less than 4 grid cells, or if no counter is found, the code measures again on a grid 3 times finer (Playfair opsz hairlines).
+- Clearly wrong values are not shown. `src/lib/unreliableContrast.ts` lists the families (Bungee Shade, Rubik Vinyl, Rubik Glitch Pop, Playwrite Guides, Micro 5, Tiny5, Yarndings). `measureContrast` gives null for them, and the Contrast tab shows a note. Add a family there when the visual tests show a wrong value.
+- Other limits: sketch fonts such as Fredericka the Great (hatch lines), and dot-matrix fonts such as Bitcount (no counter, so no value).
+
+## opentype.js 2 and variable fonts (2026-11-27)
+
+- Import opentype.js only from `src/lib/opentype.ts`. In Node, the package main has only a default export. `parse` also flattens `font.names`, which 2.0 groups by platform.
+- Do not use `glyph.getPath` (it drops Z) or `font.getAdvanceWidth` (GSUB throws on some fonts). Use `glyphCommands` (`glyphPath.ts`) and `layoutText` (`textLayout.ts`).
+- `fontAt(font, values)` (`fontInstance.ts`) gives a font at the axis values. The Analyze tabs use it, so the axis sliders change each tab. The Glyphs tab shows the sliders above the grid and uses CSS `font-variation-settings`.
+- After a dependency change, Vite can serve an old optimized copy (504 "Outdated Optimize Dep"). Run `touch vite.config.ts` to restart it.
+
+## Measurement tests
+
+- `npm run test:unit` (CI): synthetic outlines, and an Akshar sweep (`test/fixtures/Akshar-VF.ttf`) at each step of 10 on each axis.
+- `npm run test:variable` (local, about 10 min): the same sweep on 12 Google Fonts. A font file that is not there is skipped. On `opsz`, only spikes are problems, because the design changes the contrast fast.
+- `npx playwright test e2e/visual-measurements.spec.ts`: screenshots of 16 risky fonts (the listed ones must show the note), and of each Analyze tab of Akshar at wght 700. Add `--update-snapshots` after an intended change, and examine the new images.
+
+## Next steps (TODO, 2026-11-29)
+
+Branch `fix/measurement-reliability`, PR #8. The user approved a push and a merge after these steps.
+
+- [x] Regenerate the screenshot baselines: `npx playwright test e2e/visual-measurements.spec.ts --update-snapshots`. Run it again without the flag and make sure that 22 tests pass. The last local run took 2 hours with browser launch timeouts, so its images were discarded. Done on Linux (2026-11-29): the new baselines are `*-chromium-linux.png`, and 22 tests pass. Playwright selects the baselines by the platform, so the old `*-darwin.png` files are only for macOS. Make them again on a Mac.
+- [x] Examine the new images. Bungee Shade and Rubik Vinyl must show the note and no ratio.
+- [x] Run `npm run test:unit`, `npx eslint .` (33 old errors only), `npm run build:pages` and `npm run test:static`.
+- [ ] Commit the baselines, push, and merge PR #8. The merge deploys GitHub Pages.
+- [ ] Optional: look for more families with clearly wrong values and add them to `src/lib/unreliableContrast.ts`. Then rebuild the DB (`npm run build:google-db`, about 15 min).
+
 ## Follow-up work (TODO, 2026-11-20)
 
 - [ ] Split the components that are longer than the 40-line limit. AnalyzeView is done (`3fb2378`). Still open: `GlyphsView.tsx` (378 lines), `LibraryView.tsx` (273), `library/FamilyTile.tsx` (257), `ContrastView.tsx` (229).

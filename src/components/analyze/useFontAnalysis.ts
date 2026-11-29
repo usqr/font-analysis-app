@@ -1,13 +1,12 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Font } from 'opentype.js';
 import type { AnalysisTab, FontData, FullAnalysis } from '../../types';
-import { analyzeContrast } from '../../analysis/contrast';
-import { analyzeXHeight } from '../../analysis/xHeight';
+import { measureContrast, measureWeight, measureXHeight } from '../../lib/glyphMeasures';
 import { analyzeProportions } from '../../analysis/proportions';
-import { analyzeWeight } from '../../analysis/weight';
 import { analyzeSpacing } from '../../analysis/spacing';
 import { extractOTFFeatures } from '../../lib/otfFeatures';
 import { extractRawMetadata } from '../../lib/rawMetadata';
+import { axisValuesKey, fontAt, parseAxisValuesKey, type AxisValues } from '../../lib/fontInstance';
 
 type Cache = Partial<FullAnalysis>;
 
@@ -15,13 +14,18 @@ type Cache = Partial<FullAnalysis>;
 const TAB_ANALYSIS: Partial<Record<AnalysisTab, { done: (c: Cache) => boolean; run: (font: Font) => Cache }>> = {
   contrast: {
     done: (c) => c.contrastLower !== undefined,
-    run: (f) => ({ contrastLower: analyzeContrast(f, 'o', 120), contrastUpper: analyzeContrast(f, 'O', 120) }),
+    run: (f) => ({ contrastLower: measureContrast(f, 'o'), contrastUpper: measureContrast(f, 'O') }),
   },
-  xheight: { done: (c) => c.xHeight !== undefined, run: (f) => ({ xHeight: analyzeXHeight(f) }) },
+  xheight: { done: (c) => c.xHeight !== undefined, run: (f) => ({ xHeight: measureXHeight(f) }) },
   proportions: { done: (c) => c.proportions !== undefined, run: (f) => ({ proportions: analyzeProportions(f) }) },
-  weight: { done: (c) => c.weight !== undefined, run: (f) => ({ weight: analyzeWeight(f) }) },
+  weight: { done: (c) => c.weight !== undefined, run: (f) => ({ weight: measureWeight(f) }) },
   spacing: { done: (c) => c.spacing !== undefined, run: (f) => ({ spacing: analyzeSpacing(f) }) },
 };
+
+/** The wait before a computation for new axis values starts, so that a slider drag computes once. */
+const AXIS_DEBOUNCE_MS = 80;
+/** The number of axis-value sets that keep their results. */
+const MAX_INSTANCES = 30;
 
 const toFull = (c: Cache): FullAnalysis => ({
   contrastLower: c.contrastLower ?? null,
@@ -32,61 +36,106 @@ const toFull = (c: Cache): FullAnalysis => ({
   spacing: c.spacing ?? null,
 });
 
-/** The e2e diagnosis specs read these values. */
-function exposeForTests(analysis: FullAnalysis, font: Font) {
+/** One instance of the font (the axis values in `key`) and its results. */
+interface Instance { key: string; font: Font; cache: Cache }
+
+/** What the view shows: the results and the font instance that they come from. */
+interface Shown { cache: Cache; font: Font; key: string }
+
+/** The e2e specs read these values. `__FA_AXES__` is the axis key of the shown analysis. */
+function exposeForTests(shown: Shown) {
   const w = window as unknown as Record<string, unknown>;
-  w.__FA_ANALYSIS__ = analysis;
+  w.__FA_ANALYSIS__ = toFull(shown.cache);
+  w.__FA_AXES__ = shown.key;
   w.__FA_FONT_DATA__ = {
-    unitsPerEm: font.unitsPerEm,
-    oBBox: font.charToGlyph('o')?.getBoundingBox(),
-    OBBox: font.charToGlyph('O')?.getBoundingBox(),
+    unitsPerEm: shown.font.unitsPerEm,
+    oBBox: shown.font.charToGlyph('o')?.getBoundingBox(),
+    OBBox: shown.font.charToGlyph('O')?.getBoundingBox(),
   };
 }
 
+/** The instances of the loaded font, by axis key. The oldest one goes when there are too many. */
+function useInstances() {
+  const instances = useRef(new Map<string, Instance>());
+  const get = useCallback((font: Font, key: string): Instance => {
+    let inst = instances.current.get(key);
+    if (!inst) {
+      inst = { key, font: fontAt(font, parseAxisValuesKey(key)), cache: {} };
+      instances.current.set(key, inst);
+      const oldest = instances.current.keys().next().value;
+      if (instances.current.size > MAX_INSTANCES && oldest !== undefined && oldest !== '') instances.current.delete(oldest);
+    }
+    return inst;
+  }, []);
+  /** Starts again for `font`. A stored analysis from the library is for the default instance. */
+  const clear = useCallback((font?: Font, stored?: FullAnalysis) => {
+    instances.current.clear();
+    if (font && stored) instances.current.set('', { key: '', font, cache: { ...stored } });
+  }, []);
+  // A stable object: `load` depends on it, and the library loader runs again when `load` changes.
+  return useMemo(() => ({ get, clear }), [get, clear]);
+}
+
 /**
- * The loaded font and its analysis. Each tab computes its analysis the first
- * time that it shows, and the results stay until a different font loads.
+ * The loaded font, its axis values, and the analysis of the font at those
+ * values. Each tab computes its analysis the first time that it shows for a
+ * set of axis values. The results stay until a different font loads.
  */
 export function useFontAnalysis(activeTab: AnalysisTab) {
   const [fontData, setFontData] = useState<FontData | null>(null);
-  const [analysis, setAnalysis] = useState<FullAnalysis | null>(null);
+  const [axisValues, setAxisValues] = useState<AxisValues>({});
+  const [shown, setShown] = useState<Shown | null>(null);
+  const shownRef = useRef<Shown | null>(null);
   const [analyzing, setAnalyzing] = useState(false);
-  const cache = useRef<Cache>({});
+  const instances = useInstances();
+  const key = fontData ? axisValuesKey(fontData.font, axisValues) : '';
 
   useEffect(() => {
     const job = TAB_ANALYSIS[activeTab];
-    if (!fontData || !job || job.done(cache.current)) return;
-    setAnalyzing(true);
-    // The timeout lets the spinner show before the slow computation starts.
+    if (!fontData || !job) return;
+    const inst = instances.get(fontData.font, key);
+    const show = () => {
+      const next = { cache: { ...inst.cache }, font: inst.font, key };
+      exposeForTests(next);
+      shownRef.current = next;
+      setShown(next);
+    };
+    if (job.done(inst.cache)) { show(); return; }
+    // A new tab shows a spinner. New axis values keep the old drawing until the new results are ready.
+    const tabIsNew = !shownRef.current || !job.done(shownRef.current.cache);
+    if (tabIsNew) setAnalyzing(true);
     const timer = setTimeout(() => {
-      Object.assign(cache.current, job.run(fontData.font));
-      const merged = toFull(cache.current);
-      exposeForTests(merged, fontData.font);
-      setAnalysis(merged);
+      Object.assign(inst.cache, job.run(inst.font));
+      show();
       setAnalyzing(false);
-    }, 0);
+    }, tabIsNew ? 0 : AXIS_DEBOUNCE_MS);
     return () => {
       clearTimeout(timer);
       setAnalyzing(false);
     };
-  }, [activeTab, fontData]);
+  }, [activeTab, fontData, key, instances]);
 
-  /** Shows `data`. A stored analysis from the library replaces the computation. */
-  const load = useCallback((data: FontData, stored?: FullAnalysis) => {
-    cache.current = stored ? { ...stored } : {};
+  /** Shows `data` at its default axis values. A stored analysis from the library replaces the computation. */
+  const start = useCallback((data: FontData | null, stored?: FullAnalysis) => {
+    instances.clear(data?.font, stored);
+    shownRef.current = null;
+    setShown(null);
+    setAxisValues({});
     setFontData(data);
-    setAnalysis(stored ?? null);
-    if (stored) exposeForTests(stored, data.font);
-  }, []);
+  }, [instances]);
+  const load = useCallback((data: FontData, stored?: FullAnalysis) => start(data, stored), [start]);
+  const reset = useCallback(() => start(null), [start]);
 
-  const reset = useCallback(() => {
-    cache.current = {};
-    setFontData(null);
-    setAnalysis(null);
-  }, []);
+  const setAxisValue = useCallback((tag: string, value: number) => setAxisValues((v) => ({ ...v, [tag]: value })), []);
+  const resetAxes = useCallback(() => setAxisValues({}), []);
 
   const features = useMemo(() => (fontData ? extractOTFFeatures(fontData.font) : []), [fontData]);
   const rawMeta = useMemo(() => (fontData ? extractRawMetadata(fontData.font) : []), [fontData]);
 
-  return { fontData, analysis, analyzing, features, rawMeta, load, reset };
+  const analysis = useMemo(() => (shown ? toFull(shown.cache) : null), [shown]);
+
+  return {
+    fontData, analysis, shownFont: shown?.font ?? null, analyzing, features, rawMeta,
+    axisValues, setAxisValue, resetAxes, load, reset,
+  };
 }

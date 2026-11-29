@@ -1,0 +1,86 @@
+import type { Font, Glyph } from 'opentype.js';
+import { readAxes } from './fontAxes.js';
+
+/** Axis tag → value, for example { wght: 700, wdth: 90 }. */
+export type AxisValues = Record<string, number>;
+
+const instances = new WeakMap<Font, { base: Font; values: AxisValues }>();
+
+/** The axis values of an instance from `fontAt`, or null for the font itself. */
+export function axisValuesOf(font: Font): AxisValues | null {
+  return instances.get(font)?.values ?? null;
+}
+
+/** The font that an instance from `fontAt` comes from, or `font` itself. */
+export function baseFontOf(font: Font): Font {
+  return instances.get(font)?.base ?? font;
+}
+
+/** Only the known axes, with the value clamped to the axis range; null if all values are the defaults. */
+function effectiveValues(font: Font, values: AxisValues): AxisValues | null {
+  const axes = readAxes(font);
+  let changed = false;
+  const coords: AxisValues = {};
+  for (const a of axes) {
+    const v = Math.min(a.maxValue, Math.max(a.minValue, values[a.tag] ?? a.defaultValue));
+    coords[a.tag] = v;
+    if (v !== a.defaultValue) changed = true;
+  }
+  return changed ? coords : null;
+}
+
+/**
+ * The font at the given axis values. The result is a view of `font`:
+ * `charToGlyph` returns the glyph with the variation applied (outline and
+ * advance width). Everything else comes from `font`. For a static font, or
+ * for the default values, the result is `font`.
+ */
+export function fontAt(font: Font, values: AxisValues): Font {
+  const variation = font.variation;
+  const coords = variation ? effectiveValues(font, values) : null;
+  if (!variation || !coords) return font;
+
+  const glyphs = new Map<number, Glyph>();
+  const instance = Object.create(font) as Font;
+  instance.charToGlyph = (char: string) => {
+    const g = font.charToGlyph(char);
+    if (!g) return g;
+    let varied = glyphs.get(g.index);
+    if (!varied) {
+      // getTransform writes the varied metrics into the original glyph too. Restore them.
+      const { advanceWidth, leftSideBearing } = g;
+      varied = variation.getTransform(g, coords);
+      const metrics = { advanceWidth: varied.advanceWidth, leftSideBearing: varied.leftSideBearing };
+      Object.assign(g, { advanceWidth, leftSideBearing });
+      Object.assign(varied, metrics);
+      // A transformed glyph does not know the em size, and glyphCommands() needs it.
+      varied.path.unitsPerEm = font.unitsPerEm;
+      glyphs.set(g.index, varied);
+    }
+    return varied;
+  };
+  instances.set(instance, { base: font, values: coords });
+  return instance;
+}
+
+/** Stable key for a set of axis values: "" for the defaults. */
+export function axisValuesKey(font: Font, values: AxisValues): string {
+  const coords = font.variation ? effectiveValues(font, values) : null;
+  return coords ? Object.entries(coords).map(([t, v]) => `${t}=${v}`).join(',') : '';
+}
+
+/** The axis values in a key from `axisValuesKey`. */
+export function parseAxisValuesKey(key: string): AxisValues {
+  const values: AxisValues = {};
+  for (const part of key ? key.split(',') : []) {
+    const [tag, v] = part.split('=');
+    values[tag] = Number(v);
+  }
+  return values;
+}
+
+/** The CSS `font-variation-settings` value for the axis values ("normal" for none). */
+export function variationSettings(values: AxisValues): string {
+  const parts = Object.entries(values).map(([tag, v]) => `'${tag}' ${v}`);
+  return parts.length ? parts.join(', ') : 'normal';
+}

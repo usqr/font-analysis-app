@@ -9,7 +9,7 @@ import { readAxes } from '../lib/fontAxes';
 import { readLastFont, writeLastFont } from '../lib/lastFont';
 import { summaryStats } from '../lib/summaryStats';
 import { AnalysisArea } from './analyze/AnalysisPanel';
-import { AnalysisSide } from './analyze/AnalysisSide';
+import { AnalysisSide, AxisControls } from './analyze/AnalysisSide';
 import { FontHeader } from './analyze/FontHeader';
 import { LocalFontActions } from './analyze/LocalFontActions';
 import { SubTabs, type TabDef } from './analyze/SubTabs';
@@ -56,13 +56,16 @@ export function AnalyzeView() {
   const [activeTab, setActiveTab] = useState<AnalysisTab>('contrast');
   const [reloadTick, setReloadTick] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { fontData, analysis, analyzing, features, rawMeta, load, reset } = useFontAnalysis(activeTab);
+  const { fontData, analysis, shownFont, analyzing, features, rawMeta, axisValues, setAxisValue, resetAxes, load, reset } = useFontAnalysis(activeTab);
   const { loading, lib } = useLibraryFont(fontId, reloadTick, load);
   const { fontFamily: previewFamily } = useFontFace(fontId ?? null);
 
-  // An uploaded font has no library id: no glyph view and no axis preview.
+  // An uploaded font has no library id: no glyph view and no axis preview text.
   const tabs = useMemo(() => (fontId ? TABS : TABS.filter((t) => t.id !== 'glyphs')), [fontId]);
-  const axes = useMemo(() => (fontId && fontData ? readAxes(fontData.font) : []), [fontId, fontData]);
+  const axes = useMemo(() => (fontData ? readAxes(fontData.font) : []), [fontData]);
+  const axisState = { list: axes, values: axisValues, onChange: setAxisValue, onReset: resetAxes };
+  // The views draw the font instance that the shown analysis comes from.
+  const viewData = useMemo(() => (fontData && shownFont ? { ...fontData, font: shownFont } : fontData), [fontData, shownFont]);
   const stats = useMemo(() => summaryStats(analysis, activeTab), [analysis, activeTab]);
 
   const handleReset = () => {
@@ -92,11 +95,16 @@ export function AnalyzeView() {
         </FontHeader>
         <SubTabs tabs={tabs} active={activeTab} onSelect={setActiveTab} />
         <AnalysisArea
-          tab={activeTab} fontData={fontData} fontId={fontId} analysis={analysis} canvasRef={canvasRef} analyzing={analyzing}
+          tab={activeTab} fontData={viewData ?? fontData} fontId={fontId} analysis={analysis} canvasRef={canvasRef} analyzing={analyzing}
+          axisValues={axisValues}
+          axisBar={axes.length > 0 && (
+            <div className="axis-bar"><AxisControls axes={axisState} previewFamily={null} /></div>
+          )}
           side={(
             <AnalysisSide
               stats={stats} fontData={fontData} filePath={IS_STATIC ? undefined : lib?.meta.filePath}
-              axes={axes} previewFamily={previewFamily} features={features} rawMeta={rawMeta}
+              axes={axisState}
+              previewFamily={previewFamily} features={features} rawMeta={rawMeta}
             />
           )}
         />

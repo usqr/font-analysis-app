@@ -13,12 +13,13 @@
     "preview": "vite preview",
     "build:pages": "tsc -b && VITE_STATIC=1 vite build --base=./ && tsx server/buildStaticDb.ts dist",
     "test:unit": "tsx --test test/*.test.ts",
-    "test:static": "playwright test -c playwright.static.config.ts"
+    "test:static": "playwright test -c playwright.static.config.ts",
+    "test:variable": "tsx --test --test-concurrency=4 test-variable/*.test.ts"
   },
   "dependencies": {
     "cors": "^2.8.6",
     "express": "^5.2.1",
-    "opentype.js": "^1.3.4",
+    "opentype.js": "^2.0.0",
     "react": "^19.2.4",
     "react-dom": "^19.2.4",
     "react-router-dom": "^7.13.1",
