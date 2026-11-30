@@ -43,6 +43,18 @@ npm run dev          # Vite :5173 + Express API :3001 (concurrently)
 
 **Gotcha:** static weight/slant swaps load a new font file asynchronously. Poll until the rendered `fontFamily` changes.
 
+## Stored UI state (2026-11-30, PR #10)
+
+The app keeps this state in `localStorage`. `src/lib/storage.ts` reads and writes the JSON. If storage is blocked, the state lasts for the page only.
+
+- `fa:filters`: the last Library filters, including the search text. `restoreFilters` (`libraryFilters.ts`) changes each value that is not valid to its default value. Without the extended tags, "slab" is removed.
+- `fa:compare`: the Compare tray. `restoreEntries` (`compareEntries.ts`) removes bad items and duplicates. The Library removes entries of deleted fonts when it loads.
+- The Compare tab uses the `ids` URL parameter first. Without `ids`, it shows the tray. A font that does not load gets a note, and the other fonts still show.
+- `fa:tagMode` and `fa:lastAnalyzedFont`: see above.
+- The Advanced filters section is open by default. On the local server, the Library thus calls `computeMetrics()` each time that it opens. The call calculates only the missing metrics.
+- Two browser tabs do not sync. The last write wins.
+- Tests: `test/compareEntries.test.ts`, `test/libraryFilters.test.ts`, `e2e/library-state.spec.ts`.
+
 ## Measurements (2026-11-27)
 
 The server (scan, DB build) and the browser (local fonts) use the same code in `src/lib/glyphMeasures.ts`. It has no DOM code.
@@ -78,7 +90,7 @@ Branch `fix/measurement-reliability`, PR #8. The user approved a push and a merg
 - [x] Regenerate the screenshot baselines: `npx playwright test e2e/visual-measurements.spec.ts --update-snapshots`. Run it again without the flag and make sure that 22 tests pass. The last local run took 2 hours with browser launch timeouts, so its images were discarded. Done on Linux (2026-11-29): the new baselines are `*-chromium-linux.png`, and 22 tests pass. Playwright selects the baselines by the platform, so the old `*-darwin.png` files are only for macOS. Make them again on a Mac.
 - [x] Examine the new images. Bungee Shade and Rubik Vinyl must show the note and no ratio.
 - [x] Run `npm run test:unit`, `npx eslint .` (33 old errors only), `npm run build:pages` and `npm run test:static`.
-- [ ] Commit the baselines, push, and merge PR #8. The merge deploys GitHub Pages.
+- [x] Commit the baselines, push, and merge PR #8. The merge deploys GitHub Pages. Done (merged 2026-11-29).
 - [x] Optional: look for more families with clearly wrong values and add them to `src/lib/unreliableContrast.ts`. Then rebuild the DB (`npm run build:google-db`, about 1 hour). Done in PR #9 (40 families).
 
 ## Follow-up work (TODO, 2026-11-20)
