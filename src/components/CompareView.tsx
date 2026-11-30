@@ -71,7 +71,7 @@ function loadError(results: PromiseSettledResult<ComparedFont>[]): string | null
   if (failed.length === 0) return null;
   const reason = failed[0].reason;
   const msg = reason instanceof Error ? reason.message : String(reason);
-  return `${failed.length} of ${results.length} fonts did not load: ${msg}`;
+  return `${failed.length} of ${results.length} ${results.length === 1 ? 'font' : 'fonts'} did not load: ${msg}`;
 }
 
 function EmptyState() {
@@ -130,7 +130,9 @@ export function CompareView() {
 
   const visible = fonts.filter((f) => !settings.hidden.has(f.key));
   const empty = refs.length === 0;
-  const title = empty ? 'Compare' : `Comparing ${refs.length} ${refs.length === 1 ? 'font' : 'fonts'}`;
+  // After a load, count the fonts that loaded: the error note names the others.
+  const count = !loading && fonts.length > 0 ? fonts.length : refs.length;
+  const title = empty ? 'Compare' : `Comparing ${count} ${count === 1 ? 'font' : 'fonts'}`;
 
   return (
     <div className={`compare-page${resizing ? ' is-resizing' : ''}`} style={{ '--panel-w': `${panelW}px` } as CSSProperties}>

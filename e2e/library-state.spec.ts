@@ -1,6 +1,20 @@
-import { test, expect } from '@playwright/test';
+import { test, expect, type Page } from '@playwright/test';
 
 const tiles = '[data-testid="grid-card"]';
+
+/** Adds the first style of tile `i` to the tray. A family with several styles opens a menu first. */
+async function addToTray(page: Page, i: number) {
+  const before = await page.evaluate(() => JSON.parse(localStorage.getItem('fa:compare') ?? '[]').length as number);
+  await page.locator(tiles).nth(i).hover();
+  await page.locator(`${tiles} button.cmp-btn`).nth(i).click();
+  const menu = page.getByRole('dialog');
+  const opened = await menu.waitFor({ timeout: 1000 }).then(() => true, () => false);
+  if (opened) {
+    await menu.locator('input[type="checkbox"]').first().check();
+    await page.keyboard.press('Escape');
+  }
+  await expect.poll(() => page.evaluate(() => JSON.parse(localStorage.getItem('fa:compare') ?? '[]').length)).toBe(before + 1);
+}
 
 test.describe('Library state', () => {
   test.beforeEach(async ({ page }) => {
@@ -16,6 +30,7 @@ test.describe('Library state', () => {
     await expect(clear).toBeDisabled();
 
     await page.getByPlaceholder('Search families…').fill('Roboto');
+    await expect.poll(() => page.evaluate(() => localStorage.getItem('fa:filters'))).toContain('Roboto');
     await page.reload();
     await expect(page.getByPlaceholder('Search families…')).toHaveValue('Roboto');
 
@@ -25,16 +40,8 @@ test.describe('Library state', () => {
   });
 
   test('the Compare tab shows the tray, and the URL ids win', async ({ page }) => {
-    const plus = page.locator(`${tiles} button.cmp-btn`);
-    for (const i of [0, 1]) {
-      await page.locator(tiles).nth(i).hover();
-      await plus.nth(i).click();
-      const menu = page.getByRole('dialog');
-      if (await menu.isVisible()) {
-        await menu.locator('input[type="checkbox"]').first().check();
-        await page.keyboard.press('Escape');
-      }
-    }
+    await addToTray(page, 0);
+    await addToTray(page, 1);
     await expect(page.locator('.dock')).toContainText('2 to compare');
 
     await page.getByRole('link', { name: 'Compare', exact: true }).click();
@@ -49,12 +56,7 @@ test.describe('Library state', () => {
   });
 
   test('a stored entry of a deleted font does not hide the others', async ({ page }) => {
-    await page.locator(tiles).first().hover();
-    await page.locator(`${tiles} button.cmp-btn`).first().click();
-    if (await page.getByRole('dialog').isVisible()) {
-      await page.getByRole('dialog').locator('input[type="checkbox"]').first().check();
-      await page.keyboard.press('Escape');
-    }
+    await addToTray(page, 0);
     await page.evaluate(() => {
       const list = JSON.parse(localStorage.getItem('fa:compare')!) as unknown[];
       list.push({ key: 'gone', fontId: 'gone', family: 'Gone', label: 'Gone' });
