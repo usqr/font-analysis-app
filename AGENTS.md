@@ -78,7 +78,7 @@ Branch `fix/measurement-reliability`, PR #8. The user approved a push and a merg
 - [x] Examine the new images. Bungee Shade and Rubik Vinyl must show the note and no ratio.
 - [x] Run `npm run test:unit`, `npx eslint .` (33 old errors only), `npm run build:pages` and `npm run test:static`.
 - [ ] Commit the baselines, push, and merge PR #8. The merge deploys GitHub Pages.
-- [ ] Optional: look for more families with clearly wrong values and add them to `src/lib/unreliableContrast.ts`. Then rebuild the DB (`npm run build:google-db`, about 15 min).
+- [x] Optional: look for more families with clearly wrong values and add them to `src/lib/unreliableContrast.ts`. Then rebuild the DB (`npm run build:google-db`, about 15 min). Done 2026-11-29 on branch `fix/more-unreliable-contrast`: 40 more families (pixel, texture, guide-line, inline, shadow, sketch and stencil faces). The review drew the "o"/"O" outlines with the measured strokes for 317 suspicious or decorative families. The DB build took 53 min on the Linux machine. A contrast value alone does not show an error: the metadata category is often wrong (Abril Fatface, Gloock are "sans-serif"), so look at the outlines.
 
 ## Follow-up work (TODO, 2026-11-20)
 
