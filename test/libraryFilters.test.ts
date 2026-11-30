@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_FILTERS, activeChips, catKeyOf, clearChip, matches, metricExtents, orderCounts, parseCount, rangeActive, setVf, toggleItem,
+  DEFAULT_FILTERS, activeChips, catKeyOf, clearChip, matches, metricExtents, orderCounts, parseCount, rangeActive, restoreFilters, setVf, toggleItem,
   type Extents, type FamilyFacts, type Filters,
 } from '../src/lib/libraryFilters.ts';
 
@@ -124,4 +124,20 @@ test('orderCounts keeps the edited field and moves the other one', () => {
   assert.deepEqual(orderCounts(3, 5, 'min'), [3, 5]);
   assert.deepEqual(orderCounts(8, 5, 'min'), [8, 8]);
   assert.deepEqual(orderCounts(8, 5, 'max'), [5, 5]);
+});
+
+test('restoreFilters keeps valid stored fields', () => {
+  const stored = f({ search: 'mono', starred: true, vf: 'variable', cats: ['slab'], axesMin: 2, ranges: { weight: [0.2, 0.5] }, scripts: ['Greek'] });
+  assert.deepEqual(restoreFilters(JSON.parse(JSON.stringify(stored))), stored);
+});
+
+test('restoreFilters gives defaults for missing or bad values', () => {
+  assert.deepEqual(restoreFilters(null), DEFAULT_FILTERS);
+  assert.deepEqual(restoreFilters('x'), DEFAULT_FILTERS);
+  const bad = { search: 3, vf: 'other', cats: ['serif', 'nope', 7], stylesMin: 0, stylesMax: 2.5, ranges: { weight: [1, 0], width: [0, 1] }, scripts: 'Greek' };
+  assert.deepEqual(restoreFilters(bad), f({ cats: ['serif'], ranges: { width: [0, 1] } }));
+});
+
+test('restoreFilters clears the axes filter of a non-variable type', () => {
+  assert.deepEqual(restoreFilters({ vf: 'static', axesMin: 3, axesMax: 4 }), f({ vf: 'static' }));
 });

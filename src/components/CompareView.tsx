@@ -3,7 +3,7 @@ import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import * as opentype from '../lib/opentype';
 import { fetchFontData } from '../lib/api';
 import { measureXHeight } from '../lib/glyphMeasures';
-import { COMPARE_MAX, entryKey, parseCompareParam, type CompareRef } from '../lib/compareEntries';
+import { COMPARE_MAX, entryKey, parseCompareParam, readStoredEntries, writeStoredEntries, type CompareRef } from '../lib/compareEntries';
 import { weightLabel } from '../lib/fontFamilies';
 import { CompareStage } from './compare/CompareStage';
 import { ComparePanel, type CompareSettings } from './compare/ComparePanel';
@@ -70,7 +70,7 @@ function EmptyState() {
     <main className="empty-state">
       <Icon name="compareEmpty" className="empty-ico" strokeWidth={1.2} />
       <h2>No fonts selected for comparison</h2>
-      <p>Go to the Library, select 2–{COMPARE_MAX} styles, and click Compare.</p>
+      <p>Go to the Library and select 2–{COMPARE_MAX} styles.</p>
       <div className="empty-actions"><Link className="btn btn-primary" to="/">Open Library</Link></div>
     </main>
   );
@@ -79,7 +79,12 @@ function EmptyState() {
 export function CompareView() {
   const [params] = useSearchParams();
   const navigate = useNavigate();
-  const refs = useMemo(() => parseCompareParam(params.get('ids')).slice(0, COMPARE_MAX), [params]);
+  // Without `ids` in the URL, the tab shows the styles that the Library tray holds.
+  const [stored, setStored] = useState(readStoredEntries);
+  const refs = useMemo(
+    () => (params.has('ids') ? parseCompareParam(params.get('ids')) : stored).slice(0, COMPARE_MAX),
+    [params, stored],
+  );
   const [fonts, setFonts] = useState<ComparedFont[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -101,6 +106,12 @@ export function CompareView() {
     return () => { cancelled = true; };
   }, [refs]);
 
+  const clear = () => {
+    writeStoredEntries([]);
+    setStored([]);
+    navigate('/compare');
+  };
+
   const visible = fonts.filter((f) => !settings.hidden.has(f.key));
   const empty = refs.length === 0;
   const title = empty ? 'Compare' : `Comparing ${refs.length} ${refs.length === 1 ? 'font' : 'fonts'}`;
@@ -111,7 +122,7 @@ export function CompareView() {
         <h1 className="page-title">{title}</h1>
         <span className="grow" />
         {error && <p className="page-error" role="alert">{error}</p>}
-        {!empty && <button type="button" className="btn btn-sm" onClick={() => navigate('/compare')}>Clear</button>}
+        {!empty && <button type="button" className="btn btn-sm" onClick={clear}>Clear</button>}
       </div>
       {empty && <EmptyState />}
       {!empty && loading && <div className="loading-state"><span className="spinner" aria-hidden="true" />Loading fonts for comparison…</div>}
