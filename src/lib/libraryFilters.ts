@@ -1,6 +1,7 @@
 // Filter model of the library sidebar. Pure functions, so `node --test` runs them.
 import type { FontCategory, FontMetrics, FontSource } from '../types';
 import type { ResolvedCategory } from './extendedTags';
+import { readJson, writeJson } from './storage';
 
 export type CatKey = FontCategory | 'slab';
 export type VfFilter = 'all' | 'variable' | 'static';
@@ -201,4 +202,56 @@ export function metricExtents(metrics: (FontMetrics | undefined)[]): Extents {
     }
   }
   return ext;
+}
+
+const isNum = (v: unknown): v is number => typeof v === 'number' && Number.isFinite(v);
+const isCount = (v: unknown): v is number => isNum(v) && Number.isInteger(v) && v >= 1;
+const isRange = (v: unknown): v is Range => Array.isArray(v) && v.length === 2 && isNum(v[0]) && isNum(v[1]) && v[0] <= v[1];
+const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter((s): s is string => typeof s === 'string') : []);
+
+function restoreRanges(v: unknown): Filters['ranges'] {
+  const ranges: Filters['ranges'] = {};
+  if (!v || typeof v !== 'object') return ranges;
+  for (const { key } of METRICS) {
+    const r = (v as Record<string, unknown>)[key];
+    if (isRange(r)) ranges[key] = [r[0], r[1]];
+  }
+  return ranges;
+}
+
+/** Filters from stored JSON. A field that is missing or not valid gets its default value. */
+export function restoreFilters(value: unknown): Filters {
+  if (!value || typeof value !== 'object') return DEFAULT_FILTERS;
+  const v = value as Record<string, unknown>;
+  const d = DEFAULT_FILTERS;
+  const vf: VfFilter = v.vf === 'variable' || v.vf === 'static' ? v.vf : 'all';
+  const filters: Filters = {
+    search: typeof v.search === 'string' ? v.search : d.search,
+    starred: v.starred === true,
+    source: v.source === 'local' || v.source === 'google' ? v.source : null,
+    vf,
+    cats: strings(v.cats).filter((c): c is CatKey => (CAT_ORDER as string[]).includes(c)),
+    stylesMin: isCount(v.stylesMin) ? v.stylesMin : d.stylesMin,
+    stylesMax: isCount(v.stylesMax) ? v.stylesMax : null,
+    axesMin: isCount(v.axesMin) ? v.axesMin : d.axesMin,
+    axesMax: isCount(v.axesMax) ? v.axesMax : null,
+    ranges: restoreRanges(v.ranges),
+    excludeLatinOnly: v.excludeLatinOnly === true,
+    scripts: strings(v.scripts),
+  };
+  [filters.stylesMin, filters.stylesMax] = orderCounts(filters.stylesMin, filters.stylesMax, 'min');
+  [filters.axesMin, filters.axesMax] = orderCounts(filters.axesMin, filters.axesMax, 'min');
+  return setVf(filters, vf);
+}
+
+const FILTERS_KEY = 'fa:filters';
+
+/** The last filters of the Library. Without the extended tags, "slab" does not exist, so it is dropped. */
+export function readStoredFilters(slab: boolean): Filters {
+  const f = restoreFilters(readJson(FILTERS_KEY));
+  return slab ? f : { ...f, cats: f.cats.filter((c) => c !== 'slab') };
+}
+
+export function writeStoredFilters(f: Filters) {
+  writeJson(FILTERS_KEY, f);
 }

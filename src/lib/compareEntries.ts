@@ -1,4 +1,7 @@
 // Styles selected for the Compare view, and their form in the `ids` URL parameter.
+import { readJson, writeJson } from './storage';
+
+const COMPARE_KEY = 'fa:compare';
 
 /** One style: a font file, plus a weight if the file is variable. */
 export interface CompareRef {
@@ -50,4 +53,25 @@ export function setEntry(list: CompareEntry[], entry: CompareEntry, on: boolean)
 /** Adds `entry`, or removes it when the list has it. */
 export function toggleEntry(list: CompareEntry[], entry: CompareEntry): CompareEntry[] {
   return setEntry(list, entry, !list.some((e) => e.key === entry.key));
+}
+
+/** Entries from stored JSON. Items that are not valid are dropped, and so are duplicates. */
+export function restoreEntries(value: unknown): CompareEntry[] {
+  if (!Array.isArray(value)) return [];
+  let list: CompareEntry[] = [];
+  for (const v of value as Partial<CompareEntry>[]) {
+    if (!v || typeof v.fontId !== 'string' || typeof v.family !== 'string' || typeof v.label !== 'string') continue;
+    const ref: CompareRef = typeof v.wght === 'number' && Number.isFinite(v.wght) ? { fontId: v.fontId, wght: v.wght } : { fontId: v.fontId };
+    list = setEntry(list, { ...ref, key: entryKey(ref), family: v.family, label: v.label }, true);
+  }
+  return list;
+}
+
+/** The selection of the Library tray, kept so that the Compare tab can show it. */
+export function readStoredEntries(): CompareEntry[] {
+  return restoreEntries(readJson(COMPARE_KEY));
+}
+
+export function writeStoredEntries(list: CompareEntry[]) {
+  writeJson(COMPARE_KEY, list);
 }

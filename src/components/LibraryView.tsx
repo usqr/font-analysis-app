@@ -5,10 +5,12 @@ import { computeMetrics } from '../lib/api';
 import { IS_STATIC } from '../lib/env';
 import { useToast } from '../lib/useToast';
 import {
-  CAT_COLOR, CAT_LABELS, DEFAULT_FILTERS, activeChips, clearChip, matches,
+  CAT_COLOR, CAT_LABELS, DEFAULT_FILTERS, activeChips, clearChip, matches, readStoredFilters, writeStoredFilters,
   type ActiveChip, type Filters,
 } from '../lib/libraryFilters';
-import { compareParam, entryKey, setEntry, toggleEntry, type CompareEntry } from '../lib/compareEntries';
+import {
+  compareParam, entryKey, readStoredEntries, setEntry, toggleEntry, writeStoredEntries, type CompareEntry,
+} from '../lib/compareEntries';
 import type { CompareGroup, CompareOption } from '../lib/familyFaces';
 import { FamilyTile, type TileMenu } from './library/FamilyTile';
 import { FilterSidebar, type TagMode } from './library/FilterSidebar';
@@ -94,14 +96,23 @@ export function LibraryView() {
   const data = useLibraryData();
   const toast = useToast();
   const [tagMode, setTagModeState] = useState<TagMode>(readTagMode);
-  const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
+  const [filters, setFilters] = useState<Filters>(() => readStoredFilters(tagMode === 'extended'));
   const [sidebarOpen, setSidebarOpen] = useState(() => !matchMedia('(max-width: 900px)').matches);
-  const [advOpen, setAdvOpen] = useState(false);
+  const [advOpen, setAdvOpen] = useState(true);
   const [view, setView] = useState<ViewMode>('grid');
   const [bulk, setBulk] = useState(false);
   const [bulkSel, setBulkSel] = useState<Set<string>>(new Set());
-  const [compare, setCompare] = useState<CompareEntry[]>([]);
+  const [compare, setCompare] = useState<CompareEntry[]>(readStoredEntries);
   const [menu, setMenu] = useState<MenuState | null>(null);
+
+  useEffect(() => writeStoredFilters(filters), [filters]);
+  useEffect(() => writeStoredEntries(compare), [compare]);
+  // A stored tray entry can point to a font that was deleted since. Remove it when the library loads.
+  useEffect(() => {
+    if (data.fonts.length === 0) return;
+    const ids = new Set(data.fonts.map((f) => f.id));
+    setCompare((prev) => (prev.every((e) => ids.has(e.fontId)) ? prev : prev.filter((e) => ids.has(e.fontId))));
+  }, [data.fonts]);
 
   const { families, isStarred } = data;
   const { resolved, facts, extents, values, scripts } = useFamilyFacts(families, tagMode === 'extended', isStarred);
@@ -193,6 +204,9 @@ export function LibraryView() {
           <span className="sr">Search families</span>
           <input type="search" placeholder="Search families…" autoComplete="off" value={filters.search} onChange={(e) => update((f) => ({ ...f, search: e.target.value }))} />
         </label>
+        <button type="button" className="btn" disabled={chips.length === 0} onClick={resetFilters}>
+          <Icon name="x" />Clear filters
+        </button>
         <div className="seg" role="group" aria-label="View">
           <button type="button" aria-pressed={view === 'list'} aria-label="List view" data-testid="view-list" onClick={() => setView('list')}><Icon name="list" /></button>
           <button type="button" aria-pressed={view === 'grid'} aria-label="Grid view" data-testid="view-grid" onClick={() => setView('grid')}><Icon name="grid" /></button>
