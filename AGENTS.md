@@ -54,8 +54,9 @@ The server (scan, DB build) and the browser (local fonts) use the same code in `
 - If a glyph has no counter, the contrast is `null` (the view shows only the other glyph).
 - A run that ends in a closed notch of the outside, deeper than 0.02 em, is a stroke tip, not a stroke (Dancing Script wght ≥ 650). Less deep dents are rough edges (Pangolin, Skranji).
 - If the thin width is less than 4 grid cells, or if no counter is found, the code measures again on a grid 3 times finer (Playfair opsz hairlines).
-- Clearly wrong values are not shown. `src/lib/unreliableContrast.ts` lists the families (Bungee Shade, Rubik Vinyl, Rubik Glitch Pop, Playwrite Guides, Micro 5, Tiny5, Yarndings). `measureContrast` gives null for them, and the Contrast tab shows a note. Add a family there when the visual tests show a wrong value.
-- Other limits: sketch fonts such as Fredericka the Great (hatch lines), and dot-matrix fonts such as Bitcount (no counter, so no value).
+- Clearly wrong values are not shown. `src/lib/unreliableContrast.ts` lists about 50 families: pixel, texture, guide-line, inline, shadow, sketch and stencil faces. `measureContrast` gives null for them, and the Contrast tab shows a note. The library metric `contrast` is then `null`, not 1 (1 means monoline). An active Contrast filter hides these families.
+- To find more, draw the "o"/"O" outlines with the measured strokes and look at them. A ratio alone does not show an error, because the metadata category is often wrong (Abril Fatface and Gloock have the label "sans-serif"). A unit test makes sure that each listed name is a family in the DB.
+- Dot-matrix fonts such as Bitcount have no counter, so they get no value.
 
 ## opentype.js 2 and variable fonts (2026-11-27)
 
@@ -78,7 +79,7 @@ Branch `fix/measurement-reliability`, PR #8. The user approved a push and a merg
 - [x] Examine the new images. Bungee Shade and Rubik Vinyl must show the note and no ratio.
 - [x] Run `npm run test:unit`, `npx eslint .` (33 old errors only), `npm run build:pages` and `npm run test:static`.
 - [ ] Commit the baselines, push, and merge PR #8. The merge deploys GitHub Pages.
-- [ ] Optional: look for more families with clearly wrong values and add them to `src/lib/unreliableContrast.ts`. Then rebuild the DB (`npm run build:google-db`, about 15 min).
+- [x] Optional: look for more families with clearly wrong values and add them to `src/lib/unreliableContrast.ts`. Then rebuild the DB (`npm run build:google-db`, about 1 hour). Done in PR #9 (40 families).
 
 ## Follow-up work (TODO, 2026-11-20)
 

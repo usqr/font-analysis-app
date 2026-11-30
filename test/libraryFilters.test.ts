@@ -93,6 +93,20 @@ test('metricExtents skips families without metrics', () => {
   assert.deepEqual(metricExtents([]), {});
 });
 
+test('an unknown contrast fails an active contrast range but not other ranges', () => {
+  const unknown = fam({ metrics: { contrast: null, weight: 0.4, width: 1, xHeight: 0.5 } });
+  assert.equal(matches(unknown, f({ ranges: { contrast: [0.9, 1] } }), extents), false);
+  assert.equal(matches(unknown, f({ ranges: { weight: [0.3, 0.5] } }), extents), true);
+  assert.equal(matches(unknown, f({}), extents), true);
+});
+
+test('metricExtents skips an unknown contrast', () => {
+  const e = metricExtents([{ contrast: null, weight: 0.9, width: 1, xHeight: 0.4 }, { contrast: 0.7, weight: 0.3, width: 0.8, xHeight: 0.6 }]);
+  assert.deepEqual(e.contrast, [0.7, 0.7]);
+  assert.deepEqual(e.weight, [0.3, 0.9]);
+  assert.equal(metricExtents([{ contrast: null, weight: 0.9, width: 1, xHeight: 0.4 }]).contrast, undefined);
+});
+
 test('catKeyOf turns a slab serif into "slab"', () => {
   assert.equal(catKeyOf({ category: 'serif', slab: true, origin: 'analysis' }), 'slab');
   assert.equal(catKeyOf({ category: 'display', slab: false, origin: 'metadata' }), 'display');

@@ -53,7 +53,7 @@ export function useFamilyFacts(families: FontFamily[], extended: boolean, isStar
 
   const metricsData = useMemo(() => {
     const all = families.map((fam) => regularOf(fam.fonts)?.metrics);
-    const values = Object.fromEntries(METRICS.map(({ key }) => [key, all.flatMap((m) => (m ? [m[key]] : []))])) as Record<MetricKey, number[]>;
+    const values = Object.fromEntries(METRICS.map(({ key }) => [key, all.flatMap((m) => (m?.[key] != null ? [m[key]] : []))])) as Record<MetricKey, number[]>;
     return { extents: metricExtents(all), values };
   }, [families]);
 

@@ -241,7 +241,7 @@ export function computeFontMetrics(font: opentype.Font): FontMetrics | null {
     if (oW === 0 || oH === 0 || !xh) return null;
     const c = measureContrast(font, 'o');
     return {
-      contrast: c ? Math.max(0, Math.min(1, 1 / c.contrastRatio)) : 1,
+      contrast: c ? Math.max(0, Math.min(1, 1 / c.contrastRatio)) : null,
       weight: measureFillRatio(font, 'o') ?? 0,
       width: Math.max(0, Math.min(2, oW / oH)),
       xHeight: Math.max(0, Math.min(1, xh.xHeightToEm)),
@@ -387,7 +387,7 @@ export function classifyFont(font: opentype.Font, metrics?: FontMetrics | null):
   const serifResult = detectSerifFromGlyph(font);
   if (serifResult) return serifResult;
 
-  if (metrics) {
+  if (metrics?.contrast != null) {
     if (metrics.contrast < 0.4) return 'serif';
     if (metrics.contrast > 0.85) return 'sans-serif';
   }

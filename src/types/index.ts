@@ -91,7 +91,8 @@ export type FontCategory = 'serif' | 'sans-serif' | 'monospace' | 'display' | 's
 export type FontSource = 'local' | 'google';
 
 export interface FontMetrics {
-  contrast: number;
+  /** null: the font is in unreliableContrast.ts, or it has no measurable "o". */
+  contrast: number | null;
   weight: number;
   width: number;
   xHeight: number;
