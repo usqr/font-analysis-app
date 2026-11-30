@@ -1,25 +1,36 @@
 // Fonts for which the automated contrast measurement gives a clearly wrong
-// value. The visual tests (e2e/visual-measurements.spec.ts) found them. The
-// app does not show a value for them, but a note.
+// value. The visual tests (e2e/visual-measurements.spec.ts) and a manual review
+// of the measured strokes on the "o" and "O" of decorative Google families
+// found them. The app does not show a value for them, but a note.
 import type { Font } from 'opentype.js';
 
-const UNRELIABLE: [family: RegExp, why: string][] = [
-  [/^Bungee Shade$/, 'the letters are outline drawings on a filled shadow'],
-  [/^Rubik Vinyl$/, 'the grooves cut the strokes to hairlines'],
-  [/^Rubik Glitch Pop$/, 'the glitch texture breaks the strokes'],
-  [/^Rubik (Burned|Dirt|Doodle Triangles|Gemstones|Maps|Moonrocks|Puddles)$/, 'the texture breaks the strokes'],
-  [/^(Playwrite .*Guides|Edu AU VIC WA NT Guides|Betania Patmos (In )?GDL)$/, 'the glyphs include thin writing guide lines'],
-  [/^Edu AU VIC WA NT Arrows$/, 'the letters are outline drawings with arrows'],
-  [/^(Micro 5|Tiny5)\b/, 'the pixel corners are not strokes'],
-  [/^(Jacquard (12|24)|Jacquarda Bastarda 9|Pixelify Sans|Silkscreen|Coral Pixels|Geist Pixel|Handjet|Press Start 2P|VT323|Redaction 50)$/, 'the pixel corners are not strokes'],
-  [/^(Alumni Sans Collegiate One( SC)?|Monofett|Ewert)$/, 'the inline cuts the strokes'],
-  [/^(Porter Sans Block|Rampart One|Rock 3D|Londrina Shadow)$/, 'the letters are outline drawings with a shadow'],
-  [/^(Cabin Sketch|Fredericka the Great|Londrina Sketch)$/, 'the sketch lines are not strokes'],
-  [/^(Moo Lah Lah|Kablammo)$/, 'the holes in the letters are not counters'],
-  [/^(Emblema One|Saira Stencil One)$/, 'the cuts in the letters are not strokes'],
-  [/^Danfo$/, 'the letters are solid blocks with a small notch'],
-  [/^Zilla Slab Highlight$/, 'the letters are cut out of a filled box'],
-  [/^Splash$/, 'the splatter texture breaks the strokes'],
+/** A pattern that matches exactly one of the family names. */
+const exact = (...names: string[]) => new RegExp(`^(${names.join('|')})$`);
+
+export const UNRELIABLE: [family: RegExp, why: string][] = [
+  [exact('Bungee Shade'), 'the letters are outline drawings on a filled shadow'],
+  [exact('Rubik Vinyl'), 'the grooves cut the strokes to hairlines'],
+  [exact(
+    'Rubik Burned', 'Rubik Dirt', 'Rubik Doodle Triangles', 'Rubik Gemstones',
+    'Rubik Glitch Pop', 'Rubik Maps', 'Rubik Moonrocks', 'Rubik Puddles',
+  ), 'the texture breaks the strokes'],
+  [/^Playwrite .*Guides$/, 'the glyphs include thin writing guide lines'],
+  [exact('Edu AU VIC WA NT Guides', 'Betania Patmos GDL', 'Betania Patmos In GDL'), 'the glyphs include thin writing guide lines'],
+  [exact('Edu AU VIC WA NT Arrows'), 'the letters are outline drawings with direction arrows'],
+  [exact(
+    'Micro 5', 'Micro 5 Charted', 'Tiny5', 'Tiny5 Duo',
+    'Jacquard 12', 'Jacquard 24', 'Jacquarda Bastarda 9', 'Pixelify Sans', 'Silkscreen',
+    'Coral Pixels', 'Geist Pixel', 'Handjet', 'Press Start 2P', 'VT323', 'Redaction 50',
+  ), 'the pixel corners are not strokes'],
+  [exact('Alumni Sans Collegiate One', 'Alumni Sans Collegiate One SC', 'Monofett'), 'the inline cuts the strokes'],
+  [exact('Ewert'), 'the ornaments break the strokes'],
+  [exact('Porter Sans Block', 'Rampart One', 'Rock 3D', 'Londrina Shadow'), 'the letters are outline drawings with a shadow'],
+  [exact('Cabin Sketch', 'Fredericka the Great', 'Londrina Sketch'), 'the sketch lines are not strokes'],
+  [exact('Moo Lah Lah', 'Kablammo'), 'the holes in the letters are not counters'],
+  [exact('Emblema One', 'Saira Stencil One'), 'the cuts in the letters are not strokes'],
+  [exact('Danfo'), 'the letters are solid blocks with a small notch'],
+  [exact('Zilla Slab Highlight'), 'the letters are cut out of a filled box'],
+  [exact('Splash'), 'the splatter texture breaks the strokes'],
   [/^Yarndings\b/, 'the glyphs are pictures, not letters'],
 ];
 

@@ -113,7 +113,7 @@ function passesMetrics(fam: FamilyFacts, f: Filters, ext: Extents): boolean {
     const r = f.ranges[key];
     if (!r || !rangeActive(f, key, ext)) continue;
     const v = fam.metrics[key];
-    if (v < r[0] || v > r[1]) return false;
+    if (v == null || v < r[0] || v > r[1]) return false;
   }
   return true;
 }
@@ -194,8 +194,10 @@ export function metricExtents(metrics: (FontMetrics | undefined)[]): Extents {
   for (const m of metrics) {
     if (!m) continue;
     for (const { key } of METRICS) {
+      const v = m[key];
+      if (v == null) continue;
       const e = ext[key];
-      ext[key] = e ? [Math.min(e[0], m[key]), Math.max(e[1], m[key])] : [m[key], m[key]];
+      ext[key] = e ? [Math.min(e[0], v), Math.max(e[1], v)] : [v, v];
     }
   }
   return ext;

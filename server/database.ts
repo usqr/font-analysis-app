@@ -7,7 +7,8 @@ export type FontSource = 'local' | 'google';
 export type { FullAnalysis };
 
 export interface FontMetrics {
-  contrast: number;
+  /** null: the font is in unreliableContrast.ts, or it has no measurable "o". */
+  contrast: number | null;
   weight: number;
   width: number;
   xHeight: number;
