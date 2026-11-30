@@ -239,6 +239,8 @@ export function restoreFilters(value: unknown): Filters {
     excludeLatinOnly: v.excludeLatinOnly === true,
     scripts: strings(v.scripts),
   };
+  [filters.stylesMin, filters.stylesMax] = orderCounts(filters.stylesMin, filters.stylesMax, 'min');
+  [filters.axesMin, filters.axesMax] = orderCounts(filters.axesMin, filters.axesMax, 'min');
   return setVf(filters, vf);
 }
 

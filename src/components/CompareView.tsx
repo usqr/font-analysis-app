@@ -65,6 +65,15 @@ function useWidth(ref: RefObject<HTMLElement | null>, active: boolean): number {
   return w;
 }
 
+/** A message for the fonts that did not load, or null when all loaded. */
+function loadError(results: PromiseSettledResult<ComparedFont>[]): string | null {
+  const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
+  if (failed.length === 0) return null;
+  const reason = failed[0].reason;
+  const msg = reason instanceof Error ? reason.message : String(reason);
+  return `${failed.length} of ${results.length} fonts did not load: ${msg}`;
+}
+
 function EmptyState() {
   return (
     <main className="empty-state">
@@ -99,16 +108,23 @@ export function CompareView() {
     let cancelled = false;
     setLoading(true);
     setError(null);
-    Promise.all(refs.map(loadCompared))
-      .then((list) => { if (!cancelled) setFonts(list); })
-      .catch((e: unknown) => { if (!cancelled) setError(e instanceof Error ? e.message : String(e)); })
+    // A font that fails to load (for example, deleted since it was selected) must not hide the others.
+    Promise.allSettled(refs.map(loadCompared))
+      .then((results) => {
+        if (cancelled) return;
+        setFonts(results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])));
+        setError(loadError(results));
+      })
       .finally(() => { if (!cancelled) setLoading(false); });
     return () => { cancelled = true; };
   }, [refs]);
 
+  // With `ids` in the URL, the page does not show the tray, so Clear does not empty it.
   const clear = () => {
-    writeStoredEntries([]);
-    setStored([]);
+    if (!params.has('ids')) {
+      writeStoredEntries([]);
+      setStored([]);
+    }
     navigate('/compare');
   };
 

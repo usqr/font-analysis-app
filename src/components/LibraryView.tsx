@@ -107,6 +107,12 @@ export function LibraryView() {
 
   useEffect(() => writeStoredFilters(filters), [filters]);
   useEffect(() => writeStoredEntries(compare), [compare]);
+  // A stored tray entry can point to a font that was deleted since. Remove it when the library loads.
+  useEffect(() => {
+    if (data.fonts.length === 0) return;
+    const ids = new Set(data.fonts.map((f) => f.id));
+    setCompare((prev) => (prev.every((e) => ids.has(e.fontId)) ? prev : prev.filter((e) => ids.has(e.fontId))));
+  }, [data.fonts]);
 
   const { families, isStarred } = data;
   const { resolved, facts, extents, values, scripts } = useFamilyFacts(families, tagMode === 'extended', isStarred);

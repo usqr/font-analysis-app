@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_FILTERS, activeChips, catKeyOf, clearChip, matches, metricExtents, orderCounts, parseCount, rangeActive, restoreFilters, setVf, toggleItem,
+  DEFAULT_FILTERS, activeChips, catKeyOf, clearChip, matches, metricExtents, orderCounts, parseCount, rangeActive, readStoredFilters, restoreFilters, setVf, toggleItem, writeStoredFilters,
   type Extents, type FamilyFacts, type Filters,
 } from '../src/lib/libraryFilters.ts';
 
@@ -140,4 +140,22 @@ test('restoreFilters gives defaults for missing or bad values', () => {
 
 test('restoreFilters clears the axes filter of a non-variable type', () => {
   assert.deepEqual(restoreFilters({ vf: 'static', axesMin: 3, axesMax: 4 }), f({ vf: 'static' }));
+});
+
+test('restoreFilters puts a stored minimum above the maximum in order', () => {
+  assert.deepEqual(restoreFilters({ stylesMin: 5, stylesMax: 2 }), f({ stylesMin: 5, stylesMax: 5 }));
+});
+
+test('readStoredFilters drops "slab" without the extended tags', () => {
+  const store = new Map<string, string>();
+  const g = globalThis as { localStorage?: unknown };
+  const saved = g.localStorage;
+  g.localStorage = { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => store.set(k, v) };
+  try {
+    writeStoredFilters(f({ cats: ['serif', 'slab'] }));
+    assert.deepEqual(readStoredFilters(true).cats, ['serif', 'slab']);
+    assert.deepEqual(readStoredFilters(false).cats, ['serif']);
+  } finally {
+    g.localStorage = saved;
+  }
 });
