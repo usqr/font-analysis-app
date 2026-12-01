@@ -3,20 +3,14 @@ import type { FontData, ContrastResult, XHeightResult } from '../types';
 import { drawGlyph } from '../lib/pathUtils';
 import { useCanvasResize } from '../lib/useCanvasResize';
 import { measureXHeight } from '../lib/glyphMeasures';
-
-// Palette of the Analyze mock (design/library-redesign/analyze.html).
-const C = {
-  bg: '#111215',
-  guide: '#31343b',
-  base: '#6c7079',
-  label: '#9b9fa8',
-  text: '#e6e7ea',
-  thick: '#8ea2f0',
-  thin: '#c99486',
-};
-const GLYPH_LOOK = { fill: 'rgba(230, 231, 234, 0.07)', stroke: C.label };
-const UI_FONT = 'Geist, system-ui, sans-serif';
-const MONO_FONT = '"Geist Mono", ui-monospace, monospace';
+import {
+  CANVAS_COLORS as C,
+  GLYPH_LOOK,
+  MONO_FONT,
+  UI_FONT,
+  drawEmptyMessage,
+  prepareCanvas,
+} from '../lib/analyzeCanvasStyle';
 
 interface Props {
   fontData: FontData;
@@ -42,19 +36,10 @@ export function ContrastView({
 
   useEffect(() => {
     const canvas = ref.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return;
+    const ctx = canvas?.getContext('2d');
+    if (!canvas || !ctx) return;
 
-    const dpr = window.devicePixelRatio || 1;
-    const W = canvas.clientWidth;
-    const H = canvas.clientHeight;
-    canvas.width = W * dpr;
-    canvas.height = H * dpr;
-    ctx.scale(dpr, dpr);
-
-    ctx.fillStyle = C.bg;
-    ctx.fillRect(0, 0, W, H);
+    const { w: W, h: H, dpr } = prepareCanvas(canvas, ctx);
 
     const results = [
       { result: contrastLower, label: 'o' },
@@ -65,10 +50,7 @@ export function ContrastView({
     }[];
 
     if (results.length === 0) {
-      ctx.fillStyle = C.label;
-      ctx.font = '14px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText(note ? 'No contrast value' : 'Contrast analysis unavailable', W / 2, H / 2);
+      drawEmptyMessage(ctx, W, H, note ? 'No contrast value' : 'Contrast analysis unavailable');
       return;
     }
 
