@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { FontData, WeightResult } from '../types';
 import { drawGlyph } from '../lib/pathUtils';
 import { useCanvasResize } from '../lib/useCanvasResize';
+import { realGlyph } from '../lib/glyphMeasures';
 import {
   CANVAS_COLORS as C,
   GLYPH_LOOK,
@@ -23,7 +24,7 @@ const BAR_H = 8;
 
 /** Draws the "o" and the dashed box that the fill ratio uses. */
 function drawO(ctx: CanvasRenderingContext2D, fontData: FontData, w: number, h: number) {
-  const glyph = fontData.font.charToGlyph('o');
+  const glyph = realGlyph(fontData.font, 'o');
   if (!glyph) return;
 
   const bb = glyph.getBoundingBox();

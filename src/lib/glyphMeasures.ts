@@ -16,7 +16,8 @@ const FILL_CELLS_PER_EM = 400;
 /** The pixel counts in WeightResult are for a 200 px em, as in the old canvas method. */
 const WEIGHT_RENDER_EM = 200;
 
-function realGlyph(font: Font, char: string): Glyph | null {
+/** The glyph of `char`, or null when the font has no glyph for it (opentype.js gives .notdef). */
+export function realGlyph(font: Font, char: string): Glyph | null {
   const g = font.charToGlyph(char);
   return g && g.index !== 0 ? g : null;
 }

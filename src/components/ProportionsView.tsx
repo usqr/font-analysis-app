@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { FontData, ProportionsResult } from '../types';
 import { drawGlyph } from '../lib/pathUtils';
 import { useCanvasResize } from '../lib/useCanvasResize';
+import { realGlyph } from '../lib/glyphMeasures';
 import {
   CANVAS_COLORS as C,
   GLYPH_LOOK,
@@ -29,7 +30,7 @@ interface Box {
 
 /** Draws the "o" centered in the canvas and returns its box in canvas pixels. */
 function drawCenteredO(ctx: CanvasRenderingContext2D, fontData: FontData, w: number, h: number): Box | null {
-  const glyph = fontData.font.charToGlyph('o');
+  const glyph = realGlyph(fontData.font, 'o');
   if (!glyph) return null;
 
   const bb = glyph.getBoundingBox();

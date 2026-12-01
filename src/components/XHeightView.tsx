@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { FontData, XHeightResult } from '../types';
 import { drawGlyph } from '../lib/pathUtils';
 import { useCanvasResize } from '../lib/useCanvasResize';
+import { realGlyph } from '../lib/glyphMeasures';
 import {
   CANVAS_COLORS as C,
   GLYPH_LOOK,
@@ -58,7 +59,7 @@ function drawSampleGlyphs(ctx: CanvasRenderingContext2D, font: Font, w: number, 
     { char: 'T', at: 0.6 },
   ];
   for (const { char, at } of samples) {
-    const glyph = font.charToGlyph(char);
+    const glyph = realGlyph(font, char);
     if (!glyph) continue;
     const x = LEFT_MARGIN + glyphAreaW * at;
     drawGlyph(ctx, glyph, x, baselineY, fontSize, GLYPH_LOOK);
