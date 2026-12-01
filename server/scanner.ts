@@ -5,10 +5,10 @@ import * as opentype from '../src/lib/opentype.js';
 import { decompress as woff2Decompress } from 'wawoff2';
 import { detectColorFormats } from './colorTables.js';
 import type { StoredFont, FontMetrics, FontCategory, FontSource, GlyphSvg, FullAnalysis } from './database.js';
-import type { ProportionsResult, SpacingResult } from '../src/types/index.js';
+import type { ProportionsResult } from '../src/types/index.js';
 import { glyphCommands } from '../src/lib/glyphPath.js';
-import { layoutText } from '../src/lib/textLayout.js';
 import { measureContrast, measureFillRatio, measureWeight, measureXHeight } from '../src/lib/glyphMeasures.js';
+import { analyzeSpacing } from '../src/analysis/spacing.js';
 
 const FONT_EXTENSIONS = new Set(['.ttf', '.otf', '.woff', '.woff2']);
 
@@ -476,22 +476,13 @@ export function computeFullAnalysis(font: opentype.Font): FullAnalysis {
     }
   }
 
-  let spacing: SpacingResult | null = null;
-  const mGlyph = font.charToGlyph('M');
-  if (mGlyph && mGlyph.index !== 0 && (mGlyph.advanceWidth ?? 0) > 0) {
-    const testStr = 'Hamburgerfonsz';
-    const totalAdv = layoutText(font, testStr).advance;
-    const mAdv = mGlyph.advanceWidth!;
-    spacing = { testString: testStr, totalAdvanceWidth: totalAdv, mAdvanceWidth: mAdv, ratio: totalAdv / mAdv, charCount: testStr.length, avgCharWidth: totalAdv / testStr.length };
-  }
-
   return {
     contrastLower: measureContrast(font, 'o'),
     contrastUpper: measureContrast(font, 'O'),
     xHeight: measureXHeight(font),
     proportions,
     weight: measureWeight(font),
-    spacing,
+    spacing: analyzeSpacing(font),
   };
 }
 
