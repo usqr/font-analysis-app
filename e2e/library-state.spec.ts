@@ -24,6 +24,13 @@ test.describe('Library state', () => {
     await expect(page.locator(tiles).first()).toBeVisible({ timeout: 20000 });
   });
 
+  test('the local app shows the source filter as the first filter group', async ({ page }) => {
+    const first = page.locator('#lib-filters section.fgroup').first();
+    await expect(first.locator('.group-title')).toHaveText('Source');
+    const source = first.getByRole('radiogroup', { name: 'Source', exact: true });
+    await expect(source.locator('label')).toHaveText(['All', 'Local', 'Google']);
+  });
+
   test('the advanced filters are open, and Clear filters resets the stored filters', async ({ page }) => {
     await expect(page.locator('details.adv')).toHaveJSProperty('open', true);
     const clear = page.getByRole('button', { name: 'Clear filters' });
