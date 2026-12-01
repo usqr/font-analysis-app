@@ -4,10 +4,17 @@ import type { StoredFontMeta } from '../../types';
 import { resolveCategory } from '../extendedTags';
 import { classifyFamily, tileNode } from './taxonomy';
 
-/** The font that stands for the family in metrics and categories: the upright regular. */
+const byId = (a: StoredFontMeta, b: StoredFontMeta) => (a.id < b.id ? -1 : a.id > b.id ? 1 : 0);
+
+/**
+ * The font that stands for the family in metrics and categories: the upright regular.
+ * The result does not depend on the order of `fonts` (ties go to the lowest id), so the
+ * Library and the Analyze view pick the same font.
+ */
 export function regularOf(fonts: StoredFontMeta[]): StoredFontMeta {
-  return fonts.find((f) => f.weight >= 380 && f.weight <= 420 && f.style === 'normal')
-    ?? fonts.find((f) => f.style === 'normal') ?? fonts[0];
+  const sorted = [...fonts].sort(byId);
+  return sorted.find((f) => f.weight >= 380 && f.weight <= 420 && f.style === 'normal')
+    ?? sorted.find((f) => f.style === 'normal') ?? sorted[0];
 }
 
 /**

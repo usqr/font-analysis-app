@@ -28,3 +28,14 @@ test('familyCategoryNode: a user override wins, and no fonts give no node', () =
   assert.equal(familyCategoryNode(allura, true), 'serif');
   assert.equal(familyCategoryNode([], true), undefined);
 });
+
+test('regularOf and familyCategoryNode do not depend on the font order (Library vs Analyze)', () => {
+  const f = (id: string, weight: number) => ({ id, weight, style: 'normal' }) as StoredFontMeta;
+  const fonts = [f('b', 400), f('a', 400), f('c', 700)];
+  assert.equal(regularOf(fonts).id, 'a');
+  assert.equal(regularOf([...fonts].reverse()).id, 'a');
+  for (const name of ['Allura', 'Roboto', 'Roboto Slab', 'Nabla']) {
+    const fam = family(name);
+    assert.equal(familyCategoryNode([...fam].reverse(), true), familyCategoryNode(fam, true), name);
+  }
+});
