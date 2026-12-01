@@ -4,21 +4,18 @@ import type { FontCategory, FontFamily } from '../types';
 import { computeMetrics } from '../lib/api';
 import { IS_STATIC } from '../lib/env';
 import { useToast } from '../lib/useToast';
-import {
-  CAT_COLOR, CAT_LABELS, DEFAULT_FILTERS, activeChips, clearChip, matches, readStoredFilters, writeStoredFilters,
-  type ActiveChip, type Filters,
-} from '../lib/libraryFilters';
+import { CAT_LABELS, clearChip, type ActiveChip } from '../lib/libraryFilters';
 import {
   compareParam, entryKey, readStoredEntries, setEntry, toggleEntry, writeStoredEntries, type CompareEntry,
 } from '../lib/compareEntries';
 import type { CompareGroup, CompareOption } from '../lib/familyFaces';
 import { FamilyTile, type TileMenu } from './library/FamilyTile';
-import { FilterSidebar, type TagMode } from './library/FilterSidebar';
+import { FilterSidebar } from './library/FilterSidebar';
 import { CategoryMenu, CompareMenu } from './library/LibraryMenus';
 import { BulkBar, CompareTray } from './library/Dock';
 import { LocalTools } from './library/LocalTools';
 import { useLibraryData } from './library/useLibraryData';
-import { useFamilyFacts } from './library/useFamilyFacts';
+import { useLibraryFilters } from './library/useLibraryFilters';
 import { Icon } from './ui/Icon';
 import { Toast } from './ui/Toast';
 
@@ -27,24 +24,6 @@ type MenuState =
   | { kind: 'cat'; anchor: HTMLElement; family: FontFamily }
   | { kind: 'cmp'; anchor: HTMLElement; family: FontFamily; name: string; groups: CompareGroup[] }
   | { kind: 'bulk'; anchor: HTMLElement };
-
-const TAG_MODE_KEY = 'fa:tagMode';
-
-function readTagMode(): TagMode {
-  try {
-    return localStorage.getItem(TAG_MODE_KEY) === 'metadata' ? 'metadata' : 'extended';
-  } catch {
-    return 'extended';
-  }
-}
-
-function writeTagMode(mode: TagMode) {
-  try {
-    localStorage.setItem(TAG_MODE_KEY, mode);
-  } catch {
-    // Storage can be blocked (private mode). The choice then lasts for this page only.
-  }
-}
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const toEntry = (o: CompareOption, family: string, label = o.label): CompareEntry =>
@@ -55,8 +34,8 @@ function ActiveBar({ chips, onClear, onReset }: { chips: ActiveChip[]; onClear: 
     <div className="active-bar">
       <span className="active-label">Active</span>
       {chips.map((c) => (
-        <button key={c.id} type="button" className="fchip" aria-label={`Remove filter ${c.label}`} onClick={() => onClear(c.id)}>
-          {c.cat && <span className="cat-dot" style={{ '--c': CAT_COLOR[c.cat] } as CSSProperties} />}
+        <button key={c.id} type="button" className={c.out ? 'fchip is-out' : 'fchip'} aria-label={`Remove filter ${c.label}`} onClick={() => onClear(c.id)}>
+          {c.color && <span className="cat-dot" style={{ '--c': c.color } as CSSProperties} />}
           {c.label}
           <Icon name="x" />
         </button>
@@ -95,8 +74,6 @@ export function LibraryView() {
   const navigate = useNavigate();
   const data = useLibraryData();
   const toast = useToast();
-  const [tagMode, setTagModeState] = useState<TagMode>(readTagMode);
-  const [filters, setFilters] = useState<Filters>(() => readStoredFilters(tagMode === 'extended'));
   const [sidebarOpen, setSidebarOpen] = useState(() => !matchMedia('(max-width: 900px)').matches);
   const [advOpen, setAdvOpen] = useState(true);
   const [view, setView] = useState<ViewMode>('grid');
@@ -105,7 +82,6 @@ export function LibraryView() {
   const [compare, setCompare] = useState<CompareEntry[]>(readStoredEntries);
   const [menu, setMenu] = useState<MenuState | null>(null);
 
-  useEffect(() => writeStoredFilters(filters), [filters]);
   useEffect(() => writeStoredEntries(compare), [compare]);
   // A stored tray entry can point to a font that was deleted since. Remove it when the library loads.
   useEffect(() => {
@@ -115,30 +91,19 @@ export function LibraryView() {
   }, [data.fonts]);
 
   const { families, isStarred } = data;
-  const { resolved, facts, extents, values, scripts } = useFamilyFacts(families, tagMode === 'extended', isStarred);
-  const metricsReady = useMetricsOnDemand(data, advOpen || filters.cats.length > 0);
+  const {
+    tagMode, setTagMode, filters, update, resetFilters, visible, chips, resolved, facts, extents, values, scripts,
+  } = useLibraryFilters(families, isStarred);
+  const metricsReady = useMetricsOnDemand(data, advOpen || Object.keys(filters.cats).length > 0);
 
-  const visible = useMemo(
-    () => families.filter((f) => matches(facts.get(f.familyName)!, filters, extents)),
-    [families, facts, filters, extents],
-  );
   // Bulk actions apply only to the selected families that the filters show.
   const bulkTargets = useMemo(() => visible.filter((f) => bulkSel.has(f.familyName)), [visible, bulkSel]);
-  const chips = useMemo(() => activeChips(filters, extents), [filters, extents]);
   const cmpKeys = useMemo(() => new Set(compare.map((e) => e.key)), [compare]);
   const cmpCounts = useMemo(() => {
     const m = new Map<string, number>();
     for (const e of compare) m.set(e.family, (m.get(e.family) ?? 0) + 1);
     return m;
   }, [compare]);
-
-  const update = useCallback((fn: (f: Filters) => Filters) => setFilters(fn), []);
-  const resetFilters = useCallback(() => setFilters(DEFAULT_FILTERS), []);
-  const setTagMode = useCallback((mode: TagMode) => {
-    setTagModeState(mode);
-    writeTagMode(mode);
-    if (mode === 'metadata') setFilters((f) => ({ ...f, cats: f.cats.filter((c) => c !== 'slab') }));
-  }, []);
 
   const openFont = useCallback((id: string) => navigate(`/analyze/${id}`), [navigate]);
   const toggleSelect = useCallback((name: string) => setBulkSel((prev) => {
@@ -227,7 +192,7 @@ export function LibraryView() {
         <FilterSidebar
           hidden={!sidebarOpen}
           filters={filters} update={update} onReset={resetFilters} tagMode={tagMode} onTagMode={setTagMode}
-          extents={extents} values={values} scripts={scripts} advOpen={advOpen} onAdvOpen={setAdvOpen}
+          facts={facts} extents={extents} values={values} scripts={scripts} advOpen={advOpen} onAdvOpen={setAdvOpen}
           advCount={chips.filter((c) => c.advanced).length} metricsPending={!metricsReady}
         />
         <main className="lib-content">

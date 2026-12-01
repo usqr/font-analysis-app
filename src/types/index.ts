@@ -140,7 +140,18 @@ export interface StoredFontMeta {
   variableAxes?: VariableAxis[];
   /** Precomputed extended tags, for builds that strip `glyphSvgs`. */
   extendedTags?: ExtendedTags;
+  /**
+   * Classification tags (Google fonts only): Google tag paths with a score of
+   * 50 or more (for example `/Serif/Humanist Venetian`; `/Purpose/Easy Reading`
+   * at any score) and METADATA.pb fields as `<field>:<VALUE>`
+   * (for example `category:SERIF`, `stroke:SLAB_SERIF`).
+   */
+  classTags?: string[];
+  /** Color-font tables in the file (COLR needs CPAL, CBDT needs CBLC). */
+  colorFormats?: ColorFormat[];
 }
+
+export type ColorFormat = 'COLRv0' | 'COLRv1' | 'SVG' | 'sbix' | 'CBDT';
 
 /** Tags from glyph-outline analysis, in addition to the file metadata. */
 export interface ExtendedTags {

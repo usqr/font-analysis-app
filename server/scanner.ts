@@ -3,6 +3,7 @@ import path from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import * as opentype from '../src/lib/opentype.js';
 import { decompress as woff2Decompress } from 'wawoff2';
+import { detectColorFormats } from './colorTables.js';
 import type { StoredFont, FontMetrics, FontCategory, FontSource, GlyphSvg, FullAnalysis } from './database.js';
 import type { ProportionsResult, SpacingResult } from '../src/types/index.js';
 import { glyphCommands } from '../src/lib/glyphPath.js';
@@ -582,6 +583,7 @@ export async function scanFont(filePath: string, source: FontSource = 'local'): 
     const glyphSvgs = extractGlyphSvgs(font);
     const analysis = computeFullAnalysis(font);
     const scriptSupport = detectScriptSupport(font);
+    const colorFormats = detectColorFormats(fontBuffer);
 
     const fvar = (font.tables as any).fvar;
     const isVariable = !!fvar?.axes?.length;
@@ -618,6 +620,7 @@ export async function scanFont(filePath: string, source: FontSource = 'local'): 
         analysis,
         ...(scriptSupport.length > 0 ? { scriptSupport } : {}),
         ...(isVariable ? { isVariable, variableAxes } : {}),
+        ...(colorFormats.length > 0 ? { colorFormats } : {}),
       },
     };
   } catch {

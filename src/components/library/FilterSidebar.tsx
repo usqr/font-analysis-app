@@ -1,12 +1,13 @@
-import { useState, type CSSProperties } from 'react';
+import { useState } from 'react';
 import { IS_STATIC } from '../../lib/env';
 import {
-  CAT_COLOR, CAT_LABELS, CAT_ORDER, METRICS, orderCounts, parseCount, setVf, toggleItem,
-  type Extents, type Filters, type MetricKey, type VfFilter,
+  orderCounts, parseCount, setVf, type Extents, type FamilyFacts, type Filters, type MetricKey, type VfFilter,
 } from '../../lib/libraryFilters';
-import { HistogramFilter } from '../HistogramFilter';
 import { Icon } from '../ui/Icon';
 import { Popover } from '../ui/Popover';
+import { AdvancedFilters } from './AdvancedFilters';
+import { CategorySection } from './CategorySection';
+import { FacetToggle } from './FacetToggle';
 
 export type TagMode = 'metadata' | 'extended';
 
@@ -63,55 +64,14 @@ function Seg<T extends string | null>({ name, label, options, value, onChange }:
   );
 }
 
-function AdvancedFilters({ filters, update, extents, values, scripts, metricsPending }: {
-  filters: Filters;
-  update: (fn: (f: Filters) => Filters) => void;
-  extents: Extents;
-  values: Record<MetricKey, number[]>;
-  scripts: string[];
-  metricsPending: boolean;
-}) {
-  return (
-    <div className="adv-body">
-      {metricsPending && <p className="adv-note"><span className="spinner" aria-hidden="true" />Computing font metrics…</p>}
-      {METRICS.map(({ key, label }) => {
-        const ext = extents[key];
-        if (!ext) return null;
-        return (
-          <HistogramFilter
-            key={key} label={label} values={values[key]} extent={ext} range={filters.ranges[key] ?? ext}
-            onChange={(r) => update((f) => ({ ...f, ranges: { ...f.ranges, [key]: r } }))}
-          />
-        );
-      })}
-      <label className="check">
-        <input type="checkbox" checked={filters.excludeLatinOnly} onChange={(e) => update((f) => ({ ...f, excludeLatinOnly: e.target.checked }))} />
-        Exclude basic-Latin-only
-      </label>
-      {scripts.length > 0 && (
-        <section className="fgroup" aria-labelledby="g-req">
-          <h3 className="group-title" id="g-req">Require scripts</h3>
-          <div className="chips">
-            {scripts.map((s) => (
-              <label key={s} className="chip chip-sm">
-                <input type="checkbox" checked={filters.scripts.includes(s)} onChange={() => update((f) => ({ ...f, scripts: toggleItem(f.scripts, s) }))} />
-                <span>{s}</span>
-              </label>
-            ))}
-          </div>
-        </section>
-      )}
-    </div>
-  );
-}
-
-export function FilterSidebar({ hidden, filters, update, onReset, tagMode, onTagMode, extents, values, scripts, advOpen, onAdvOpen, advCount, metricsPending }: {
+export function FilterSidebar({ hidden, filters, update, onReset, tagMode, onTagMode, facts, extents, values, scripts, advOpen, onAdvOpen, advCount, metricsPending }: {
   hidden: boolean;
   filters: Filters;
   update: (fn: (f: Filters) => Filters) => void;
   onReset: () => void;
   tagMode: TagMode;
   onTagMode: (m: TagMode) => void;
+  facts: Map<string, FamilyFacts>;
   extents: Extents;
   values: Record<MetricKey, number[]>;
   scripts: string[];
@@ -121,7 +81,6 @@ export function FilterSidebar({ hidden, filters, update, onReset, tagMode, onTag
   metricsPending: boolean;
 }) {
   const [infoAnchor, setInfoAnchor] = useState<HTMLElement | null>(null);
-  const cats = CAT_ORDER.filter((c) => c !== 'slab' || tagMode === 'extended');
 
   return (
     <aside className="sidebar" id="lib-filters" aria-label="Filters" hidden={hidden}>
@@ -141,17 +100,7 @@ export function FilterSidebar({ hidden, filters, update, onReset, tagMode, onTag
         {!IS_STATIC && <Seg name="source" label="Source" options={SOURCE_OPTIONS} value={filters.source} onChange={(v) => update((f) => ({ ...f, source: v }))} />}
       </section>
 
-      <section className="fgroup" aria-labelledby="g-cat">
-        <h3 className="group-title" id="g-cat">Category</h3>
-        <div className="chips">
-          {cats.map((c) => (
-            <label key={c} className="chip">
-              <input type="checkbox" checked={filters.cats.includes(c)} onChange={() => update((f) => ({ ...f, cats: toggleItem(f.cats, c) }))} />
-              <span><span className="cat-dot" style={{ '--c': CAT_COLOR[c] } as CSSProperties} />{CAT_LABELS[c].long}</span>
-            </label>
-          ))}
-        </div>
-      </section>
+      <CategorySection cats={filters.cats} update={update} facts={facts} Control={FacetToggle} />
 
       <section className="fgroup" aria-labelledby="g-styles">
         <h3 className="group-title" id="g-styles">Styles in family</h3>
@@ -180,7 +129,7 @@ export function FilterSidebar({ hidden, filters, update, onReset, tagMode, onTag
           Advanced filters {advCount > 0 && <span className="badge">{advCount}</span>}
           <Icon name="chev" className="chev" />
         </summary>
-        {advOpen && <AdvancedFilters filters={filters} update={update} extents={extents} values={values} scripts={scripts} metricsPending={metricsPending} />}
+        {advOpen && <AdvancedFilters facts={facts} filters={filters} update={update} extents={extents} values={values} scripts={scripts} metricsPending={metricsPending} Control={FacetToggle} />}
       </details>
 
       {infoAnchor && (

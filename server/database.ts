@@ -1,6 +1,6 @@
 import fs from 'node:fs';
 import path from 'node:path';
-import type { ExtendedTags, FullAnalysis } from '../src/types/index.js';
+import type { ColorFormat, ExtendedTags, FullAnalysis } from '../src/types/index.js';
 
 export type FontCategory = 'serif' | 'sans-serif' | 'monospace' | 'display' | 'script';
 export type FontSource = 'local' | 'google';
@@ -47,6 +47,10 @@ export interface StoredFont {
   isVariable?: boolean;
   variableAxes?: { tag: string; minValue: number; defaultValue: number; maxValue: number; name?: string }[];
   extendedTags?: ExtendedTags;
+  /** Google tag paths and METADATA fields (see `classTags.ts`). Google fonts only. */
+  classTags?: string[];
+  /** Color-font tables in the file (see `colorTables.ts`). */
+  colorFormats?: ColorFormat[];
 }
 
 export interface FontDatabase {
