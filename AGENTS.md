@@ -85,6 +85,7 @@ The filter code is in `src/lib/filters/`. `src/lib/libraryFilters.ts` only re-ex
 - `classTags` come from `tags/all/families.csv` (score ≥ 50, `server/classTags.ts`) and from `METADATA.pb` (`category:`, `stroke:`, `classifications:` values).
 - `stripForWeb` keeps both fields, so the static build has them.
 - Run it again after `npm run build:google-db`, because the full build does not write these fields.
+- If a source is missing, the font keeps its old value: no `METADATA.pb` keeps `classTags`, no font file keeps `colorFormats`. `enrichFonts()` holds the logic. `test/enrichGoogleDb.test.ts` runs it on a small temporary repo.
 
 ### Include and exclude (design B, T-010)
 
@@ -120,7 +121,7 @@ The filter code is in `src/lib/filters/`. `src/lib/libraryFilters.ts` only re-ex
 
 - Unit: `test/taxonomy.test.ts` (tree, Text and Color rules, real DB families), `test/categories.test.ts` (tree selection, check states, migration), `test/classTags.test.ts`, `test/colorTables.test.ts` (synthetic sfnt headers), `test/dynamicFacets.test.ts` (faceted extents, one-pass equivalence, timing), plus new cases in `test/libraryFilters.test.ts` and `test/histogram.test.ts`.
 - e2e: `e2e/library-categories.spec.ts`, `e2e/library-include-exclude.spec.ts` (with a touch-screen test: `hasTouch: true` makes Chromium match `(hover: none)`), `e2e/library-dynamic-filters.spec.ts`.
-- Open items (not done): `enrichGoogleDb.ts` removes the old `colorFormats` of a font when its file is missing, and its `main()` has no test. The note state of the histogram (no facet) has no UI test. A stored range outside the dynamic extent shows as one value at the left end. No dynamic counts in the tree (T-004 decision 5).
+- Open items (not done): The note state of the histogram (no facet) has no UI test. A stored range outside the dynamic extent shows as one value at the left end. No dynamic counts in the tree (T-004 decision 5).
 
 ## Measurements (2026-11-27)
 

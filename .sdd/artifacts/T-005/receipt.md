@@ -46,3 +46,8 @@ $ npx eslint <changed files>
 ## For the reviewer
 - The COLR version is read from the first uint16 of the table. A COLRv1 font with v0 base records reports only `COLRv1`.
 - Noto Znamenny Musical Notation is a color font by its tables (see taxonomy.md note); it is not excluded.
+
+## Follow-up fixes (2026-12-01, by user request)
+- `server/enrichGoogleDb.ts`: the logic moved to the exported `enrichFonts(fonts, repoDir)`. `main()` runs only when the file is executed directly. A missing font file now keeps the old `colorFormats`. A folder without `METADATA.pb` now keeps the old `classTags`. The script logs the count of missing font files.
+- `test/enrichGoogleDb.test.ts` (new, 4 tests): a temporary repo with families.csv, METADATA.pb and a synthetic COLRv1 font.
+- Checks: `npm run test:unit` 175/175 pass (the dynamicFacets speed test passes now too). `tsc -p tsconfig.server.json` and eslint on the changed files show no errors. `npm run enrich:google-db` gives the same DB (the same md5), because no file or METADATA.pb is missing.
