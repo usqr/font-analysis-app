@@ -1,0 +1,27 @@
+{
+  "acceptance": [
+    "Receipt lists no blocking findings",
+    "Reviewer re-runs npx playwright test e2e/library-dynamic-filters.spec.ts, green"
+  ],
+  "agent": "code-reviewer",
+  "artifacts": [
+    ".sdd/artifacts/T-016/review.md",
+    ".sdd/artifacts/T-016/e2e.log",
+    ".sdd/artifacts/T-016/e2e-rerun.log"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-015"
+  ],
+  "id": "T-016",
+  "owner": "reviewer3",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-016/receipt.md",
+  "spec": ".sdd/specs/review-dynamic-facets.md",
+  "status": "done",
+  "tags": [],
+  "title": "Review track 2 (dynamic facets)",
+  "updated": "2026-12-01T09:09:44Z"
+}

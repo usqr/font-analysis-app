@@ -1,0 +1,24 @@
+{
+  "acceptance": [
+    "npm run test:unit passes, incl. migration test cats:['serif'] -> {serif:'in'}",
+    "npx playwright test e2e/library-features.spec.ts e2e/library-state.spec.ts passes unchanged",
+    "npm run build passes; npx eslint src/lib/filters src/components/library: no new errors"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [
+    ".sdd/artifacts/T-001/e2e.log"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [],
+  "id": "T-001",
+  "owner": "seams",
+  "priority": 1,
+  "receipt": ".sdd/artifacts/T-001/receipt.md",
+  "spec": ".sdd/specs/filter-seams.md",
+  "status": "done",
+  "tags": [],
+  "title": "Split filter modules and add shared interfaces (no behavior change)",
+  "updated": "2026-12-01T08:44:03Z"
+}

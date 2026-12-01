@@ -1,0 +1,29 @@
+{
+  "acceptance": [
+    "e2e/library-include-exclude.spec.ts: not Script, Sans minus Rounded, Not Script chip clears, survives reload",
+    "Keyboard-only path passes in e2e",
+    "Existing e2e tests pass"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [
+    ".sdd/artifacts/T-012/e2e.log",
+    ".sdd/artifacts/T-012/e2e-rerun.log",
+    ".sdd/artifacts/T-012/e2e-attempt2.log"
+  ],
+  "attempts": 2,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-011",
+    "T-007"
+  ],
+  "id": "T-012",
+  "owner": "toggler",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-012/receipt.md",
+  "spec": ".sdd/specs/polarity-ui.md",
+  "status": "done",
+  "tags": [],
+  "title": "Polarity UI: build the chosen control and apply it to tree, scripts and chips",
+  "updated": "2026-12-01T09:21:32Z"
+}

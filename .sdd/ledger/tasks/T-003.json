@@ -1,0 +1,27 @@
+{
+  "acceptance": [
+    ".sdd/artifacts/taxonomy.md has node table and counts from a read-only script (command recorded)",
+    "Each leaf has >=1 Google signal and a stated local-font fallback",
+    "Color-font file count reported (table-directory scan of google-fonts/)"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [
+    ".sdd/artifacts/taxonomy.md",
+    ".sdd/artifacts/T-003/count_taxonomy.py",
+    ".sdd/artifacts/T-003/dump-extended-tags.ts",
+    ".sdd/artifacts/T-003/count-output.md"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [],
+  "id": "T-003",
+  "owner": "taxonomist",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-003/receipt.md",
+  "spec": ".sdd/specs/taxonomy-research.md",
+  "status": "done",
+  "tags": [],
+  "title": "Research: category tree from ATypI Vox plus Text and Color, mapped to available data",
+  "updated": "2026-12-01T08:32:11Z"
+}

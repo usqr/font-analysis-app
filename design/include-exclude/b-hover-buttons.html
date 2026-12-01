@@ -1,0 +1,141 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>B · Hover buttons</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+.x { flex: none; width: 22px; height: 22px; border-radius: 4px; border: 1px solid transparent; background: none; color: var(--text-muted); font: 600 12px/1 var(--font-ui); cursor: pointer; padding: 0; opacity: 0; }
+.row:hover .x, .row:focus-within .x, .x[aria-pressed=true], .x:focus-visible { opacity: 1; }
+.x:hover { border-color: var(--out-line); color: var(--out); }
+.x[aria-pressed=true] { background: var(--out); color: #0b0c0e; }
+.chipwrap { display: inline-flex; align-items: center; border-radius: var(--r-pill); }
+.chipwrap .chip { border-top-right-radius: 0; border-bottom-right-radius: 0; }
+.chipwrap .x { height: 26px; width: 24px; border: 1px solid var(--border-strong); border-left: 0; border-radius: 0 var(--r-pill) var(--r-pill) 0; background: var(--surface-2); opacity: 0; }
+.chipwrap:hover .x, .chipwrap:focus-within .x, .chipwrap .x[aria-pressed=true] { opacity: 1; }
+.chipwrap .x[aria-pressed=true] { background: var(--out); border-color: var(--out); }
+.chipwrap:not(:hover):not(:focus-within) .chip:not(.is-out) { border-radius: var(--r-pill); }
+.chipwrap:not(:hover):not(:focus-within):has(.x[aria-pressed=false]) .x { width: 0; border: 0; }
+@media (hover: none) {
+  .x, .chipwrap .x { opacity: 1; width: 32px; height: 32px; }
+  .chipwrap .chip { height: 32px; border-radius: var(--r-pill) 0 0 var(--r-pill) !important; }
+  .chipwrap:not(:focus-within):has(.x[aria-pressed=false]) .x { width: 32px; border: 1px solid var(--border-strong); border-left: 0; }
+  .row { min-height: 40px; }
+}
+</style>
+
+</head>
+<body>
+<header class="top">
+  <h1>Include / exclude</h1><span class="tag-proto">PROTOTYPE · T-009 · throwaway</span>
+  <nav aria-label="Variants">
+    <a href="index.html">Overview</a>
+    <a href="a-tristate.html">A · Tri-state</a>
+    <a href="b-hover-buttons.html" aria-current="page">B · Hover ✓ / ✕</a>
+    <a href="c-modifier-click.html">C · Modifier / right-click</a>
+    <a href="d-exclude-list.html">D · Exclude list</a>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" aria-label="Filters">
+<h3 class="group-title">Category</h3>
+<ul class="tree" id="tree" role="list"></ul>
+<h3 class="group-title">Usage</h3>
+<ul class="tree" id="usage" role="list"></ul>
+<h3 class="group-title">Scripts</h3>
+<div class="chips" id="scripts" role="group" aria-label="Scripts"></div>
+<p class="muted" style="margin:12px 4px 0">The checkbox is ✓ (include). Point at a row or a chip to see ✕ (exclude).</p>
+
+</aside>
+<main class="main">
+  <section class="panel wide" aria-labelledby="h-act">
+    <h2 id="h-act">Active filters (chips above the grid)</h2>
+    <div class="row-gap" id="chips"></div>
+  </section>
+  <section class="panel wide" aria-labelledby="h-pre">
+    <h2 id="h-pre">Try a case</h2>
+    <div class="row-gap" id="presets"></div>
+  </section>
+  <section class="panel" aria-labelledby="h-exp">
+    <h2 id="h-exp">Query</h2>
+    <pre id="expr"></pre>
+    <h2 style="margin-top:12px">Stored FacetSelection</h2>
+    <pre id="json"></pre>
+  </section>
+  <section class="panel" aria-labelledby="h-hits">
+    <h2 id="h-hits">Sample families · <span id="hits-n"></span> match</h2>
+    <ul class="hits" id="hits"></ul>
+  </section>
+  <section class="panel wide" aria-labelledby="h-notes">
+    <h2 id="h-notes">How this variant works</h2>
+    <h3 class="group-title">Semantics (same in every variant)</h3>
+    <ul>
+      <li><b>Includes are OR inside a group</b> (Category, Usage, Scripts). Groups combine with AND.</li>
+      <li><b>Excludes are AND NOT.</b> "Not Script" removes every family in the Script branch.</li>
+      <li><b>Exclude a parent, include a child: the more specific node wins.</b> "Not Script" + "Script › Formal" shows every non-script family plus the formal scripts. The children of an excluded parent show a faint inherited ✕.</li>
+      <li>A value on a parent replaces the same value on its children (the T-007 whole-branch rule).</li>
+      <li>The active chips say "Not Script" for an exclusion, in the exclusion color, with a line-through in the tree.</li>
+    </ul>
+
+    <h3 class="group-title">Variant B: the checkbox includes, a ✕ button excludes</h3>
+    <ul>
+      <li><b>Control:</b> the T-007 checkbox stays as the ✓. A ✕ button shows on hover and on keyboard focus. It stays visible while the row is excluded. A check on an excluded row includes it; a ✕ on an included row excludes it.</li>
+      <li><b>Tree checkboxes (T-007):</b> no conflict. The checkbox keeps its checked / unchecked / indeterminate meaning, and the ✕ is a separate target at the row end, away from the checkbox.</li>
+      <li><b>Keyboard:</b> Tab reaches the checkbox, then the ✕. Space operates each one. The ✕ is in the tab order, so each row costs two Tab stops (a roving tabindex in the real tree would fix this).</li>
+      <li><b>Screen reader:</b> two native-like controls: the checkbox "Serif" and the toggle button "Exclude Serif" (<code>aria-pressed</code>). Both states are standard ARIA, so nothing must be learned.</li>
+      <li><b>Touch:</b> there is no hover, so on <code>(hover: none)</code> the ✕ is always visible at 32 px. That adds a column of ✕ marks, but the targets are large and direct.</li>
+      <li><b>Chips:</b> each script chip gets a ✕ segment at its right end, with the same rules.</li>
+    </ul>
+
+  </section>
+</main>
+</div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script src="shared.js"></script>
+<script>
+function rowsHtml(list) {
+  let h = '';
+  walkVisible(list, 0, (n, d) => {
+    const s = shown(n.id);
+    const own = s.inherited ? null : s.pol;
+    const cls = s.pol === 'out' ? (s.inherited ? 'is-inh-out' : 'is-out') : '';
+    const checked = s.pol === 'in';
+    h += `<li class="row ${cls}" style="--d:${d}">${twisty(n)}`
+      + `<input type="checkbox" id="cb-${n.id}" data-in="${n.id}" ${checked ? 'checked' : ''} ${own === 'mixed' ? 'data-mixed' : ''}>`
+      + `<label class="lbl" for="cb-${n.id}">${n.label}</label><span class="n">${n.n}</span>`
+      + `<button type="button" class="x" data-out="${n.id}" aria-pressed="${own === 'out'}" aria-label="Exclude ${n.label}" title="Exclude ${n.label}">✕</button></li>`;
+  });
+  return h;
+}
+function bind(root) {
+  root.querySelectorAll('[data-mixed]').forEach((c) => c.indeterminate = true);
+  root.querySelectorAll('[data-in]').forEach((c) => c.onchange = () => {
+    const id = c.dataset.in; const s = shown(id);
+    setPol(id, s.pol === 'in' && !s.inherited ? null : 'in'); announce(id); refocus(root, `[data-in="${CSS.escape(id)}"]`);
+  });
+  root.querySelectorAll('[data-out]').forEach((b) => b.onclick = () => {
+    const id = b.dataset.out;
+    setPol(id, pol(id) === 'out' ? null : 'out'); announce(id); refocus(root, `[data-out="${CSS.escape(id)}"]`);
+  });
+}
+function refocus(root, q) { render(); root.querySelector(q)?.focus(); }
+function render() {
+  for (const [el, list] of [['tree', TREE], ['usage', USAGE]]) {
+    const root = document.getElementById(el);
+    root.innerHTML = rowsHtml(list); bindTwisties(root, render); bind(root);
+  }
+  const sc = document.getElementById('scripts');
+  sc.innerHTML = SCRIPTS.map((n) => { const p = pol(n.id);
+    return `<span class="chipwrap"><button type="button" class="chip ${p ? 'is-' + p : ''}" role="checkbox" aria-checked="${p === 'in'}" data-chip="${n.id}"><span class="cl">${n.label}</span></button>`
+      + `<button type="button" class="x" data-out="${n.id}" aria-pressed="${p === 'out'}" aria-label="Exclude ${n.label}">✕</button></span>`; }).join('');
+  sc.querySelectorAll('[data-chip]').forEach((b) => b.onclick = () => { const id = b.dataset.chip; setPol(id, pol(id) === 'in' ? null : 'in'); announce(id); refocus(sc, `[data-chip="${CSS.escape(id)}"]`); });
+  bind(sc);
+}
+subs.push(render);
+renderPresets(); render(); renderReadouts();
+
+</script>
+</body>
+</html>

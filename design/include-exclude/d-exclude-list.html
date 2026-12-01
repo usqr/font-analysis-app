@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>D · Exclude list</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+.exzone { margin-top: 16px; padding: 10px; border: 1.5px dashed var(--out-line); border-radius: var(--r-md); background: var(--out-soft); }
+.exzone.over { border-style: solid; background: rgba(224,138,122,.25); }
+.exlist { list-style: none; margin: 0 0 6px; padding: 0; display: flex; flex-wrap: wrap; gap: 6px; }
+.exlist:empty { display: none; }
+.drop-hint { margin: 0 0 8px; }
+.addrow { display: flex; gap: 6px; }
+.addrow select { flex: 1; min-width: 0; height: 26px; background: var(--surface-2); color: var(--text); border: 1px solid var(--border-strong); border-radius: var(--r-md); font: inherit; font-size: 12px; }
+.row[draggable=true], .chip[draggable=true] { cursor: grab; }
+@media (hover: none) { .row { min-height: 40px; } .chip { height: 34px; } .addrow select, .addrow .btn { height: 36px; } }
+</style>
+
+</head>
+<body>
+<header class="top">
+  <h1>Include / exclude</h1><span class="tag-proto">PROTOTYPE · T-009 · throwaway</span>
+  <nav aria-label="Variants">
+    <a href="index.html">Overview</a>
+    <a href="a-tristate.html">A · Tri-state</a>
+    <a href="b-hover-buttons.html">B · Hover ✓ / ✕</a>
+    <a href="c-modifier-click.html">C · Modifier / right-click</a>
+    <a href="d-exclude-list.html" aria-current="page">D · Exclude list</a>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" aria-label="Filters">
+<h3 class="group-title">Category</h3>
+<ul class="tree" id="tree" role="list"></ul>
+<h3 class="group-title">Usage</h3>
+<ul class="tree" id="usage" role="list"></ul>
+<h3 class="group-title">Scripts</h3>
+<div class="chips" id="scripts" role="group" aria-label="Scripts"></div>
+<section class="exzone" id="zone" aria-labelledby="h-ex">
+  <h3 class="group-title" id="h-ex" style="margin:0 0 6px">Exclude</h3>
+  <ul class="exlist" id="exlist" aria-label="Excluded"></ul>
+  <p class="muted drop-hint" id="drop-hint">Drag a row or a chip here, or pick one below.</p>
+  <div class="addrow">
+    <label class="sr-only" for="exsel">Add an exclusion</label>
+    <select id="exsel"></select>
+    <button type="button" class="btn" id="exadd">Exclude</button>
+  </div>
+</section>
+
+</aside>
+<main class="main">
+  <section class="panel wide" aria-labelledby="h-act">
+    <h2 id="h-act">Active filters (chips above the grid)</h2>
+    <div class="row-gap" id="chips"></div>
+  </section>
+  <section class="panel wide" aria-labelledby="h-pre">
+    <h2 id="h-pre">Try a case</h2>
+    <div class="row-gap" id="presets"></div>
+  </section>
+  <section class="panel" aria-labelledby="h-exp">
+    <h2 id="h-exp">Query</h2>
+    <pre id="expr"></pre>
+    <h2 style="margin-top:12px">Stored FacetSelection</h2>
+    <pre id="json"></pre>
+  </section>
+  <section class="panel" aria-labelledby="h-hits">
+    <h2 id="h-hits">Sample families · <span id="hits-n"></span> match</h2>
+    <ul class="hits" id="hits"></ul>
+  </section>
+  <section class="panel wide" aria-labelledby="h-notes">
+    <h2 id="h-notes">How this variant works</h2>
+    <h3 class="group-title">Semantics (same in every variant)</h3>
+    <ul>
+      <li><b>Includes are OR inside a group</b> (Category, Usage, Scripts). Groups combine with AND.</li>
+      <li><b>Excludes are AND NOT.</b> "Not Script" removes every family in the Script branch.</li>
+      <li><b>Exclude a parent, include a child: the more specific node wins.</b> "Not Script" + "Script › Formal" shows every non-script family plus the formal scripts. The children of an excluded parent show a faint inherited ✕.</li>
+      <li>A value on a parent replaces the same value on its children (the T-007 whole-branch rule).</li>
+      <li>The active chips say "Not Script" for an exclusion, in the exclusion color, with a line-through in the tree.</li>
+    </ul>
+
+    <h3 class="group-title">Variant D: the tree only includes; a separate "Exclude" box holds the exclusions</h3>
+    <ul>
+      <li><b>Control:</b> the tree and the script chips are include-only, exactly as T-007. Below them, an "Exclude" box lists the exclusions as removable chips. Add one with the drop-down, or drag a row or a chip into the box.</li>
+      <li><b>Tree checkboxes (T-007):</b> no conflict at all. The tree shows an excluded node with a line-through and a disabled checkbox, so one node cannot be in both lists. To include it, remove it from the box.</li>
+      <li><b>Keyboard:</b> the drop-down and the Exclude button are standard controls. The drag is only a mouse shortcut. Each chip in the box is a button that removes it.</li>
+      <li><b>Screen reader:</b> native <code>&lt;select&gt;</code> with option groups (Category, Usage, Scripts) and a labelled list. The cost: the user must find the box, and the long drop-down (32 entries) is slow to navigate.</li>
+      <li><b>Touch:</b> HTML drag and drop does not work on touch, so mobile users use the drop-down, which opens the native picker. That is reliable.</li>
+      <li><b>Discoverability:</b> high, because the box is always visible. But it takes sidebar space, and the include and the exclude of one node are in two places.</li>
+    </ul>
+
+  </section>
+</main>
+</div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script src="shared.js"></script>
+<script>
+const zone = document.getElementById('zone');
+function rowsHtml(list) {
+  let h = '';
+  walkVisible(list, 0, (n, d) => {
+    const s = shown(n.id);
+    const isOut = s.pol === 'out';
+    const cls = isOut ? (s.inherited ? 'is-inh-out' : 'is-out') : '';
+    h += `<li class="row ${cls}" style="--d:${d}" draggable="true" data-drag="${n.id}">${twisty(n)}`
+      + `<input type="checkbox" id="cb-${n.id}" data-in="${n.id}" ${s.pol === 'in' ? 'checked' : ''} ${s.pol === 'mixed' ? 'data-mixed' : ''} ${isOut ? 'disabled aria-describedby="h-ex"' : ''}>`
+      + `<label class="lbl" for="cb-${n.id}">${n.label}</label><span class="n">${n.n}</span></li>`;
+  });
+  return h;
+}
+function render() {
+  for (const [el, list] of [['tree', TREE], ['usage', USAGE]]) {
+    const root = document.getElementById(el);
+    root.innerHTML = rowsHtml(list); bindTwisties(root, render);
+    root.querySelectorAll('[data-mixed]').forEach((c) => c.indeterminate = true);
+    root.querySelectorAll('[data-in]').forEach((c) => c.onchange = () => { const id = c.dataset.in; const s = shown(id); setPol(id, s.pol === 'in' && !s.inherited ? null : 'in'); announce(id); });
+  }
+  const sc = document.getElementById('scripts');
+  sc.innerHTML = SCRIPTS.map((n) => { const p = pol(n.id);
+    return `<button type="button" class="chip ${p ? 'is-' + p : ''}" role="checkbox" aria-checked="${p === 'in'}" ${p === 'out' ? 'aria-disabled="true"' : ''} draggable="true" data-drag="${n.id}" data-chip="${n.id}"><span class="cl">${n.label}</span></button>`; }).join('');
+  sc.querySelectorAll('[data-chip]').forEach((b) => b.onclick = () => { const id = b.dataset.chip; if (pol(id) === 'out') return; setPol(id, pol(id) === 'in' ? null : 'in'); announce(id); });
+  document.querySelectorAll('[data-drag]').forEach((r) => r.ondragstart = (e) => { e.stopPropagation(); e.dataTransfer.setData('text/plain', r.dataset.drag); });
+  const ex = [...sel].filter(([, v]) => v === 'out').map(([k]) => k);
+  document.getElementById('exlist').innerHTML = ex.map((k) => `<li><button type="button" class="achip is-out" data-rm="${k}" aria-label="Remove exclusion: ${chipLabel(k)}">${chipLabel(k)} <span aria-hidden="true">×</span></button></li>`).join('');
+  document.querySelectorAll('[data-rm]').forEach((b) => b.onclick = () => { setPol(b.dataset.rm, null); announce(b.dataset.rm); document.getElementById('exsel').focus(); });
+  document.getElementById('drop-hint').hidden = ex.length > 0;
+  const opt = (n, d) => `<option value="${n.id}" ${pol(n.id) === 'out' ? 'disabled' : ''}>${'  '.repeat(d)}${n.label}</option>`;
+  let cats = ''; (function w(l, d) { for (const n of l) { cats += opt(n, d); if (n.kids) w(n.kids, d + 1); } })(TREE, 0);
+  document.getElementById('exsel').innerHTML = '<option value="">Add an exclusion…</option>'
+    + `<optgroup label="Category">${cats}</optgroup><optgroup label="Usage">${USAGE.map((n) => opt(n, 0)).join('')}</optgroup><optgroup label="Scripts">${SCRIPTS.map((n) => opt(n, 0)).join('')}</optgroup>`;
+}
+document.getElementById('exadd').onclick = () => { const v = document.getElementById('exsel').value; if (v) { setPol(v, 'out'); announce(v); } };
+zone.ondragover = (e) => { e.preventDefault(); zone.classList.add('over'); };
+zone.ondragleave = () => zone.classList.remove('over');
+zone.ondrop = (e) => { e.preventDefault(); zone.classList.remove('over'); const id = e.dataTransfer.getData('text/plain'); if (NODES.has(id)) { setPol(id, 'out'); announce(id); } };
+subs.push(render);
+renderPresets(); render(); renderReadouts();
+
+</script>
+</body>
+</html>

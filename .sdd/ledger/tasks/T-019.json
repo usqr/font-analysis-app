@@ -1,0 +1,20 @@
+{
+  "acceptance": [
+    "Atkinson Hyperlegible Mono not Text; regression test; npm run test:unit passes"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T09:06:23Z",
+  "deps": [],
+  "id": "T-019",
+  "owner": "textfix",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-019/receipt.md",
+  "spec": ".sdd/specs/text-mono-fix.md",
+  "status": "done",
+  "tags": [],
+  "title": "Monospace is never Text (Easy Reading path too)",
+  "updated": "2026-12-01T09:07:59Z"
+}

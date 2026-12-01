@@ -1,0 +1,27 @@
+{
+  "acceptance": [
+    "Review receipt lists no blocking findings",
+    "git diff --stat shows no behavior or test change other than additions"
+  ],
+  "agent": "code-reviewer",
+  "artifacts": [
+    ".sdd/artifacts/T-002/review.md",
+    ".sdd/artifacts/T-002/checks.log",
+    ".sdd/artifacts/T-002/e2e.log"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-001"
+  ],
+  "id": "T-002",
+  "owner": "reviewer1",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-002/receipt.md",
+  "spec": ".sdd/specs/review-filter-seams.md",
+  "status": "done",
+  "tags": [],
+  "title": "Review the filter split",
+  "updated": "2026-12-01T08:48:26Z"
+}

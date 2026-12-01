@@ -1,0 +1,25 @@
+{
+  "acceptance": [
+    "No runtime import cycle in src/lib/filters",
+    "npm run test:unit passes"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [
+    ".sdd/artifacts/T-020/test-unit.log"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T09:09:34Z",
+  "deps": [
+    "T-012"
+  ],
+  "id": "T-020",
+  "owner": "decycle",
+  "priority": 4,
+  "receipt": ".sdd/artifacts/T-020/receipt.md",
+  "spec": null,
+  "status": "done",
+  "tags": [],
+  "title": "Break metrics.ts <-> model.ts import cycle: move facetedMetrics/displayRange to filters/facets.ts",
+  "updated": "2026-12-01T09:15:40Z"
+}

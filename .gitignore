@@ -30,3 +30,6 @@ test-results/
 *.njsproj
 *.sln
 *.sw?
+
+# SDD run logs (the specs and receipts are committed)
+.sdd/**/*.log

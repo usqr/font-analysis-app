@@ -1,0 +1,25 @@
+{
+  "acceptance": [
+    "e2e/library-dynamic-filters.spec.ts: Script changes ends and path d; clear restores; earlier range survives",
+    "test/histogram.test.ts extended; npm run test:unit passes"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [
+    "e2e/library-dynamic-filters.spec.ts"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-014"
+  ],
+  "id": "T-015",
+  "owner": "histo",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-015/receipt.md",
+  "spec": ".sdd/specs/dynamic-facets-ui.md",
+  "status": "done",
+  "tags": [],
+  "title": "Dynamic histograms and slider ends (UI)",
+  "updated": "2026-12-01T09:06:00Z"
+}

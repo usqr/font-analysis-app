@@ -1,0 +1,23 @@
+{
+  "acceptance": [
+    "test/dynamicFacets.test.ts: own range excluded, other range narrows, category narrows, clamping, empty set",
+    "npm run test:unit passes"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-002"
+  ],
+  "id": "T-014",
+  "owner": "facets",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-014/receipt.md",
+  "spec": ".sdd/specs/dynamic-facets-model.md",
+  "status": "done",
+  "tags": [],
+  "title": "Dynamic metric facets (model)",
+  "updated": "2026-12-01T08:50:05Z"
+}

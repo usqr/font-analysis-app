@@ -1,0 +1,27 @@
+{
+  "acceptance": [
+    "Unit tests cover table detection (color fixture or synthetic sfnt header)",
+    "Nabla, Bungee Spice, Noto Color Emoji get colorFormats after npm run enrich:google-db",
+    "npm run test:unit, build:pages and test:static pass"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [
+    ".sdd/artifacts/T-005/enrich-output.txt"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-002",
+    "T-004"
+  ],
+  "id": "T-005",
+  "owner": "datasmith",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-005/receipt.md",
+  "spec": ".sdd/specs/class-data.md",
+  "status": "done",
+  "tags": [],
+  "title": "Data: detect color-font tables and import classification tags into the DB",
+  "updated": "2026-12-01T08:59:10Z"
+}

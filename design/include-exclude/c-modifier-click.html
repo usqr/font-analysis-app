@@ -1,0 +1,166 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>C · Modifier click</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+.not { font: 600 10px/1 var(--font-mono); color: #0b0c0e; background: var(--out); border-radius: 3px; padding: 2px 4px; }
+.row.is-out input { position: absolute; opacity: 0; pointer-events: none; }
+.menu { position: fixed; z-index: 10; display: grid; min-width: 150px; padding: 4px; background: var(--surface-3); border: 1px solid var(--border-strong); border-radius: var(--r-md); box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+.menu button { text-align: left; background: none; border: 0; color: var(--text); font: inherit; padding: 6px 10px; border-radius: var(--r-sm); cursor: pointer; }
+.menu button:hover, .menu button:focus { background: var(--surface-4); outline: none; }
+.hint { position: fixed; left: 50%; bottom: 16px; transform: translateX(-50%); background: var(--surface-3); border: 1px solid var(--border-strong); padding: 6px 12px; border-radius: var(--r-pill); font-size: 12px; }
+@media (hover: none) { .row { min-height: 40px; } .chip { height: 34px; } .menu button { padding: 12px 14px; } }
+</style>
+
+</head>
+<body>
+<header class="top">
+  <h1>Include / exclude</h1><span class="tag-proto">PROTOTYPE · T-009 · throwaway</span>
+  <nav aria-label="Variants">
+    <a href="index.html">Overview</a>
+    <a href="a-tristate.html">A · Tri-state</a>
+    <a href="b-hover-buttons.html">B · Hover ✓ / ✕</a>
+    <a href="c-modifier-click.html" aria-current="page">C · Modifier / right-click</a>
+    <a href="d-exclude-list.html">D · Exclude list</a>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" aria-label="Filters">
+<h3 class="group-title">Category</h3>
+<ul class="tree" id="tree" role="list"></ul>
+<h3 class="group-title">Usage</h3>
+<ul class="tree" id="usage" role="list"></ul>
+<h3 class="group-title">Scripts</h3>
+<div class="chips" id="scripts" role="group" aria-label="Scripts"></div>
+<p class="muted" style="margin:12px 4px 0">Click: include. Alt+click or right-click: exclude.<br>Keyboard: X excludes; Shift+F10 opens the menu. Touch: long-press.</p>
+<div class="menu" id="menu" role="menu" hidden>
+  <button type="button" role="menuitem" data-act="in">✓ Include</button>
+  <button type="button" role="menuitem" data-act="out">✕ Exclude</button>
+  <button type="button" role="menuitem" data-act="clear">Clear</button>
+</div>
+
+</aside>
+<main class="main">
+  <section class="panel wide" aria-labelledby="h-act">
+    <h2 id="h-act">Active filters (chips above the grid)</h2>
+    <div class="row-gap" id="chips"></div>
+  </section>
+  <section class="panel wide" aria-labelledby="h-pre">
+    <h2 id="h-pre">Try a case</h2>
+    <div class="row-gap" id="presets"></div>
+  </section>
+  <section class="panel" aria-labelledby="h-exp">
+    <h2 id="h-exp">Query</h2>
+    <pre id="expr"></pre>
+    <h2 style="margin-top:12px">Stored FacetSelection</h2>
+    <pre id="json"></pre>
+  </section>
+  <section class="panel" aria-labelledby="h-hits">
+    <h2 id="h-hits">Sample families · <span id="hits-n"></span> match</h2>
+    <ul class="hits" id="hits"></ul>
+  </section>
+  <section class="panel wide" aria-labelledby="h-notes">
+    <h2 id="h-notes">How this variant works</h2>
+    <h3 class="group-title">Semantics (same in every variant)</h3>
+    <ul>
+      <li><b>Includes are OR inside a group</b> (Category, Usage, Scripts). Groups combine with AND.</li>
+      <li><b>Excludes are AND NOT.</b> "Not Script" removes every family in the Script branch.</li>
+      <li><b>Exclude a parent, include a child: the more specific node wins.</b> "Not Script" + "Script › Formal" shows every non-script family plus the formal scripts. The children of an excluded parent show a faint inherited ✕.</li>
+      <li>A value on a parent replaces the same value on its children (the T-007 whole-branch rule).</li>
+      <li>The active chips say "Not Script" for an exclusion, in the exclusion color, with a line-through in the tree.</li>
+    </ul>
+
+    <h3 class="group-title">Variant C: a click includes, a modifier-click or right-click excludes</h3>
+    <ul>
+      <li><b>Control:</b> the row looks like T-007: one checkbox. Alt+click (Option+click on a Mac) or a right-click excludes. A right-click opens a small menu: Include / Exclude / Clear. An excluded row shows a red "NOT" tag in place of the checkbox.</li>
+      <li><b>Tree checkboxes (T-007):</b> no visual conflict, because there is no new control. But a plain click on an excluded row includes it: the user cannot see that the click changes the polarity.</li>
+      <li><b>Keyboard:</b> on the checkbox, Space includes, X excludes, and Shift+F10 or the Menu key opens the menu (arrow keys, Enter, Escape).</li>
+      <li><b>Screen reader:</b> the exclusion is hidden: the checkbox only says "not checked". The real build must add <code>aria-description</code> ("excluded; press X to change") and the menu must be announced. The modifier keys cannot be found without a hint.</li>
+      <li><b>Touch:</b> a long-press (0.5 s) opens the menu. Mobile browsers also use a long-press for text selection and link previews, so the gesture is unreliable.</li>
+      <li><b>Discoverability:</b> the lowest of the four. The only clues are the help text and a toast that shows after the first include.</li>
+    </ul>
+
+  </section>
+</main>
+</div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script src="shared.js"></script>
+<script>
+const menu = document.getElementById('menu');
+let menuFor = null, menuReturn = null, hinted = false;
+function hint() {
+  if (hinted) return; hinted = true;
+  const t = document.createElement('div'); t.className = 'hint'; t.setAttribute('role', 'status');
+  t.textContent = 'Tip: Alt+click or right-click to exclude'; document.body.append(t); setTimeout(() => t.remove(), 3500);
+}
+function act(id, a) {
+  setPol(id, a === 'clear' ? null : a); announce(id);
+}
+function openMenu(id, x, y, ret) {
+  menuFor = id; menuReturn = ret; menu.hidden = false;
+  menu.style.left = Math.min(x, innerWidth - 170) + 'px'; menu.style.top = Math.min(y, innerHeight - 130) + 'px';
+  menu.querySelector('button').focus();
+}
+function closeMenu() { menu.hidden = true; const r = menuFor; menuFor = null; if (r) document.querySelector(`[data-id="${CSS.escape(r)}"]`)?.focus(); }
+menu.onclick = (e) => { const a = e.target.closest('[data-act]')?.dataset.act; if (a && menuFor) { const id = menuFor; act(id, a); closeMenu(); } };
+menu.onkeydown = (e) => {
+  const items = [...menu.querySelectorAll('button')]; const i = items.indexOf(document.activeElement);
+  if (e.key === 'ArrowDown') { e.preventDefault(); items[(i + 1) % items.length].focus(); }
+  if (e.key === 'ArrowUp') { e.preventDefault(); items[(i + items.length - 1) % items.length].focus(); }
+  if (e.key === 'Escape') closeMenu();
+};
+document.addEventListener('pointerdown', (e) => { if (!menu.hidden && !menu.contains(e.target)) closeMenu(); });
+
+function wire(el, id) {
+  el.addEventListener('click', (e) => {
+    e.preventDefault();
+    if (e.altKey) { act(id, pol(id) === 'out' ? 'clear' : 'out'); }
+    else { const s = shown(id); act(id, s.pol === 'in' && !s.inherited ? 'clear' : 'in'); hint(); }
+    document.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus();
+  });
+  el.addEventListener('contextmenu', (e) => { e.preventDefault(); openMenu(id, e.clientX, e.clientY); });
+  el.addEventListener('keydown', (e) => {
+    if (e.key === 'x' || e.key === 'X') { e.preventDefault(); act(id, pol(id) === 'out' ? 'clear' : 'out'); document.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(); }
+    if (e.key === 'ContextMenu' || (e.shiftKey && e.key === 'F10')) { e.preventDefault(); const r = el.getBoundingClientRect(); openMenu(id, r.left, r.bottom); }
+  });
+  let t;
+  el.addEventListener('touchstart', (e) => { t = setTimeout(() => { const p = e.touches[0]; openMenu(id, p.clientX, p.clientY); }, 500); }, { passive: true });
+  ['touchend', 'touchmove'].forEach((ev) => el.addEventListener(ev, () => clearTimeout(t)));
+}
+function rowsHtml(list) {
+  let h = '';
+  walkVisible(list, 0, (n, d) => {
+    const s = shown(n.id);
+    const cls = s.pol === 'out' ? (s.inherited ? 'is-inh-out' : 'is-out') : '';
+    const desc = s.pol === 'out' ? (s.inherited ? 'excluded with its parent' : 'excluded') : '';
+    h += `<li class="row ${cls}" style="--d:${d}" data-row="${n.id}">${twisty(n)}`
+      + `<input type="checkbox" data-id="${n.id}" aria-label="${n.label}" ${desc ? `aria-description="${desc}; press X to change"` : 'aria-description="press X to exclude"'} ${s.pol === 'in' ? 'checked' : ''} ${s.pol === 'mixed' ? 'data-mixed' : ''}>`
+      + (s.pol === 'out' && !s.inherited ? '<span class="not" aria-hidden="true">NOT</span>' : '')
+      + `<span class="lbl">${n.label}</span><span class="n">${n.n}</span></li>`;
+  });
+  return h;
+}
+function render() {
+  for (const [el, list] of [['tree', TREE], ['usage', USAGE]]) {
+    const root = document.getElementById(el);
+    root.innerHTML = rowsHtml(list); bindTwisties(root, render);
+    root.querySelectorAll('[data-mixed]').forEach((c) => c.indeterminate = true);
+    root.querySelectorAll('[data-row]').forEach((r) => { const cb = r.querySelector('[data-id]'); wire(cb, r.dataset.row);
+      r.querySelector('.lbl').addEventListener('click', (e) => cb.dispatchEvent(new MouseEvent('click', { altKey: e.altKey, bubbles: true })));
+      r.querySelector('.lbl').addEventListener('contextmenu', (e) => { e.preventDefault(); openMenu(r.dataset.row, e.clientX, e.clientY); }); });
+  }
+  const sc = document.getElementById('scripts');
+  sc.innerHTML = SCRIPTS.map((n) => { const p = pol(n.id);
+    return `<button type="button" class="chip ${p ? 'is-' + p : ''}" role="checkbox" aria-checked="${p === 'in'}" ${p === 'out' ? 'aria-description="excluded"' : ''} data-id="${n.id}">${p === 'out' ? '<span class="not" aria-hidden="true">NOT</span>' : ''}<span class="cl">${n.label}</span></button>`; }).join('');
+  sc.querySelectorAll('[data-id]').forEach((b) => wire(b, b.dataset.id));
+}
+subs.push(render);
+renderPresets(); render(); renderReadouts();
+
+</script>
+</body>
+</html>

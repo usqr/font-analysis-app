@@ -1,0 +1,26 @@
+{
+  "acceptance": [
+    "Receipt lists no blocking findings",
+    "Reviewer re-runs npm run test:unit and e2e/library-categories.spec.ts, both green"
+  ],
+  "agent": "code-reviewer",
+  "artifacts": [
+    ".sdd/artifacts/T-008/review.md"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-005",
+    "T-007"
+  ],
+  "id": "T-008",
+  "owner": "reviewer2",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-008/receipt.md",
+  "spec": ".sdd/specs/review-taxonomy.md",
+  "status": "done",
+  "tags": [],
+  "title": "Review track 1 (T-005 to T-007)",
+  "updated": "2026-12-01T09:06:07Z"
+}
