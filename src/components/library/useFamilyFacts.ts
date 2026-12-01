@@ -3,15 +3,10 @@ import type { FontFamily, StoredFontMeta } from '../../types';
 import { resolveCategory, type ResolvedCategory } from '../../lib/extendedTags';
 import { metricExtents, METRICS, type FamilyFacts, type MetricKey } from '../../lib/libraryFilters';
 import { classifyFamily } from '../../lib/filters/taxonomy';
+import { regularOf } from '../../lib/filters/familyCategory';
 
 const SCRIPT_ORDER = ['Latin Extended', 'Cyrillic', 'Greek', 'Arabic', 'Hebrew', 'Devanagari',
   'Bengali', 'Tamil', 'Telugu', 'Thai', 'Georgian', 'Armenian', 'CJK', 'Hangul', 'Japanese Kana', 'Vietnamese'];
-
-/** The font that stands for the family in metrics and categories: the upright regular. */
-function regularOf(fonts: StoredFontMeta[]): StoredFontMeta {
-  return fonts.find((f) => f.weight >= 380 && f.weight <= 420 && f.style === 'normal')
-    ?? fonts.find((f) => f.style === 'normal') ?? fonts[0];
-}
 
 function scriptsOf(fonts: StoredFontMeta[]): Set<string> {
   const out = new Set<string>();

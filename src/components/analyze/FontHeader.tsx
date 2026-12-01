@@ -2,21 +2,26 @@ import { useState, type CSSProperties, type ReactNode } from 'react';
 import type { FontCategory, FontData, StoredFontMeta } from '../../types';
 import { bulkSetCategory, toggleStarFamily } from '../../lib/api';
 import { superFamilyName } from '../../lib/fontFamilies';
-import { CAT_COLOR, CAT_LABELS } from '../../lib/libraryFilters';
+import { nodeColor, tileLabel } from '../../lib/libraryFilters';
+import { familyCategoryNode } from '../../lib/filters/familyCategory';
+import { nodeCategory } from '../../lib/filters/taxonomy';
+import { readTagMode } from '../library/useLibraryFilters';
 import { CategoryMenu } from '../library/LibraryMenus';
 import { Icon } from '../ui/Icon';
 import { FamilyNav } from './FamilyNav';
 import type { LibraryFont } from './useLibraryFont';
 
-const categoryOf = (meta: StoredFontMeta) => meta.categoryOverride ?? meta.category ?? null;
-const initial = (lib: LibraryFont) => ({ lib, starred: lib.starred, category: categoryOf(lib.meta) });
+/** The category node of the family, as the Library tile shows it (same tag mode). */
+const nodeOf = (members: StoredFontMeta[]) => familyCategoryNode(members, readTagMode() === 'extended') ?? null;
+const withOverride = (members: StoredFontMeta[], cat: FontCategory) => members.map((f) => ({ ...f, categoryOverride: cat }));
+const initial = (lib: LibraryFont) => ({ lib, starred: lib.starred, node: nodeOf(lib.members) });
 
 /** The star and the category of a library family. Each new load of the font resets them. */
 function FamilyControls({ lib }: { lib: LibraryFont }) {
   const [state, setState] = useState(() => initial(lib));
   const [anchor, setAnchor] = useState<HTMLElement | null>(null);
   if (state.lib !== lib) setState(initial(lib));
-  const { starred, category } = state;
+  const { starred, node } = state;
 
   const toggleStar = async () => {
     setState((s) => ({ ...s, starred: !s.starred }));
@@ -30,11 +35,11 @@ function FamilyControls({ lib }: { lib: LibraryFont }) {
     setAnchor(null);
     const ids = lib.members.map((f) => f.id);
     if (ids.length === 0) return;
-    setState((s) => ({ ...s, category: cat }));
+    setState((s) => ({ ...s, node: nodeOf(withOverride(lib.members, cat)) }));
     try {
       await bulkSetCategory(ids, cat);
     } catch {
-      setState((s) => ({ ...s, category: categoryOf(lib.meta) }));
+      setState((s) => ({ ...s, node: nodeOf(lib.members) }));
     }
   };
 
@@ -43,19 +48,19 @@ function FamilyControls({ lib }: { lib: LibraryFont }) {
       <button type="button" className={`icon-btn star${starred ? ' is-on' : ''}`} aria-pressed={starred} aria-label={`Star ${superFamilyName(lib.meta)}`} onClick={toggleStar}>
         <Icon name="star" />
       </button>
-      {category && (
+      {node && (
         <button
           type="button" className="btn cat-pill" aria-haspopup="menu" aria-expanded={!!anchor}
-          aria-label={`Set category, now ${CAT_LABELS[category].long}`} data-testid="analyze-category-badge"
+          aria-label={`Set category, now ${tileLabel(node)}`} data-testid="analyze-category-badge"
           onClick={(e) => setAnchor(e.currentTarget)}
         >
-          <span className="cat-dot" style={{ '--c': CAT_COLOR[category] } as CSSProperties} />
-          {CAT_LABELS[category].long}
+          <span className="cat-dot" style={{ '--c': nodeColor(node) } as CSSProperties} />
+          {tileLabel(node)}
           <Icon name="chev" />
         </button>
       )}
       {anchor && (
-        <CategoryMenu anchor={anchor} title="Set category · whole family" current={category ?? undefined} onPick={pickCategory} onClose={() => setAnchor(null)} />
+        <CategoryMenu anchor={anchor} title="Set category · whole family" current={nodeCategory(node ?? undefined)} onPick={pickCategory} onClose={() => setAnchor(null)} />
       )}
     </>
   );

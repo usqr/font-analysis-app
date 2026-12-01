@@ -8,7 +8,7 @@ import { useFamilyFacts } from './useFamilyFacts';
 
 const TAG_MODE_KEY = 'fa:tagMode';
 
-function readTagMode(): TagMode {
+export function readTagMode(): TagMode {
   try {
     return localStorage.getItem(TAG_MODE_KEY) === 'metadata' ? 'metadata' : 'extended';
   } catch {

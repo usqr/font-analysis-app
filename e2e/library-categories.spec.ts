@@ -73,3 +73,14 @@ test.describe('Library category tree', () => {
     expect(await isMixed(page, 'Serif')).toBe(true);
   });
 });
+
+test('the Analyze header shows the tile category: Allura is Script', async ({ page }) => {
+  await page.goto('/');
+  await page.evaluate(() => localStorage.clear());
+  await page.reload();
+  await page.getByPlaceholder('Search families…').fill('Allura');
+  const tile = tiles(page).filter({ hasText: 'Allura' }).first();
+  await expect(tile.locator('.tile-meta')).toContainText('Script', { timeout: 20000 });
+  await tile.locator('.tile-open').click();
+  await expect(page.getByTestId('analyze-category-badge')).toHaveText('Script', { timeout: 20000 });
+});
