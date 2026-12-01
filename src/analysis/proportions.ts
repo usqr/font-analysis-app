@@ -1,9 +1,10 @@
 import type { Font } from 'opentype.js';
 import type { ProportionsResult } from '../types';
 import { getGlyphBounds } from '../lib/pathUtils';
+import { realGlyph } from '../lib/glyphMeasures';
 
 export function analyzeProportions(font: Font): ProportionsResult | null {
-  const oGlyph = font.charToGlyph('o');
+  const oGlyph = realGlyph(font, 'o');
   if (!oGlyph) return null;
 
   const bounds = getGlyphBounds(oGlyph);

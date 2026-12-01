@@ -5,6 +5,7 @@ import { parse, flattenNames } from '../src/lib/opentype.ts';
 import { fontAt, axisValuesKey, parseAxisValuesKey, variationSettings, baseFontOf, axisValuesOf } from '../src/lib/fontInstance.ts';
 import { glyphCommands } from '../src/lib/glyphPath.ts';
 import { layoutText } from '../src/lib/textLayout.ts';
+import { analyzeProportions } from '../src/analysis/proportions.ts';
 import { measureXHeight, measureFillRatio, realGlyph } from '../src/lib/glyphMeasures.ts';
 
 const load = (p: string) => { const b = fs.readFileSync(p); return parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
@@ -70,4 +71,11 @@ test('realGlyph gives null for a character that the font does not have', () => {
   assert.equal(realGlyph(lato, '漢'), null);
   assert.equal(realGlyph(lato, 'o')?.unicode, 'o'.codePointAt(0));
   assert.equal(realGlyph(fontAt(akshar, { wght: 700 }), 'o')?.unicode, 'o'.codePointAt(0));
+  assert.equal(realGlyph(fontAt(akshar, { wght: 700 }), '漢'), null);
+});
+
+test('analyzeProportions gives null for a font without "o"', () => {
+  const noO = { ...lato, charToGlyph: (c: string) => lato.charToGlyph(c === 'o' ? '漢' : c) } as typeof lato;
+  assert.equal(analyzeProportions(noO), null);
+  assert.ok(analyzeProportions(lato)!.widthToHeightRatio > 0.8);
 });
