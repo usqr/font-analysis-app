@@ -9,7 +9,8 @@ import { computeFullAnalysis } from '../server/scanner.ts';
 const b = fs.readFileSync('public/fonts/Lato-Regular.ttf');
 const lato = parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength));
 /** Lato without the "z": charToGlyph gives .notdef, as opentype.js does for a missing character. */
-const noZ = { ...lato, charToGlyph: (c: string) => lato.charToGlyph(c === 'z' ? '漢' : c) } as typeof lato;
+const noZ: typeof lato = Object.create(lato);
+noZ.charToGlyph = (c: string) => lato.charToGlyph(c === 'z' ? '漢' : c);
 
 test('hasGlyphs is false when one character of the text is missing', () => {
   assert.equal(hasGlyphs(lato, 'Hamburgerfonsz'), true);
@@ -21,7 +22,7 @@ test('analyzeSpacing gives null when a letter of the test text is missing', () =
   assert.equal(analyzeSpacing(noZ), null);
 });
 
-test('the server scan uses the same spacing as the browser', () => {
+test('computeFullAnalysis takes its spacing from analyzeSpacing', () => {
   assert.deepEqual(computeFullAnalysis(lato).spacing, analyzeSpacing(lato));
   assert.equal(computeFullAnalysis(noZ).spacing, null);
 });
