@@ -7,19 +7,38 @@ function withStorage(storage: unknown, fn: () => void) {
   const g = globalThis as { localStorage?: unknown };
   const old = g.localStorage;
   g.localStorage = storage;
-  try { fn(); } finally { g.localStorage = old; }
+  try {
+    fn();
+  } finally {
+    // Node has no global localStorage: delete it again, so `'localStorage' in globalThis` stays false.
+    if (old === undefined) delete g.localStorage;
+    else g.localStorage = old;
+  }
 }
 
-test('the tag mode is stored and read again', () => {
+/** A Map-backed localStorage stub, with access to the map. */
+function memoryStorage() {
   const store = new Map<string, string>();
-  withStorage({ getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) }, () => {
-    assert.equal(readTagMode(), 'extended');
+  return { store, storage: { getItem: (k: string) => store.get(k) ?? null, setItem: (k: string, v: string) => void store.set(k, v) } };
+}
+
+test('without a stored value the tag mode is "extended"', () => {
+  withStorage(memoryStorage().storage, () => assert.equal(readTagMode(), 'extended'));
+});
+
+test('a written tag mode is stored under fa:tagMode and read again', () => {
+  const { store, storage } = memoryStorage();
+  withStorage(storage, () => {
     writeTagMode('metadata');
     assert.equal(store.get(TAG_MODE_KEY), 'metadata');
     assert.equal(readTagMode(), 'metadata');
-    store.set(TAG_MODE_KEY, 'bogus');
-    assert.equal(readTagMode(), 'extended');
   });
+});
+
+test('a stored value that is not valid gives "extended"', () => {
+  const { store, storage } = memoryStorage();
+  store.set(TAG_MODE_KEY, 'bogus');
+  withStorage(storage, () => assert.equal(readTagMode(), 'extended'));
 });
 
 test('blocked storage gives "extended" and a write does not throw', () => {
