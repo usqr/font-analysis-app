@@ -88,6 +88,13 @@ export function FilterSidebar({ hidden, filters, update, onReset, tagMode, onTag
         <button type="button" className="btn btn-ghost btn-sm" onClick={onReset}>Reset all</button>
       </div>
 
+      {!IS_STATIC && (
+        <section className="fgroup" aria-labelledby="g-source">
+          <h3 className="group-title" id="g-source">Source</h3>
+          <Seg name="source" label="Source" options={SOURCE_OPTIONS} value={filters.source} onChange={(v) => update((f) => ({ ...f, source: v }))} />
+        </section>
+      )}
+
       <section className="fgroup" aria-labelledby="g-show">
         <h3 className="group-title" id="g-show">Show</h3>
         <div className="row-gap">
@@ -96,7 +103,6 @@ export function FilterSidebar({ hidden, filters, update, onReset, tagMode, onTag
           </button>
           <Seg name="vf" label="Font type" options={VF_OPTIONS} value={filters.vf} onChange={(v) => update((f) => setVf(f, v))} />
         </div>
-        {!IS_STATIC && <Seg name="source" label="Source" options={SOURCE_OPTIONS} value={filters.source} onChange={(v) => update((f) => ({ ...f, source: v }))} />}
       </section>
 
       <CategorySection cats={filters.cats} update={update} facts={facts} Control={FacetToggle} />
