@@ -1,0 +1,18 @@
+import { createRequire } from 'module';
+const require = createRequire('/home/claude/font-analysis-app/package.json');
+const { chromium } = require('playwright');
+const D = 'file:///home/claude/font-analysis-app/design/include-exclude/';
+const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1280, height: 1000 } });
+const j = async () => p.textContent('#json');
+await p.goto(D + 'a-tristate.html'); await p.focus('[data-id="serif"]'); await p.keyboard.press('Space'); await p.keyboard.press('Space');
+console.log('A space x2:', (await j()).replace(/\s+/g, ''), '| live:', await p.textContent('#live'));
+await p.keyboard.press('Delete'); console.log('A delete:', (await j()).replace(/\s+/g, ''));
+await p.goto(D + 'b-hover-buttons.html'); await p.focus('[data-in="sans"]'); await p.keyboard.press('Tab'); await p.keyboard.press('Space');
+console.log('B tab+space:', (await j()).replace(/\s+/g, ''));
+await p.goto(D + 'c-modifier-click.html'); await p.focus('[data-id="mono"]'); await p.keyboard.press('x');
+console.log('C x:', (await j()).replace(/\s+/g, ''));
+await p.keyboard.press('Shift+F10'); await p.keyboard.press('ArrowUp'); await p.keyboard.press('Enter');
+console.log('C menu clear:', (await j()).replace(/\s+/g, ''));
+await p.goto(D + 'd-exclude-list.html'); await p.dragAndDrop('[data-drag="display"]', '#zone');
+console.log('D drag:', (await j()).replace(/\s+/g, ''));
+await b.close();

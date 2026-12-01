@@ -1,0 +1,24 @@
+{
+  "acceptance": [
+    "Unit tests: selection reducer (parent, uncheck child -> indeterminate) and restore migration",
+    "e2e/library-categories.spec.ts: Serif, Slab-only (Serif indeterminate), Color shows Nabla",
+    "Existing library e2e tests pass"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-006"
+  ],
+  "id": "T-007",
+  "owner": "treeui",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-007/receipt.md",
+  "spec": ".sdd/specs/category-tree-ui.md",
+  "status": "done",
+  "tags": [],
+  "title": "Category tree UI with whole-branch selection",
+  "updated": "2026-12-01T09:03:28Z"
+}

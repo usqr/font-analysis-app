@@ -47,13 +47,78 @@ npm run dev          # Vite :5173 + Express API :3001 (concurrently)
 
 The app keeps this state in `localStorage`. `src/lib/storage.ts` reads and writes the JSON. If storage is blocked, the state lasts for the page only.
 
-- `fa:filters`: the last Library filters, including the search text. `restoreFilters` (`libraryFilters.ts`) changes each value that is not valid to its default value. Without the extended tags, "slab" is removed.
+- `fa:filters`: the last Library filters, including the search text. `restoreFilters` (`libraryFilters.ts`) changes each value that is not valid to its default value. The stored filters migrate to the category tree (see "Library filters" below).
 - `fa:compare`: the Compare tray. `restoreEntries` (`compareEntries.ts`) removes bad items and duplicates. The Library removes entries of deleted fonts when it loads.
 - The Compare tab uses the `ids` URL parameter first. Without `ids`, it shows the tray. A font that does not load gets a note, and the other fonts still show.
 - `fa:tagMode` and `fa:lastAnalyzedFont`: see above.
 - The Advanced filters section is open by default. On the local server, the Library thus calls `computeMetrics()` each time that it opens. The call calculates only the missing metrics.
 - Two browser tabs do not sync. The last write wins.
 - Tests: `test/compareEntries.test.ts`, `test/libraryFilters.test.ts`, `e2e/library-state.spec.ts`.
+
+## Library filters: category tree, include/exclude, dynamic facets (2026-12-01, branch `feat/library-filters`)
+
+The filter code is in `src/lib/filters/`. `src/lib/libraryFilters.ts` only re-exports it. All files are pure functions, so `node --test` runs them.
+
+- `taxonomy.ts`: the tree and the classifier. `categories.ts`: the tree selection and the old-key migration. `model.ts`: `Filters`, `FamilyFacts`, `matches`, chips. `metrics.ts`: the metric ranges. `facets.ts`: the dynamic facets. `storage.ts`: `fa:filters`.
+- Runtime imports go one way: `facets` → `model` → `categories` → `taxonomy`. `metrics` and `taxonomy` have only type imports. Do not add a cycle.
+- The SDD record (specs, receipts, reviews) is in `.sdd/`. The research for the tree is `.sdd/artifacts/taxonomy.md`.
+
+### Category tree
+
+- Nodes: Serif (Humanist, Garalde, Transitional, Didone, Slab › Clarendon / Geometric / Humanist), Sans (Grotesque, Neo-grotesque, Geometric, Humanist, Rounded), Glyphic, Script (Formal, Informal / Handwritten, Upright), Blackletter, Display (Stencil, Inline / Shaded, Pixel, Woodtype, Brush), Monospace, and Usage (Text, Color). Node ids are paths, for example `serif/slab/clarendon`.
+- The nodes overlap. A family can have more than one node. The tree is a set of filters, not a partition.
+- `classifyFamily()` gives the nodes of a family from its `classTags`, then adds the ancestors. Without class tags (local fonts), only the resolved category gives a node, at the parent level. There is no name heuristic.
+- When a family has class tags, the resolved category adds a node only if the "H" outline changed the category (`origin: 'analysis'`) or the user set an override. An override removes each other top-level node.
+- User decisions (T-004): Superellipse is under Sans › Geometric. Medieval is not under Blackletter. Glyphic and Monospace are top-level nodes. A Google tag counts from a score of 50. There is no "Other" row: a family without a leaf tag matches only when its whole parent is selected.
+- When the user selects each child of a parent, the parent replaces the children. Then the families without a leaf tag also match. This is intended (T-004 decision 2).
+- Text rule (`TEXT_RULES`): the `METADATA` category is SERIF or SANS_SERIF (a `stroke` value alone does not count). No DISPLAY, HANDWRITING, SYMBOLS or MONOSPACE value, and no `/Script/`, `/Theme/` or `/Special use/` tag. Contrast ≥ 0.25, x-height 0.40–0.58, weight 0.25–0.48 on the regular style. At least 4 styles, and an italic. The `/Purpose/Easy Reading` tag (any score) also gives Text.
+- A monospace family is never Text, also with Easy Reading (Atkinson Hyperlegible Mono).
+- Color: a font of the family has `colorFormats` (COLR with CPAL, `SVG `, sbix, or CBDT with CBLC). `server/colorTables.ts` reads the sfnt table directory. A COLR version other than 0 or 1 gives no format.
+- Usage nodes combine with the tree with AND. Tree nodes combine with OR, and usage nodes combine with OR.
+- Counts on the Google DB (2037 families, extended tags): Serif 517, Sans 1016, Slab 95, Text 160, Color 23. `taxonomy.md` gives Sans 1526 and Serif 514 in its "Union" column. That column also counts the default `category` of the font file, which is "sans-serif" for about 500 display and script families. The app does not use that default when a family has class tags.
+
+### `npm run enrich:google-db`
+
+- `server/enrichGoogleDb.ts` adds `classTags` and `colorFormats` to `google-fonts-db.json`. It does not rebuild the DB. It needs the `google-fonts/` clone.
+- `classTags` come from `tags/all/families.csv` (score ≥ 50, `server/classTags.ts`) and from `METADATA.pb` (`category:`, `stroke:`, `classifications:` values).
+- `stripForWeb` keeps both fields, so the static build has them.
+- Run it again after `npm run build:google-db`, because the full build does not write these fields.
+
+### Include and exclude (design B, T-010)
+
+- `FacetSelection` is `Record<string, 'in' | 'out'>`. The Category tree and the Scripts group use it.
+- The checkbox includes. The ✕ button at the end of the row excludes (`aria-pressed`). The ✕ shows on hover and on focus. On a touch screen (`(hover: none)`), it always shows and is 32 px.
+- The X key on a focused row (checkbox or ✕) changes the exclusion. Both have `aria-keyshortcuts="x"`.
+- Excluded items show as "Not X" chips above the grid.
+- Categories: the included nodes combine with OR. The excluded nodes combine with AND NOT.
+- Scripts: the included scripts combine with AND (all scripts must be present). The excluded scripts combine with AND NOT.
+- The more specific node wins. "Not Script" + "Script › Formal" shows all non-script families and the formal scripts.
+- The children of an excluded node are not checked, and they show an inherited ✕ hint.
+- "Latin only" is a normal item in the Scripts group. The user can include or exclude it.
+- The reference model is `design/include-exclude/shared.js`.
+
+### Dynamic facets
+
+- Each metric histogram (contrast, weight, width, x-height) shows the families that pass all other filters, but not the range of that metric (`facetedMetrics`, `facets.ts`). The scale ends are this dynamic extent. The faint outline shows the library values in the same extent.
+- `facetedMetrics` calls `matches` one time for each family, then uses a bit mask of the failed ranges. 3,600 families take about 3–5 ms. A unit test fails above a median of 10 ms.
+- The stored range keeps its value when the extent becomes smaller. The display clamps it only. Thus a range survives when the user clears a narrowing filter (`nextRange`, `src/lib/histogram.ts`).
+- A thumb at an end of the dynamic extent stores the end of the whole library, so that side has no limit.
+- If the other filters let through no family or only one value, the histogram shows "Too few fonts to show a range." and no slider.
+
+### `fa:filters` migration
+
+`restoreFilters` (`storage.ts`) reads the old formats and writes the new format on the next change.
+
+- An old `string[]` for `cats` or `scripts` becomes a selection with each item `'in'`.
+- The old flat category keys become node ids: `sans-serif` → `sans`, `slab` → `serif/slab`. Unknown keys are removed. Slab now comes from the Google tags too, so it stays in both tag modes.
+- The old `excludeLatinOnly: true` becomes "Not Latin only" in the scripts.
+- States other than `'in'` and `'out'` are removed.
+
+### Tests
+
+- Unit: `test/taxonomy.test.ts` (tree, Text and Color rules, real DB families), `test/categories.test.ts` (tree selection, check states, migration), `test/classTags.test.ts`, `test/colorTables.test.ts` (synthetic sfnt headers), `test/dynamicFacets.test.ts` (faceted extents, one-pass equivalence, timing), plus new cases in `test/libraryFilters.test.ts` and `test/histogram.test.ts`.
+- e2e: `e2e/library-categories.spec.ts`, `e2e/library-include-exclude.spec.ts` (with a touch-screen test: `hasTouch: true` makes Chromium match `(hover: none)`), `e2e/library-dynamic-filters.spec.ts`.
+- Open items (not done): `enrichGoogleDb.ts` removes the old `colorFormats` of a font when its file is missing, and its `main()` has no test. `nodeMatches` (`taxonomy.ts`) is used only by tests, and `model.ts` has its own `treePasses`. The note state of the histogram (no facet) has no UI test. A stored range outside the dynamic extent shows as one value at the left end. No dynamic counts in the tree (T-004 decision 5).
 
 ## Measurements (2026-11-27)
 

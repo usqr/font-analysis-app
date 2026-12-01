@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A · Tri-state</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+.box { width: 18px; height: 18px; flex: none; display: grid; place-items: center; border-radius: 4px; border: 1.5px solid var(--border-strong); background: var(--surface-2); color: var(--text); font: 600 12px/1 var(--font-ui); cursor: pointer; padding: 0; }
+.box.in { background: var(--accent); border-color: var(--accent); color: #0b0c0e; }
+.box.out { background: var(--out); border-color: var(--out); color: #0b0c0e; }
+.box.mixed { border-color: var(--accent); color: var(--accent); }
+.box.inh-out { border-color: var(--out-line); color: var(--out-line); }
+.box.inh-in { border-color: var(--accent-line); color: var(--accent-line); }
+@media (hover: none) { .box { width: 24px; height: 24px; } .row { min-height: 40px; } .chip { height: 34px; } }
+</style>
+
+</head>
+<body>
+<header class="top">
+  <h1>Include / exclude</h1><span class="tag-proto">PROTOTYPE · T-009 · throwaway</span>
+  <nav aria-label="Variants">
+    <a href="index.html">Overview</a>
+    <a href="a-tristate.html" aria-current="page">A · Tri-state</a>
+    <a href="b-hover-buttons.html">B · Hover ✓ / ✕</a>
+    <a href="c-modifier-click.html">C · Modifier / right-click</a>
+    <a href="d-exclude-list.html">D · Exclude list</a>
+  </nav>
+</header>
+<div class="layout">
+<aside class="sidebar" aria-label="Filters">
+<h3 class="group-title">Category</h3>
+<ul class="tree" id="tree" role="list"></ul>
+<h3 class="group-title">Usage</h3>
+<ul class="tree" id="usage" role="list"></ul>
+<h3 class="group-title">Scripts</h3>
+<div class="chips" id="scripts" role="group" aria-label="Scripts"></div>
+<p class="muted" style="margin:12px 4px 0">Click: off → include → exclude → off.<br>Shift+click goes back one step.</p>
+
+</aside>
+<main class="main">
+  <section class="panel wide" aria-labelledby="h-act">
+    <h2 id="h-act">Active filters (chips above the grid)</h2>
+    <div class="row-gap" id="chips"></div>
+  </section>
+  <section class="panel wide" aria-labelledby="h-pre">
+    <h2 id="h-pre">Try a case</h2>
+    <div class="row-gap" id="presets"></div>
+  </section>
+  <section class="panel" aria-labelledby="h-exp">
+    <h2 id="h-exp">Query</h2>
+    <pre id="expr"></pre>
+    <h2 style="margin-top:12px">Stored FacetSelection</h2>
+    <pre id="json"></pre>
+  </section>
+  <section class="panel" aria-labelledby="h-hits">
+    <h2 id="h-hits">Sample families · <span id="hits-n"></span> match</h2>
+    <ul class="hits" id="hits"></ul>
+  </section>
+  <section class="panel wide" aria-labelledby="h-notes">
+    <h2 id="h-notes">How this variant works</h2>
+    <h3 class="group-title">Semantics (same in every variant)</h3>
+    <ul>
+      <li><b>Includes are OR inside a group</b> (Category, Usage, Scripts). Groups combine with AND.</li>
+      <li><b>Excludes are AND NOT.</b> "Not Script" removes every family in the Script branch.</li>
+      <li><b>Exclude a parent, include a child: the more specific node wins.</b> "Not Script" + "Script › Formal" shows every non-script family plus the formal scripts. The children of an excluded parent show a faint inherited ✕.</li>
+      <li>A value on a parent replaces the same value on its children (the T-007 whole-branch rule).</li>
+      <li>The active chips say "Not Script" for an exclusion, in the exclusion color, with a line-through in the tree.</li>
+    </ul>
+
+    <h3 class="group-title">Variant A: one tri-state control per row and per chip</h3>
+    <ul>
+      <li><b>Control:</b> the tree checkbox becomes a tri-state box: empty → ✓ (include) → ✕ (exclude) → empty. A parent with only some children set shows "–". The script chips use the same cycle.</li>
+      <li><b>Tree checkboxes (T-007):</b> the box replaces the checkbox. It is still one control per row, so there is no second hit target. The "mixed" state stays for partial branches. A click on a mixed parent includes the whole branch.</li>
+      <li><b>Keyboard:</b> Tab to the box. Space or Enter goes one step forward. Shift+Space goes back. Delete clears.</li>
+      <li><b>Screen reader:</b> a native checkbox cannot say "excluded", so the box is a <code>&lt;button&gt;</code>. Its name holds the state ("Serif, excluded, 147 families"), and a polite live region reads the new state and the match count. The cycle order must be learned.</li>
+      <li><b>Touch:</b> works with taps only. The box grows to 24 px and the row to 40 px on <code>(hover: none)</code>. Three taps to go from include back to off.</li>
+      <li><b>Risk:</b> users who click a checked box to clear it get an exclusion instead. That is the classic tri-state surprise.</li>
+    </ul>
+
+  </section>
+</main>
+</div>
+<div id="live" class="sr-only" aria-live="polite"></div>
+<script src="shared.js"></script>
+<script>
+const NEXT = { null: 'in', in: 'out', out: null, mixed: 'in' };
+const PREV = { null: 'out', in: null, out: 'in', mixed: null };
+const SYM = { in: '✓', out: '✕', mixed: '–', null: '' };
+const WORD = { in: 'included', out: 'excluded', mixed: 'partly selected', null: 'not filtered' };
+function step(id, back) {
+  const s = shown(id);
+  const cur = s.inherited ? null : s.pol;
+  setPol(id, (back ? PREV : NEXT)[cur]);
+}
+function box(n) {
+  const s = shown(n.id);
+  const cls = s.inherited ? 'inh-' + s.pol : s.pol || '';
+  const word = s.inherited ? WORD[s.pol] + ' with its parent' : WORD[s.pol];
+  return `<button type="button" class="box ${cls}" data-id="${n.id}" aria-label="${n.label}, ${word}, ${n.n} families">${SYM[s.pol] || ''}</button>`;
+}
+function bindBoxes(root) {
+  root.querySelectorAll('[data-id]').forEach((b) => {
+    const id = b.dataset.id;
+    b.onclick = (e) => { step(id, e.shiftKey); announce(id); render(); root.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(); };
+    b.onkeydown = (e) => { if (e.key === 'Delete' || e.key === 'Backspace') { e.preventDefault(); setPol(id, null); announce(id); render(); root.querySelector(`[data-id="${CSS.escape(id)}"]`)?.focus(); } };
+  });
+  root.querySelectorAll('.lbl').forEach((l) => l.onclick = (e) => l.parentElement.querySelector('[data-id]').dispatchEvent(new MouseEvent('click', { shiftKey: e.shiftKey })));
+}
+function rowsHtml(list) {
+  let h = '';
+  walkVisible(list, 0, (n, d) => {
+    const s = shown(n.id);
+    const cls = s.pol === 'out' ? (s.inherited ? 'is-inh-out' : 'is-out') : '';
+    h += `<li class="row ${cls}" style="--d:${d}">${twisty(n)}${box(n)}<span class="lbl">${n.label}</span><span class="n">${n.n}</span></li>`;
+  });
+  return h;
+}
+function render() {
+  for (const [el, list] of [['tree', TREE], ['usage', USAGE]]) {
+    const root = document.getElementById(el);
+    root.innerHTML = rowsHtml(list);
+    bindTwisties(root, render); bindBoxes(root);
+  }
+  const sc = document.getElementById('scripts');
+  sc.innerHTML = SCRIPTS.map((n) => { const p = pol(n.id); return `<button type="button" class="chip ${p ? 'is-' + p : ''}" data-id="${n.id}" aria-label="${n.label}, ${WORD[p]}, ${n.n} families"><span aria-hidden="true">${SYM[p]}</span><span class="cl">${n.label}</span></button>`; }).join('');
+  bindBoxes(sc);
+}
+subs.push(render);
+renderPresets(); render(); renderReadouts();
+
+</script>
+</body>
+</html>

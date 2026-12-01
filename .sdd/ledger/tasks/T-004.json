@@ -1,0 +1,22 @@
+{
+  "acceptance": [
+    "Receipt records approved tree (edits applied to taxonomy.md), meaning of color, Text thresholds"
+  ],
+  "agent": "human",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-003"
+  ],
+  "id": "T-004",
+  "owner": "orchestrator",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-004/receipt.md",
+  "spec": ".sdd/specs/gate-taxonomy.md",
+  "status": "done",
+  "tags": [],
+  "title": "GATE (human): approve the taxonomy and confirm what color means",
+  "updated": "2026-12-01T08:39:34Z"
+}

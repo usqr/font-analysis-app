@@ -1,0 +1,7 @@
+Fonts: 3647. With classTags: 3532. Folders without METADATA.pb: 23.
+With colorFormats: 24 (Aref Ruqaa Ink, Bitcount Grid Double Ink, Bitcount Grid Single Ink, Bitcount Ink, Bitcount Prop Double Ink, Bitcount Prop Single Ink, Bitcount Single Ink, Blaka Ink, Bungee Color Regular, Bungee Spice, Bungee Tint, Cairo Play, Coral Pixels, Foldit Thin, Honk, Kalnia Glaze Thin, Nabla, Noto Color Emoji, Noto Color Emoji Compat Test, Noto Znamenny Musical Notation, Reem Kufi Fun, Reem Kufi Ink, Sixtyfour Convergence)
+DB size: 27.54 MB -> 27.51 MB
+Nabla ["COLRv1","SVG"] ["/Theme/Shaded","category:DISPLAY"]
+Bungee Spice ["COLRv1","SVG"] ["/Sans/Geometric","/Sans/Rounded","category:DISPLAY","classifications:DISPLAY","stroke:SANS_SERIF"]
+Noto Color Emoji ["COLRv1","SVG"] ["/Special use/Symbols","category:SANS_SERIF"]
+Red Hat Mono undefined ["/Monospace/Monospace","/Sans/Geometric","category:MONOSPACE","category:SANS_SERIF","classifications:MONOSPACE","stroke:SANS_SERIF"]

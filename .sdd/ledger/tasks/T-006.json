@@ -1,0 +1,27 @@
+{
+  "acceptance": [
+    "test/taxonomy.test.ts covers parent/child match and local-font fallback",
+    "Merriweather, Source Serif 4 are text; Abril Fatface, Lobster are not",
+    "npm run test:unit passes"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [
+    ".sdd/artifacts/T-006/checks.log"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-002",
+    "T-004"
+  ],
+  "id": "T-006",
+  "owner": "classifier",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-006/receipt.md",
+  "spec": ".sdd/specs/taxonomy-lib.md",
+  "status": "done",
+  "tags": [],
+  "title": "Taxonomy classifier library",
+  "updated": "2026-12-01T08:53:40Z"
+}

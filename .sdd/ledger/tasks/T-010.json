@@ -1,0 +1,22 @@
+{
+  "acceptance": [
+    "Receipt records chosen option and semantics (parent/child conflicts, facets with exclude)"
+  ],
+  "agent": "human",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-009"
+  ],
+  "id": "T-010",
+  "owner": "orchestrator",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-010/receipt.md",
+  "spec": ".sdd/specs/gate-include-exclude.md",
+  "status": "done",
+  "tags": [],
+  "title": "GATE (human): choose the include/exclude design",
+  "updated": "2026-12-01T08:43:58Z"
+}

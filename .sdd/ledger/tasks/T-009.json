@@ -1,0 +1,25 @@
+{
+  "acceptance": [
+    ">=4 static prototypes in design/include-exclude/ open without a server",
+    ".sdd/artifacts/include-exclude-options.md compares options and recommends one",
+    "Playwright screenshot of each prototype saved under .sdd/artifacts/"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [
+    ".sdd/artifacts/include-exclude-options.md",
+    "design/include-exclude/index.html"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [],
+  "id": "T-009",
+  "owner": "prototyper",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-009/receipt.md",
+  "spec": ".sdd/specs/include-exclude-prototypes.md",
+  "status": "done",
+  "tags": [],
+  "title": "Open design: throwaway prototypes for include/exclude",
+  "updated": "2026-12-01T08:34:31Z"
+}

@@ -1,0 +1,30 @@
+{
+  "acceptance": [
+    "Receipt lists no blocking findings",
+    "Reviewer re-runs unit and include/exclude e2e tests, both green",
+    "UI matches the option chosen at T-010"
+  ],
+  "agent": "code-reviewer",
+  "artifacts": [
+    ".sdd/artifacts/T-013/review.md",
+    ".sdd/artifacts/T-013/e2e.log",
+    ".sdd/artifacts/T-013/unit.log",
+    ".sdd/artifacts/T-013/e2e-2.log",
+    ".sdd/artifacts/T-013/unit-2.log"
+  ],
+  "attempts": 2,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-012"
+  ],
+  "id": "T-013",
+  "owner": "reviewer4",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-013/receipt.md",
+  "spec": ".sdd/specs/review-polarity.md",
+  "status": "done",
+  "tags": [],
+  "title": "Review track 3 (include/exclude)",
+  "updated": "2026-12-01T09:23:51Z"
+}

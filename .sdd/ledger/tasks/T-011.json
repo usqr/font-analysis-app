@@ -1,0 +1,24 @@
+{
+  "acceptance": [
+    "Unit tests: include+exclude in one group, exclude parent with child in, exclude script, storage round trip",
+    "npm run test:unit passes"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T08:28:18Z",
+  "deps": [
+    "T-002",
+    "T-010"
+  ],
+  "id": "T-011",
+  "owner": "polarity",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-011/receipt.md",
+  "spec": ".sdd/specs/polarity-model.md",
+  "status": "done",
+  "tags": [],
+  "title": "Polarity model (include/exclude semantics)",
+  "updated": "2026-12-01T08:54:11Z"
+}

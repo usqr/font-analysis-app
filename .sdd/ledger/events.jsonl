@@ -1,0 +1,82 @@
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-001", "by": "planner", "detail": "Split filter modules and add shared interfaces (no behavior change)"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-002", "by": "planner", "detail": "Review the filter split"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-003", "by": "planner", "detail": "Research: category tree from ATypI Vox plus Text and Color, mapped to available data"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-004", "by": "planner", "detail": "GATE (human): approve the taxonomy and confirm what color means"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-005", "by": "planner", "detail": "Data: detect color-font tables and import classification tags into the DB"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-006", "by": "planner", "detail": "Taxonomy classifier library"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-007", "by": "planner", "detail": "Category tree UI with whole-branch selection"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-008", "by": "planner", "detail": "Review track 1 (T-005 to T-007)"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-009", "by": "planner", "detail": "Open design: throwaway prototypes for include/exclude"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-010", "by": "planner", "detail": "GATE (human): choose the include/exclude design"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-011", "by": "planner", "detail": "Polarity model (include/exclude semantics)"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-012", "by": "planner", "detail": "Polarity UI: build the chosen control and apply it to tree, scripts and chips"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-013", "by": "planner", "detail": "Review track 3 (include/exclude)"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-014", "by": "planner", "detail": "Dynamic metric facets (model)"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-015", "by": "planner", "detail": "Dynamic histograms and slider ends (UI)"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-016", "by": "planner", "detail": "Review track 2 (dynamic facets)"}
+{"ts": "2026-12-01T08:28:18Z", "kind": "add", "task": "T-017", "by": "planner", "detail": "Integration check and documentation"}
+{"ts": "2026-12-01T08:28:38Z", "kind": "claim", "task": "T-009", "by": "prototyper", "detail": ""}
+{"ts": "2026-12-01T08:28:38Z", "kind": "claim", "task": "T-003", "by": "taxonomist", "detail": ""}
+{"ts": "2026-12-01T08:28:38Z", "kind": "claim", "task": "T-001", "by": "seams", "detail": ""}
+{"ts": "2026-12-01T08:32:11Z", "kind": "done", "task": "T-003", "by": "taxonomist", "detail": ""}
+{"ts": "2026-12-01T08:34:31Z", "kind": "done", "task": "T-009", "by": "prototyper", "detail": ""}
+{"ts": "2026-12-01T08:37:04Z", "kind": "review", "task": "T-001", "by": "seams", "detail": ""}
+{"ts": "2026-12-01T08:39:34Z", "kind": "claim", "task": "T-004", "by": "orchestrator", "detail": ""}
+{"ts": "2026-12-01T08:39:34Z", "kind": "done", "task": "T-004", "by": "orchestrator", "detail": ""}
+{"ts": "2026-12-01T08:39:34Z", "kind": "note", "task": "T-006", "by": "orchestrator", "detail": "T-004: parent only, no Other row; exclude MONOSPACE from Text"}
+{"ts": "2026-12-01T08:39:34Z", "kind": "note", "task": "T-007", "by": "orchestrator", "detail": "T-004: parent only, no Other row"}
+{"ts": "2026-12-01T08:39:49Z", "kind": "block", "task": "T-002", "by": "reviewer1", "detail": "claim refused: dep T-001 is status review, not done; review task cannot depend on reviewed task"}
+{"ts": "2026-12-01T08:43:58Z", "kind": "claim", "task": "T-010", "by": "orchestrator", "detail": ""}
+{"ts": "2026-12-01T08:43:58Z", "kind": "done", "task": "T-010", "by": "orchestrator", "detail": ""}
+{"ts": "2026-12-01T08:43:58Z", "kind": "reopen", "task": "T-002", "by": "orchestrator", "detail": "dep on T-001 removed; T-001 awaits this review"}
+{"ts": "2026-12-01T08:44:03Z", "kind": "done", "task": "T-001", "by": "orchestrator", "detail": ""}
+{"ts": "2026-12-01T08:44:03Z", "kind": "note", "task": "T-001", "by": "orchestrator", "detail": "marked done so T-002 can claim; T-002 reopens it on reject"}
+{"ts": "2026-12-01T08:44:09Z", "kind": "reopen", "task": "T-002", "by": "reviewer1", "detail": "dep resolved; resume review"}
+{"ts": "2026-12-01T08:44:09Z", "kind": "claim", "task": "T-002", "by": "reviewer1", "detail": ""}
+{"ts": "2026-12-01T08:48:26Z", "kind": "done", "task": "T-002", "by": "reviewer1", "detail": ""}
+{"ts": "2026-12-01T08:48:52Z", "kind": "claim", "task": "T-005", "by": "datasmith", "detail": ""}
+{"ts": "2026-12-01T08:48:52Z", "kind": "claim", "task": "T-014", "by": "facets", "detail": ""}
+{"ts": "2026-12-01T08:48:52Z", "kind": "claim", "task": "T-011", "by": "polarity", "detail": ""}
+{"ts": "2026-12-01T08:48:52Z", "kind": "claim", "task": "T-006", "by": "classifier", "detail": ""}
+{"ts": "2026-12-01T08:50:05Z", "kind": "done", "task": "T-014", "by": "facets", "detail": ""}
+{"ts": "2026-12-01T08:50:10Z", "kind": "note", "task": "T-016", "by": "orchestrator", "detail": "check metrics.ts <-> model.ts circular import (T-014)"}
+{"ts": "2026-12-01T08:50:17Z", "kind": "claim", "task": "T-015", "by": "histo", "detail": ""}
+{"ts": "2026-12-01T08:53:40Z", "kind": "note", "task": "T-006", "by": "classifier", "detail": "classTags METADATA form read by taxonomy.ts: category:SERIF / stroke:SLAB_SERIF / classifications:DISPLAY (see T-006 receipt)"}
+{"ts": "2026-12-01T08:53:40Z", "kind": "done", "task": "T-006", "by": "classifier", "detail": ""}
+{"ts": "2026-12-01T08:53:48Z", "kind": "note", "task": "T-016", "by": "orchestrator", "detail": "dynamicFacets timing test flaky under parallel load (T-006 report)"}
+{"ts": "2026-12-01T08:53:56Z", "kind": "claim", "task": "T-007", "by": "treeui", "detail": ""}
+{"ts": "2026-12-01T08:54:11Z", "kind": "done", "task": "T-011", "by": "polarity", "detail": ""}
+{"ts": "2026-12-01T08:59:10Z", "kind": "done", "task": "T-005", "by": "datasmith", "detail": ""}
+{"ts": "2026-12-01T09:03:28Z", "kind": "done", "task": "T-007", "by": "treeui", "detail": ""}
+{"ts": "2026-12-01T09:03:45Z", "kind": "claim", "task": "T-012", "by": "toggler", "detail": ""}
+{"ts": "2026-12-01T09:03:45Z", "kind": "claim", "task": "T-008", "by": "reviewer2", "detail": ""}
+{"ts": "2026-12-01T09:05:47Z", "kind": "add", "task": "T-018", "by": "histo", "detail": "Fix flaky 10 ms timing test in dynamicFacets.test.ts (fails only in full test:unit run)"}
+{"ts": "2026-12-01T09:06:00Z", "kind": "done", "task": "T-015", "by": "histo", "detail": ""}
+{"ts": "2026-12-01T09:06:07Z", "kind": "done", "task": "T-008", "by": "reviewer2", "detail": ""}
+{"ts": "2026-12-01T09:06:18Z", "kind": "claim", "task": "T-018", "by": "perf", "detail": ""}
+{"ts": "2026-12-01T09:06:18Z", "kind": "claim", "task": "T-016", "by": "reviewer3", "detail": ""}
+{"ts": "2026-12-01T09:06:23Z", "kind": "add", "task": "T-019", "by": "orchestrator", "detail": "Monospace is never Text (Easy Reading path too)"}
+{"ts": "2026-12-01T09:06:30Z", "kind": "claim", "task": "T-019", "by": "textfix", "detail": ""}
+{"ts": "2026-12-01T09:07:59Z", "kind": "done", "task": "T-019", "by": "textfix", "detail": ""}
+{"ts": "2026-12-01T09:08:06Z", "kind": "note", "task": "T-017", "by": "orchestrator", "detail": "T-019 changed: stroke tags no longer count as category; confirm Serif/Sans counts still match taxonomy.md (514/1526) or explain the difference"}
+{"ts": "2026-12-01T09:09:03Z", "kind": "done", "task": "T-018", "by": "perf", "detail": ""}
+{"ts": "2026-12-01T09:09:34Z", "kind": "add", "task": "T-020", "by": "reviewer3", "detail": "Break metrics.ts <-> model.ts import cycle: move facetedMetrics/displayRange to filters/facets.ts"}
+{"ts": "2026-12-01T09:09:44Z", "kind": "done", "task": "T-016", "by": "reviewer3", "detail": ""}
+{"ts": "2026-12-01T09:09:50Z", "kind": "set", "task": "T-020", "by": "orchestrator", "detail": ""}
+{"ts": "2026-12-01T09:09:50Z", "kind": "set", "task": "T-017", "by": "orchestrator", "detail": ""}
+{"ts": "2026-12-01T09:09:50Z", "kind": "set", "task": "T-017", "by": "orchestrator", "detail": ""}
+{"ts": "2026-12-01T09:14:05Z", "kind": "done", "task": "T-012", "by": "toggler", "detail": ""}
+{"ts": "2026-12-01T09:14:18Z", "kind": "claim", "task": "T-013", "by": "reviewer4", "detail": ""}
+{"ts": "2026-12-01T09:14:18Z", "kind": "claim", "task": "T-020", "by": "decycle", "detail": ""}
+{"ts": "2026-12-01T09:15:40Z", "kind": "done", "task": "T-020", "by": "decycle", "detail": ""}
+{"ts": "2026-12-01T09:18:08Z", "kind": "reopen", "task": "T-012", "by": "reviewer4", "detail": "Node under excluded parent shows checked; unchecking it re-includes siblings (see T-013/review.md)"}
+{"ts": "2026-12-01T09:18:11Z", "kind": "done", "task": "T-013", "by": "reviewer4", "detail": ""}
+{"ts": "2026-12-01T09:18:24Z", "kind": "claim", "task": "T-012", "by": "toggler", "detail": ""}
+{"ts": "2026-12-01T09:18:25Z", "kind": "note", "task": "T-017", "by": "orchestrator", "detail": "hold: start only after T-012 fix (attempt 2) and a T-013 re-review"}
+{"ts": "2026-12-01T09:21:32Z", "kind": "done", "task": "T-012", "by": "toggler", "detail": ""}
+{"ts": "2026-12-01T09:21:40Z", "kind": "reopen", "task": "T-013", "by": "orchestrator", "detail": "re-review T-012 attempt 2"}
+{"ts": "2026-12-01T09:21:40Z", "kind": "note", "task": "T-017", "by": "orchestrator", "detail": "T-013 nit: rename the 'Require scripts' title (AdvancedFilters.tsx), not done in T-012"}
+{"ts": "2026-12-01T09:21:43Z", "kind": "claim", "task": "T-013", "by": "reviewer4", "detail": ""}
+{"ts": "2026-12-01T09:23:51Z", "kind": "done", "task": "T-013", "by": "reviewer4", "detail": ""}
+{"ts": "2026-12-01T09:24:04Z", "kind": "claim", "task": "T-017", "by": "integrator", "detail": ""}
+{"ts": "2026-12-01T09:32:05Z", "kind": "done", "task": "T-017", "by": "integrator", "detail": ""}

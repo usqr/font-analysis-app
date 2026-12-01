@@ -1,0 +1,20 @@
+{
+  "acceptance": [
+    "npm run test:unit passes 3 runs in a row"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-01T09:05:47Z",
+  "deps": [],
+  "id": "T-018",
+  "owner": "perf",
+  "priority": 2,
+  "receipt": ".sdd/artifacts/T-018/receipt.md",
+  "spec": null,
+  "status": "done",
+  "tags": [],
+  "title": "Fix flaky 10 ms timing test in dynamicFacets.test.ts (fails only in full test:unit run)",
+  "updated": "2026-12-01T09:09:03Z"
+}

@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Include / exclude</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Geist:wght@400..600&family=Geist+Mono:wght@400..500&display=swap">
+<link rel="stylesheet" href="shared.css">
+<style>
+.wrap { max-width: 860px; margin: 0 auto; padding: 24px 16px; display: grid; gap: 16px; }
+.cards { display: grid; gap: 12px; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); }
+.cards a { display: block; text-decoration: none; color: var(--text); }
+.cards b { display: block; margin-bottom: 4px; }
+.cards span { color: var(--text-muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<header class="top">
+  <h1>Include / exclude</h1><span class="tag-proto">PROTOTYPE · T-009 · throwaway</span>
+  <nav aria-label="Variants">
+    <a href="index.html" aria-current="page">Overview</a>
+    <a href="a-tristate.html">A · Tri-state</a>
+    <a href="b-hover-buttons.html">B · Hover ✓ / ✕</a>
+    <a href="c-modifier-click.html">C · Modifier / right-click</a>
+    <a href="d-exclude-list.html">D · Exclude list</a>
+  </nav>
+</header>
+<div class="wrap">
+  <p>Four ways to include and exclude facets in the Library filter. Each page uses the proposed category tree, the Usage group and the script chips. Open the files directly; no server is necessary. Use the "Try a case" buttons to compare the same cases on each page.</p>
+  <div class="cards">
+    <a class="panel" href="a-tristate.html"><b>A · Tri-state</b><span>One box per row: off → include → exclude.</span></a>
+    <a class="panel" href="b-hover-buttons.html"><b>B · Hover ✓ / ✕</b><span>The checkbox includes; a ✕ button on hover or focus excludes.</span></a>
+    <a class="panel" href="c-modifier-click.html"><b>C · Modifier / right-click</b><span>Click includes; Alt+click, right-click, X or long-press excludes.</span></a>
+    <a class="panel" href="d-exclude-list.html"><b>D · Exclude list</b><span>Include-only tree, plus a separate "Exclude" box.</span></a>
+  </div>
+  <section class="panel">
+    <h2>Shared semantics</h2>
+    <ul>
+      <li>Includes are OR inside a group. Groups combine with AND.</li>
+      <li>Excludes are AND NOT.</li>
+      <li>Exclude a parent and include a child: the more specific node wins.</li>
+      <li>Active chips show an exclusion as "Not Script".</li>
+    </ul>
+  </section>
+  <p class="muted">Comparison and recommendation: <code>.sdd/artifacts/include-exclude-options.md</code>.</p>
+</div>
+</body>
+</html>
