@@ -27,11 +27,8 @@ test.describe('Library state', () => {
   test('the local app shows the source filter as the first filter group', async ({ page }) => {
     const first = page.locator('#lib-filters section.fgroup').first();
     await expect(first.locator('.group-title')).toHaveText('Source');
-    const source = first.getByRole('radiogroup', { name: 'Source' });
-    await expect(source.getByRole('radio')).toHaveCount(3);
-    await expect(source).toContainText('All');
-    await expect(source).toContainText('Google');
-    await expect(source).toContainText('Local');
+    const source = first.getByRole('radiogroup', { name: 'Source', exact: true });
+    await expect(source.locator('label')).toHaveText(['All', 'Local', 'Google']);
   });
 
   test('the advanced filters are open, and Clear filters resets the stored filters', async ({ page }) => {

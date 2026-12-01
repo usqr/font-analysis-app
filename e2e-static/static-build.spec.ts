@@ -18,6 +18,8 @@ test.describe('Static (GitHub Pages) build', () => {
     await expect(page.getByRole('button', { name: 'Clear Library' })).toHaveCount(0);
     await expect(page.locator('[data-testid="dedup-btn"]')).toHaveCount(0);
     await expect(page.getByRole('button', { name: 'Local', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('radiogroup', { name: 'Source', exact: true })).toHaveCount(0);
+    await expect(page.getByRole('heading', { name: 'Source', exact: true })).toHaveCount(0);
     expect(apiCalls).toEqual([]);
   });
 
