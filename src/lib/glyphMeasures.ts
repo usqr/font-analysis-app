@@ -22,6 +22,11 @@ export function realGlyph(font: Font, char: string): Glyph | null {
   return g && g.index !== 0 ? g : null;
 }
 
+/** True when the font has a real glyph for each character of `text`. */
+export function hasGlyphs(font: Font, text: string): boolean {
+  return Array.from(text).every((ch) => realGlyph(font, ch) !== null);
+}
+
 function commandsOf(font: Font, g: Glyph): PathCmd[] {
   return glyphCommands(g, 0, 0, font.unitsPerEm) as PathCmd[];
 }
