@@ -76,3 +76,19 @@ test('a repo without tags/all/families.csv throws, so no Google tags are lost', 
   assert.throws(() => enrichFonts([font('ofl/nabla/Nabla.ttf', { classTags: ['/Theme/Shaded'] })], repo), /families\.csv/);
   fs.rmSync(repo, { recursive: true, force: true });
 });
+
+test('a METADATA.pb that gives no tags removes a stale classTags', () => {
+  const repo = makeRepo();
+  fs.mkdirSync(path.join(repo, 'ofl/empty'), { recursive: true });
+  fs.writeFileSync(path.join(repo, 'ofl/empty/METADATA.pb'), 'name: "Empty"\n');
+  const { fonts, stats } = enrichFonts([font('ofl/empty/Empty.ttf', { classTags: ['category:SERIF'] })], repo);
+  assert.equal(fonts[0].classTags, undefined);
+  assert.equal(stats.missingMeta, 0);
+});
+
+test('missingMeta counts folders, not fonts', () => {
+  const repo = makeRepo();
+  const { stats } = enrichFonts([font('ofl/other/A.ttf'), font('ofl/other/B.ttf')], repo);
+  assert.equal(stats.missingMeta, 1);
+  assert.equal(stats.missingFiles, 2);
+});

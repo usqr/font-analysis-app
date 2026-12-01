@@ -3,26 +3,8 @@ import type { FontFamily } from '../../types';
 import {
   DEFAULT_FILTERS, activeChips, matches, readStoredFilters, writeStoredFilters, type Filters,
 } from '../../lib/libraryFilters';
-import type { TagMode } from './FilterSidebar';
+import { readTagMode, writeTagMode, type TagMode } from '../../lib/tagMode';
 import { useFamilyFacts } from './useFamilyFacts';
-
-const TAG_MODE_KEY = 'fa:tagMode';
-
-export function readTagMode(): TagMode {
-  try {
-    return localStorage.getItem(TAG_MODE_KEY) === 'metadata' ? 'metadata' : 'extended';
-  } catch {
-    return 'extended';
-  }
-}
-
-function writeTagMode(mode: TagMode) {
-  try {
-    localStorage.setItem(TAG_MODE_KEY, mode);
-  } catch {
-    // Storage can be blocked (private mode). The choice then lasts for this page only.
-  }
-}
 
 /** The Library filters: the stored state, the tag mode, the family facts and the visible families. */
 export function useLibraryFilters(families: FontFamily[], isStarred: (name: string) => boolean) {

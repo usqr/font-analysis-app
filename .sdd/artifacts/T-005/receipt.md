@@ -50,4 +50,8 @@ $ npx eslint <changed files>
 ## Follow-up fixes (2026-12-01, by user request)
 - `server/enrichGoogleDb.ts`: the logic moved to the exported `enrichFonts(fonts, repoDir)`. `main()` runs only when the file is executed directly. A missing font file now keeps the old `colorFormats`. A folder without `METADATA.pb` now keeps the old `classTags`. The script logs the count of missing font files.
 - `test/enrichGoogleDb.test.ts` (new, 4 tests): a temporary repo with families.csv, METADATA.pb and a synthetic COLRv1 font.
-- Checks: `npm run test:unit` 175/175 pass (the dynamicFacets speed test passes now too). `tsc -p tsconfig.server.json` and eslint on the changed files show no errors. `npm run enrich:google-db` gives the same DB (the same md5), because no file or METADATA.pb is missing.
+- Checks (run on 2026-12-01, before the review-3 tests were added): `npm run test:unit` 175/175 pass (the dynamicFacets speed test passes now too). `tsc -p tsconfig.server.json` and eslint on the changed files show no errors. `npm run enrich:google-db` gives the same DB (the same md5), because no file or METADATA.pb is missing.
+
+## Review-3 nits (2026-12-01, branch `fix/pr12-review-nits`)
+- `test/enrichGoogleDb.test.ts`: 2 more tests. A METADATA.pb without tags removes a stale `classTags`. `missingMeta` counts folders, not fonts.
+- `main()` has no test. It only reads and writes the DB file and prints counts; `enrichFonts()` has the logic and the tests.

@@ -2,10 +2,12 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { familyCategoryNode, regularOf } from '../src/lib/filters/familyCategory.ts';
+import { superFamilyName } from '../src/lib/fontFamilies.ts';
 import type { StoredFontMeta } from '../src/types/index.ts';
 
 const db = JSON.parse(fs.readFileSync('google-fonts-db.json', 'utf8')) as { fonts: StoredFontMeta[] };
-const family = (name: string) => db.fonts.filter((f) => (f.preferredFamilyName ?? f.familyName) === name);
+/** The members of a family, with the same key as the Library and Analyze views. */
+const family = (name: string) => db.fonts.filter((f) => superFamilyName(f) === name);
 
 test('regularOf picks the upright regular, then any upright, then the first font', () => {
   const f = (weight: number, style: string) => ({ weight, style }) as StoredFontMeta;

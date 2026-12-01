@@ -59,8 +59,9 @@ The app keeps this state in `localStorage`. `src/lib/storage.ts` reads and write
 
 The filter code is in `src/lib/filters/`. `src/lib/libraryFilters.ts` only re-exports it. All files are pure functions, so `node --test` runs them.
 
-- `taxonomy.ts`: the tree and the classifier. `categories.ts`: the tree selection and the old-key migration. `model.ts`: `Filters`, `FamilyFacts`, `matches`, chips. `metrics.ts`: the metric ranges. `facets.ts`: the dynamic facets. `storage.ts`: `fa:filters`.
-- Runtime imports go one way: `facets` → `model` → `categories` → `taxonomy`. `metrics` and `taxonomy` have only type imports. Do not add a cycle.
+- `taxonomy.ts`: the tree and the classifier. `categories.ts`: the tree selection and the old-key migration. `model.ts`: `Filters`, `FamilyFacts`, `matches`, chips. `metrics.ts`: the metric ranges. `facets.ts`: the dynamic facets. `storage.ts`: `fa:filters`. `familyCategory.ts`: the category node of a family for the tile and the Analyze header (`regularOf`, `familyCategoryNode`).
+- Runtime imports go one way: `facets` → `model` → `categories` → `taxonomy`. `familyCategory` imports `taxonomy` and `../extendedTags`. `metrics` and `taxonomy` have only type imports. Do not add a cycle.
+- The tag mode (`fa:tagMode`) is in `src/lib/tagMode.ts`. The Library and the Analyze header read it.
 - The SDD record (specs, receipts, reviews) is in `.sdd/`. The research for the tree is `.sdd/artifacts/taxonomy.md`.
 
 ### Category tree

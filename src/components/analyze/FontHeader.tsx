@@ -5,7 +5,7 @@ import { superFamilyName } from '../../lib/fontFamilies';
 import { nodeColor, tileLabel } from '../../lib/libraryFilters';
 import { familyCategoryNode } from '../../lib/filters/familyCategory';
 import { nodeCategory } from '../../lib/filters/taxonomy';
-import { readTagMode } from '../library/useLibraryFilters';
+import { readTagMode } from '../../lib/tagMode';
 import { CategoryMenu } from '../library/LibraryMenus';
 import { Icon } from '../ui/Icon';
 import { FamilyNav } from './FamilyNav';

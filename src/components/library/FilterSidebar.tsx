@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { IS_STATIC } from '../../lib/env';
+import type { TagMode } from '../../lib/tagMode';
 import {
   orderCounts, parseCount, setVf, type Extents, type FamilyFacts, type Filters, type MetricKey, type VfFilter,
 } from '../../lib/libraryFilters';
@@ -8,8 +9,6 @@ import { Popover } from '../ui/Popover';
 import { AdvancedFilters } from './AdvancedFilters';
 import { CategorySection } from './CategorySection';
 import { FacetToggle } from './FacetToggle';
-
-export type TagMode = 'metadata' | 'extended';
 
 const VF_OPTIONS: [VfFilter, string][] = [['all', 'All'], ['variable', 'Variable'], ['static', 'Static']];
 const SOURCE_OPTIONS: [Filters['source'], string][] = [[null, 'All'], ['local', 'Local'], ['google', 'Google']];
