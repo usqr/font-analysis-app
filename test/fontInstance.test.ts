@@ -5,7 +5,7 @@ import { parse, flattenNames } from '../src/lib/opentype.ts';
 import { fontAt, axisValuesKey, parseAxisValuesKey, variationSettings, baseFontOf, axisValuesOf } from '../src/lib/fontInstance.ts';
 import { glyphCommands } from '../src/lib/glyphPath.ts';
 import { layoutText } from '../src/lib/textLayout.ts';
-import { measureXHeight, measureFillRatio } from '../src/lib/glyphMeasures.ts';
+import { measureXHeight, measureFillRatio, realGlyph } from '../src/lib/glyphMeasures.ts';
 
 const load = (p: string) => { const b = fs.readFileSync(p); return parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
 const akshar = load('test/fixtures/Akshar-VF.ttf'); // wght 300..700 (default 300), CTRS 0..100
@@ -63,4 +63,11 @@ test('an instance keeps the OS/2 x-height of the default and adds the change of 
   const bold = measureXHeight(fontAt(akshar, { wght: 700 }))!;
   const topChange = fontAt(akshar, { wght: 700 }).charToGlyph('x').getBoundingBox().y2 - akshar.charToGlyph('x').getBoundingBox().y2;
   assert.equal(bold.xHeight, base.xHeight + topChange);
+});
+
+test('realGlyph gives null for a character that the font does not have', () => {
+  assert.equal(lato.charToGlyph('漢').index, 0, 'opentype.js gives .notdef, not null');
+  assert.equal(realGlyph(lato, '漢'), null);
+  assert.equal(realGlyph(lato, 'o')?.unicode, 'o'.codePointAt(0));
+  assert.equal(realGlyph(fontAt(akshar, { wght: 700 }), 'o')?.unicode, 'o'.codePointAt(0));
 });

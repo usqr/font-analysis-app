@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import type { FontData, ContrastResult, XHeightResult } from '../types';
 import { drawGlyph } from '../lib/pathUtils';
 import { useCanvasResize } from '../lib/useCanvasResize';
-import { measureXHeight } from '../lib/glyphMeasures';
+import { measureXHeight, realGlyph } from '../lib/glyphMeasures';
 import {
   CANVAS_COLORS as C,
   GLYPH_LOOK,
@@ -89,7 +89,7 @@ export function ContrastView({
 
     for (let i = 0; i < results.length; i++) {
       const { label } = results[i];
-      const glyph = font.charToGlyph(label);
+      const glyph = realGlyph(font, label);
       if (!glyph) continue;
 
       const glyphX = leftMargin + glyphAreaW * (i === 0 ? 0.25 : 0.6);
@@ -122,7 +122,7 @@ export function ContrastView({
     // Draw contrast measurement overlays
     for (let i = 0; i < results.length; i++) {
       const { result, label } = results[i];
-      const glyph = font.charToGlyph(label);
+      const glyph = realGlyph(font, label);
       if (!glyph) continue;
 
       const glyphX = leftMargin + glyphAreaW * (i === 0 ? 0.25 : 0.6);
