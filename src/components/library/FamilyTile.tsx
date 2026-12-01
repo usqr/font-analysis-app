@@ -5,7 +5,8 @@ import { uniqueSortedWeights } from '../../lib/fontFamilies';
 import { useFontFace } from '../../lib/useFontFace';
 import { getAxisInfo } from '../../lib/axisDescriptions';
 import { pctOf } from '../../lib/format';
-import { CAT_COLOR, CAT_LABELS, catKeyOf, type CatKey } from '../../lib/libraryFilters';
+import { nodeColor, tileLabel } from '../../lib/libraryFilters';
+import { tileNode } from '../../lib/filters/taxonomy';
 import {
   compareGroups, familyFaces, styleName, stylePool, variationSettings,
   type CompareGroup, type FamilyFaces,
@@ -17,6 +18,8 @@ export type TileMenu = 'cat' | 'cmp';
 export interface FamilyTileProps {
   family: FontFamily;
   resolved?: ResolvedCategory;
+  /** The tree nodes of the family (`classifyFamily`). The tile category comes from them. */
+  classes?: Set<string>;
   starred: boolean;
   bulk: boolean;
   selected: boolean;
@@ -129,14 +132,14 @@ function StaticWidth({ name, widthKeys, widthKey, setWidthKey }: { name: string;
   );
 }
 
-function TileMeta({ family, faces, cat, fromAnalysis }: { family: FontFamily; faces: FamilyFaces; cat?: CatKey; fromAnalysis: boolean }) {
+function TileMeta({ family, faces, cat, fromAnalysis }: { family: FontFamily; faces: FamilyFaces; cat?: string; fromAnalysis: boolean }) {
   const n = faces.variable ? faces.axes.length : family.fonts.length;
   const count = faces.variable ? `${n} ${n === 1 ? 'axis' : 'axes'}` : `${n} ${n === 1 ? 'style' : 'styles'}`;
   return (
     <span className="tile-meta">
-      <span className="cat-dot" style={{ '--c': cat ? CAT_COLOR[cat] : undefined } as CSSProperties} />
+      <span className="cat-dot" style={{ '--c': cat ? nodeColor(cat) : undefined } as CSSProperties} />
       <span>
-        {cat ? CAT_LABELS[cat].short : 'Untagged'}
+        {cat ? tileLabel(cat) : 'Untagged'}
         {fromAnalysis && <><span className="ast" aria-hidden="true">*</span><span className="sr"> (from outline analysis)</span></>}
       </span>
       <span className="sep" aria-hidden="true">·</span>
@@ -147,7 +150,7 @@ function TileMeta({ family, faces, cat, fromAnalysis }: { family: FontFamily; fa
 }
 
 function FamilyTileImpl(props: FamilyTileProps) {
-  const { family, resolved, starred, bulk, selected, menu, cmpCount, onOpen, onToggleStar, onToggleSelect, onCategoryMenu, onCompare } = props;
+  const { family, resolved, classes, starred, bulk, selected, menu, cmpCount, onOpen, onToggleStar, onToggleSelect, onCategoryMenu, onCompare } = props;
   const faces = useMemo(() => familyFaces(family.fonts), [family.fonts]);
   const [italic, setItalic] = useState(false);
   const [widthPick, setWidthPick] = useState(faces.widthKeys[0] ?? 'Default');
@@ -169,8 +172,8 @@ function FamilyTileImpl(props: FamilyTileProps) {
   const shownName = styleName(name, faces.variable ? 'Default' : widthKey);
   const groups = useMemo(() => compareGroups(faces, shownName, widthKey), [faces, shownName, widthKey]);
   const multi = groups.reduce((n, g) => n + g.options.length, 0) > 1;
-  const cat = catKeyOf(resolved);
-  const catLabel = cat ? CAT_LABELS[cat].short : 'Untagged';
+  const cat = useMemo(() => tileNode(classes ?? new Set(), resolved), [classes, resolved]);
+  const catLabel = cat ? tileLabel(cat) : 'Untagged';
   const fromAnalysis = resolved?.origin === 'analysis';
   const controls: TileControls = { faces, name, axisValues, setAxis };
 
@@ -224,7 +227,7 @@ function FamilyTileImpl(props: FamilyTileProps) {
           aria-label={`Set category of ${name}, now ${catLabel}`}
           onClick={(e) => onCategoryMenu(e.currentTarget, family)}
         >
-          <span className="cat-dot" style={{ '--c': cat ? CAT_COLOR[cat] : undefined } as CSSProperties} />
+          <span className="cat-dot" style={{ '--c': cat ? nodeColor(cat) : undefined } as CSSProperties} />
           <span>{catLabel}{fromAnalysis ? '*' : ''}</span>
           <Icon name="chev" />
         </button>

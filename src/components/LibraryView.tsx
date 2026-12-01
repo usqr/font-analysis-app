@@ -5,6 +5,7 @@ import { computeMetrics } from '../lib/api';
 import { IS_STATIC } from '../lib/env';
 import { useToast } from '../lib/useToast';
 import { CAT_LABELS, clearChip, type ActiveChip } from '../lib/libraryFilters';
+import { nodeCategory, tileNode } from '../lib/filters/taxonomy';
 import {
   compareParam, entryKey, readStoredEntries, setEntry, toggleEntry, writeStoredEntries, type CompareEntry,
 } from '../lib/compareEntries';
@@ -146,7 +147,9 @@ export function LibraryView() {
       );
     }
     const title = menu.kind === 'bulk' ? `Set category · ${plural(bulkTargets.length, 'family', 'families')}` : 'Set category';
-    const current = menu.kind === 'cat' ? resolved.get(menu.family.familyName)?.category : undefined;
+    // The checked item is the category that the tile shows (the tree node), not the file category.
+    const name = menu.kind === 'cat' ? menu.family.familyName : '';
+    const current = name ? nodeCategory(tileNode(facts.get(name)?.classes ?? new Set(), resolved.get(name))) : undefined;
     return <CategoryMenu anchor={menu.anchor} title={title} current={current} onPick={pickCategory} onClose={close} />;
   };
 
@@ -211,6 +214,7 @@ export function LibraryView() {
                   key={fam.familyName}
                   family={fam}
                   resolved={resolved.get(fam.familyName)}
+                  classes={facts.get(fam.familyName)?.classes}
                   starred={isStarred(fam.familyName)}
                   bulk={bulk}
                   selected={bulkSel.has(fam.familyName)}

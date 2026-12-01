@@ -8,7 +8,7 @@ import { Icon } from '../ui/Icon';
  * The ✕ shows on hover and focus, while the value is excluded, and always on touch screens.
  * Under an excluded ancestor, the ✕ shows faintly. The X key on a focused checkbox or ✕ toggles the exclusion.
  */
-export function FacetToggle({ label, state, onChange, prefix, className = 'chip', mixed = false, inheritedOut = false }: FacetControlProps) {
+export function FacetToggle({ label, name = label, note, state, onChange, prefix, className = 'chip', mixed = false, inheritedOut = false }: FacetControlProps) {
   const ref = useRef<HTMLInputElement>(null);
   useEffect(() => {
     if (ref.current) ref.current.indeterminate = mixed;
@@ -26,14 +26,14 @@ export function FacetToggle({ label, state, onChange, prefix, className = 'chip'
     <span className={cls} onKeyDown={onKeyDown}>
       <label className={className}>
         <input
-          ref={ref} type="checkbox" aria-keyshortcuts="x" checked={state === 'in'}
+          ref={ref} type="checkbox" aria-keyshortcuts="x" aria-label={name} aria-description={note} checked={state === 'in'}
           onChange={() => onChange(state === 'in' ? undefined : 'in')}
         />
         <span>{prefix}{label}</span>
       </label>
       <button
         type="button" className="facet-x" aria-pressed={out} aria-keyshortcuts="x"
-        aria-label={`Exclude ${label}`} title={`Exclude ${label} (X)`} onClick={toggleOut}
+        aria-label={`Exclude ${name}`} aria-description={note} title={`Exclude ${label} (X)`} onClick={toggleOut}
       >
         <Icon name="x" />
       </button>

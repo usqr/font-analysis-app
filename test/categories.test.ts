@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  checkState, inheritedOut, migrateCats, nodeCounts, nodeLabel, restoreFilters, setNode, type FacetSelection,
+  checkState, excludedBy, inheritedOut, migrateCats, setBelow, tileLabel, nodeCounts, nodeLabel, restoreFilters, setNode, type FacetSelection,
 } from '../src/lib/libraryFilters.ts';
 
 const click = (sel: FacetSelection, id: string) => setNode(sel, id, checkState(sel, id) === 'checked' ? undefined : 'in');
@@ -100,4 +100,28 @@ test('including every child of an excluded node keeps the exclusion on the paren
 
 test('including an excluded node that an included ancestor covers drops its key', () => {
   assert.deepEqual(setNode({ sans: 'in', 'sans/rounded': 'out' }, 'sans/rounded', 'in'), { sans: 'in' });
+});
+
+test('setBelow finds an included or excluded descendant (the tree opens and marks that branch, S1)', () => {
+  const sel: FacetSelection = { serif: 'in', 'serif/slab': 'out' };
+  assert.equal(checkState(sel, 'serif'), 'checked', 'the check state itself does not change');
+  assert.ok(setBelow(sel, 'serif', 'out'));
+  assert.ok(!setBelow(sel, 'serif', 'in'));
+  assert.ok(setBelow({ 'serif/slab': 'out' }, 'serif'), 'a reload opens Serif for an excluded Slab');
+  assert.ok(!setBelow({ 'serif/slab': 'out' }, 'serif/slab'));
+  assert.ok(!setBelow({ serif: 'out' }, 'sans'));
+});
+
+test('excludedBy names the excluded ancestor of an inherited ✕', () => {
+  const sel: FacetSelection = { serif: 'out', 'serif/slab/clarendon': 'in' };
+  assert.equal(excludedBy(sel, 'serif/slab'), 'serif');
+  assert.equal(excludedBy(sel, 'serif/slab/clarendon'), undefined);
+  assert.equal(excludedBy(sel, 'serif'), undefined);
+  assert.equal(inheritedOut(sel, 'serif/didone'), true);
+});
+
+test('tile labels are short node labels', () => {
+  assert.equal(tileLabel('monospace'), 'Mono');
+  assert.equal(tileLabel('serif/slab'), 'Slab');
+  assert.equal(tileLabel('script'), 'Script');
 });

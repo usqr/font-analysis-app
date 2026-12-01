@@ -20,15 +20,15 @@ function restoreRanges(v: unknown): Filters['ranges'] {
 
 /**
  * A facet selection from stored JSON. An old `string[]` (before include/exclude) migrates to all `'in'`.
- * Keys that `valid` rejects, and states other than `'in'` / `'out'`, are dropped.
+ * Items that are not strings, and states other than `'in'` / `'out'`, are dropped.
  */
-export function restoreSelection(v: unknown, valid: (key: string) => boolean = () => true): FacetSelection {
+export function restoreSelection(v: unknown): FacetSelection {
   if (Array.isArray(v)) {
-    const keys = v.filter((s): s is string => typeof s === 'string' && valid(s));
+    const keys = v.filter((s): s is string => typeof s === 'string');
     return Object.fromEntries(keys.map((k) => [k, 'in']));
   }
   if (!v || typeof v !== 'object') return {};
-  return Object.fromEntries(Object.entries(v).filter(([k, s]) => valid(k) && (s === 'in' || s === 'out')));
+  return Object.fromEntries(Object.entries(v).filter(([, s]) => s === 'in' || s === 'out'));
 }
 
 /** The old `excludeLatinOnly: true` becomes "Not Latin only" in the scripts, unless the scripts already hold that item. */

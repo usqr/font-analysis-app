@@ -68,14 +68,16 @@ The filter code is in `src/lib/filters/`. `src/lib/libraryFilters.ts` only re-ex
 - Nodes: Serif (Humanist, Garalde, Transitional, Didone, Slab › Clarendon / Geometric / Humanist), Sans (Grotesque, Neo-grotesque, Geometric, Humanist, Rounded), Glyphic, Script (Formal, Informal / Handwritten, Upright), Blackletter, Display (Stencil, Inline / Shaded, Pixel, Woodtype, Brush), Monospace, and Usage (Text, Color). Node ids are paths, for example `serif/slab/clarendon`.
 - The nodes overlap. A family can have more than one node. The tree is a set of filters, not a partition.
 - `classifyFamily()` gives the nodes of a family from its `classTags`, then adds the ancestors. Without class tags (local fonts), only the resolved category gives a node, at the parent level. There is no name heuristic.
-- When a family has class tags, the resolved category adds a node only if the "H" outline changed the category (`origin: 'analysis'`) or the user set an override. An override removes each other top-level node.
+- When a family has class tags, the resolved category adds a node only if the "H" outline changed the category (`origin: 'analysis'`) or the user set an override. An override removes each other top-level node. An outline correction between serif and sans removes the other one of the two (PR #12 review S2).
+- The tile category comes from the tree: `tileNode(classes, resolved)` (`taxonomy.ts`). It is the node of the resolved category if the family has it, else the first of monospace, blackletter, script, glyphic, display, serif, sans. Thus the tile label and the Category filter always agree. The tile category menu checks the same category (`nodeCategory`).
+- Tree rows use the path (`nodeLabel`, for example "Serif › Humanist") as the accessible name. An inherited ✕ has `aria-description` "Excluded by …". A checked parent with an excluded descendant shows as mixed. A branch with any set descendant opens when the tree loads.
 - User decisions (T-004): Superellipse is under Sans › Geometric. Medieval is not under Blackletter. Glyphic and Monospace are top-level nodes. A Google tag counts from a score of 50. There is no "Other" row: a family without a leaf tag matches only when its whole parent is selected.
 - When the user selects each child of a parent, the parent replaces the children. Then the families without a leaf tag also match. This is intended (T-004 decision 2).
 - Text rule (`TEXT_RULES`): the `METADATA` category is SERIF or SANS_SERIF (a `stroke` value alone does not count). No DISPLAY, HANDWRITING, SYMBOLS or MONOSPACE value, and no `/Script/`, `/Theme/` or `/Special use/` tag. Contrast ≥ 0.25, x-height 0.40–0.58, weight 0.25–0.48 on the regular style. At least 4 styles, and an italic. The `/Purpose/Easy Reading` tag (any score) also gives Text.
 - A monospace family is never Text, also with Easy Reading (Atkinson Hyperlegible Mono).
 - Color: a font of the family has `colorFormats` (COLR with CPAL, `SVG `, sbix, or CBDT with CBLC). `server/colorTables.ts` reads the sfnt table directory. A COLR version other than 0 or 1 gives no format.
 - Usage nodes combine with the tree with AND. Tree nodes combine with OR, and usage nodes combine with OR.
-- Counts on the Google DB (2037 families, extended tags): Serif 517, Sans 1016, Slab 95, Text 160, Color 23. `taxonomy.md` gives Sans 1526 and Serif 514 in its "Union" column. That column also counts the default `category` of the font file, which is "sans-serif" for about 500 display and script families. The app does not use that default when a family has class tags.
+- Counts on the Google DB (2037 families, extended tags): Serif 517, Sans 1002, Slab 92, Text 177, Color 23 (file meta: Serif 490, Sans 1016, Slab 64). `taxonomy.md` gives Sans 1526 and Serif 514 in its "Union" column. That column also counts the default `category` of the font file, which is "sans-serif" for about 500 display and script families. The app does not use that default when a family has class tags.
 
 ### `npm run enrich:google-db`
 
@@ -118,7 +120,7 @@ The filter code is in `src/lib/filters/`. `src/lib/libraryFilters.ts` only re-ex
 
 - Unit: `test/taxonomy.test.ts` (tree, Text and Color rules, real DB families), `test/categories.test.ts` (tree selection, check states, migration), `test/classTags.test.ts`, `test/colorTables.test.ts` (synthetic sfnt headers), `test/dynamicFacets.test.ts` (faceted extents, one-pass equivalence, timing), plus new cases in `test/libraryFilters.test.ts` and `test/histogram.test.ts`.
 - e2e: `e2e/library-categories.spec.ts`, `e2e/library-include-exclude.spec.ts` (with a touch-screen test: `hasTouch: true` makes Chromium match `(hover: none)`), `e2e/library-dynamic-filters.spec.ts`.
-- Open items (not done): `enrichGoogleDb.ts` removes the old `colorFormats` of a font when its file is missing, and its `main()` has no test. `nodeMatches` (`taxonomy.ts`) is used only by tests, and `model.ts` has its own `treePasses`. The note state of the histogram (no facet) has no UI test. A stored range outside the dynamic extent shows as one value at the left end. No dynamic counts in the tree (T-004 decision 5).
+- Open items (not done): `enrichGoogleDb.ts` removes the old `colorFormats` of a font when its file is missing, and its `main()` has no test. The note state of the histogram (no facet) has no UI test. A stored range outside the dynamic extent shows as one value at the left end. No dynamic counts in the tree (T-004 decision 5).
 
 ## Measurements (2026-11-27)
 

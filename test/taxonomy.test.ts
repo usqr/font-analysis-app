@@ -4,12 +4,17 @@ import fs from 'node:fs';
 import { groupByFamily } from '../src/lib/fontFamilies.ts';
 import { resolveCategory, type ResolvedCategory } from '../src/lib/extendedTags.ts';
 import {
-  TAXONOMY, allNodes, ancestorsOf, classifyFamily, isColorFamily, metaValue, nodeMatches, styleCount,
+  TAXONOMY, allNodes, ancestorsOf, classifyFamily, isColorFamily, metaValue, nodeCategory, styleCount, tileNode,
 } from '../src/lib/filters/taxonomy.ts';
-import type { FacetSelection } from '../src/lib/filters/model.ts';
+import { DEFAULT_FILTERS, matches, type FacetSelection } from '../src/lib/filters/model.ts';
 import type { FontMetrics, StoredFontMeta } from '../src/types/index.ts';
 
 const sel = (...keys: string[]): FacetSelection => Object.fromEntries(keys.map((k) => [k, 'in']));
+/** True when a family with `classes` passes the Category filter `cats` (the app code path). */
+const nodeMatches = (cats: FacetSelection, classes: Set<string>) => matches({
+  name: 'T', starred: false, sources: ['google'], variable: false, styleCount: 1, axisCount: 0,
+  scripts: new Set(), latinOnly: true, classes,
+}, { ...DEFAULT_FILTERS, cats }, {});
 const TEXT_METRICS: FontMetrics = { contrast: 0.5, weight: 0.4, width: 0.9, xHeight: 0.5 };
 
 let n = 0;
@@ -67,13 +72,14 @@ test('child match: a child does not match the parent-only family or a sibling', 
   assert.ok(nodeMatches(sel('serif/slab', 'serif/garalde'), garalde), 'tree nodes combine with OR');
 });
 
-test('usage nodes combine with the tree by AND, and "out" and an empty selection do not filter', () => {
+test('usage nodes combine with the tree by AND, and an empty selection does not filter', () => {
   const classes = new Set(['serif', 'usage', 'usage/text']);
   assert.ok(nodeMatches(sel('serif', 'usage/text'), classes));
   assert.ok(!nodeMatches(sel('serif', 'usage/color'), classes));
   assert.ok(!nodeMatches(sel('sans', 'usage/text'), classes));
   assert.ok(nodeMatches({}, classes));
-  assert.ok(nodeMatches({ sans: 'out' }, classes));
+  assert.ok(nodeMatches({ sans: 'out' }, classes), 'excluding another node keeps the family');
+  assert.ok(!nodeMatches({ serif: 'out' }, classes), 'excluding its node hides the family');
 });
 
 test('fallback: a local font without tags stays at the parent of its resolved category', () => {
@@ -90,11 +96,15 @@ test('fallback: a local text family without tags gets "text" from its resolved c
   assert.ok(!classifyFamily(textFamily(), meta('script'), TEXT_METRICS).has('usage/text'));
 });
 
-test('with tags, the file category is not used, but an outline correction is', () => {
-  const fonts = [font({ classTags: ['category:SERIF'] })];
-  assert.deepEqual([...classifyFamily(fonts, meta('sans-serif'), undefined)], ['serif']);
+test('with tags, the file category is not used, and an outline correction replaces serif or sans', () => {
+  const fonts = [font({ classTags: ['category:SERIF', '/Serif/Transitional', '/Theme/Stencil'] })];
+  assert.deepEqual([...classifyFamily(fonts, meta('sans-serif'), undefined)].sort(), ['display', 'display/stencil', 'serif', 'serif/transitional']);
   const corrected = classifyFamily(fonts, { category: 'sans-serif', slab: false, origin: 'analysis' }, undefined);
-  assert.deepEqual([...corrected].sort(), ['sans', 'serif']);
+  assert.deepEqual([...corrected].sort(), ['display', 'display/stencil', 'sans'], 'the serif branch goes, display stays');
+  const slab = classifyFamily([font({ classTags: ['category:SANS_SERIF'] })], { category: 'serif', slab: true, origin: 'analysis' }, undefined);
+  assert.deepEqual([...slab].sort(), ['serif', 'serif/slab']);
+  const display = classifyFamily(fonts, { category: 'display', slab: false, origin: 'analysis' }, undefined);
+  assert.ok(display.has('serif') && display.has('display'), 'only a serif/sans correction replaces');
 });
 
 test('a user override wins at the top level', () => {
@@ -176,5 +186,38 @@ test('Google DB: Atkinson Hyperlegible is text, Atkinson Hyperlegible Mono is no
       return [fam.familyName, classes.has('usage/text')];
     });
     assert.deepEqual(Object.fromEntries(text), { 'Atkinson Hyperlegible': true, 'Atkinson Hyperlegible Mono': false }, `extended tags ${extended}`);
+  }
+});
+
+test('tileNode: the tile category is a tree node of the family', () => {
+  const allura = new Set(['script', 'script/formal']);
+  assert.equal(tileNode(allura, meta('sans-serif')), 'script', 'Allura: the file says sans, the tree says script');
+  assert.equal(tileNode(new Set(['serif', 'serif/slab']), meta('serif')), 'serif/slab');
+  assert.equal(tileNode(new Set(['display', 'sans']), meta('sans-serif')), 'sans', 'the resolved category first');
+  assert.equal(tileNode(new Set(['display', 'sans']), meta('serif')), 'display');
+  assert.equal(tileNode(new Set(['usage', 'usage/color']), meta('serif')), undefined);
+  assert.equal(nodeCategory('serif/slab'), 'serif');
+  assert.equal(nodeCategory('sans'), 'sans-serif');
+  assert.equal(nodeCategory('blackletter'), undefined);
+});
+
+test('Google DB: the tile category of each family is in its tree nodes, so the Category filter keeps it (M1)', () => {
+  const db = JSON.parse(fs.readFileSync('google-fonts-db.json', 'utf8')) as { fonts: StoredFontMeta[] };
+  const families = groupByFamily(db.fonts);
+  for (const extended of [true, false]) {
+    const wrong: string[] = [];
+    const labels = new Map<string, string | undefined>();
+    for (const fam of families) {
+      const regular = fam.fonts.find((f) => f.style === 'normal') ?? fam.fonts[0];
+      const resolved = resolveCategory(regular, fam.fonts, extended);
+      const classes = classifyFamily(fam.fonts, resolved, regular.metrics);
+      const label = tileNode(classes, resolved);
+      labels.set(fam.familyName, label);
+      if (label ? !classes.has(label) || !nodeMatches({ [label]: 'in' }, classes) : TAXONOMY.some((t) => t.id !== 'usage' && classes.has(t.id))) {
+        wrong.push(fam.familyName);
+      }
+    }
+    assert.deepEqual(wrong, [], `extended tags ${extended}`);
+    assert.equal(labels.get('Allura'), 'script', `Allura, extended tags ${extended}`);
   }
 });

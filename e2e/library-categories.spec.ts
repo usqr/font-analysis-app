@@ -22,12 +22,12 @@ test.describe('Library category tree', () => {
     await expect.poll(async () => (await names(page)).sort()).toEqual(['Roboto Serif', 'Roboto Slab']);
     await expect(page.getByRole('button', { name: 'Remove filter Serif' })).toBeVisible();
     await page.getByRole('button', { name: 'Serif subcategories' }).click();
-    await expect(box(page, 'Slab')).toBeChecked();
+    await expect(box(page, 'Serif › Slab')).toBeChecked();
   });
 
   test('Slab alone shows the slab families, and Serif is mixed', async ({ page }) => {
     await page.getByRole('button', { name: 'Serif subcategories' }).click();
-    await box(page, 'Slab').check();
+    await box(page, 'Serif › Slab').check();
     await expect.poll(() => names(page)).toEqual(['Roboto Slab']);
     await expect(box(page, 'Serif')).not.toBeChecked();
     expect(await isMixed(page, 'Serif')).toBe(true);
@@ -42,10 +42,18 @@ test.describe('Library category tree', () => {
   test('unchecking a child of a checked parent makes the parent mixed', async ({ page }) => {
     await box(page, 'Serif').check();
     await page.getByRole('button', { name: 'Serif subcategories' }).click();
-    await box(page, 'Slab').uncheck();
+    await box(page, 'Serif › Slab').uncheck();
     expect(await isMixed(page, 'Serif')).toBe(true);
     // Roboto Serif has no leaf tag, so it matches only the whole Serif branch.
     await expect.poll(() => names(page)).toEqual([]);
+  });
+
+  test('the tile category matches the tree: Allura says Script and Script keeps it (M1)', async ({ page }) => {
+    await page.getByPlaceholder('Search families…').fill('Allura');
+    const tile = tiles(page).filter({ hasText: 'Allura' }).first();
+    await expect(tile.locator('.tile-meta')).toContainText('Script');
+    await box(page, 'Script').check();
+    await expect.poll(() => names(page)).toContain('Allura');
   });
 
   test('Color shows the color fonts', async ({ page }) => {
@@ -61,7 +69,7 @@ test.describe('Library category tree', () => {
     await page.evaluate(() => localStorage.setItem('fa:filters', JSON.stringify({ cats: ['slab'] })));
     await page.reload();
     await expect(page.getByRole('button', { name: 'Remove filter Serif › Slab' })).toBeVisible({ timeout: 20000 });
-    await expect(box(page, 'Slab')).toBeChecked();
+    await expect(box(page, 'Serif › Slab')).toBeChecked();
     expect(await isMixed(page, 'Serif')).toBe(true);
   });
 });

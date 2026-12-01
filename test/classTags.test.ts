@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { classTagsFor, parseFamiliesCsv, parseMetadataPb } from '../server/classTags.ts';
+import { classTagsFor, keepsTag, parseFamiliesCsv, parseMetadataPb } from '../server/classTags.ts';
 import { stripForWeb } from '../server/staticDb.ts';
 import type { StoredFont } from '../server/database.ts';
 
@@ -60,4 +60,12 @@ test('stripForWeb keeps classTags and colorFormats', () => {
   const web = stripForWeb(font);
   assert.deepEqual(web.classTags, ['/Sans/Rounded']);
   assert.deepEqual(web.colorFormats, ['COLRv1']);
+});
+
+test('keepsTag: class groups only, score 50 or more, Easy Reading above 0', () => {
+  assert.ok(keepsTag('/Sans/Geometric', 50));
+  assert.ok(!keepsTag('/Sans/Geometric', 49));
+  assert.ok(!keepsTag('/Expressive/Loud', 100));
+  assert.ok(keepsTag('/Purpose/Easy Reading', 1));
+  assert.ok(!keepsTag('/Purpose/Easy Reading', 0));
 });

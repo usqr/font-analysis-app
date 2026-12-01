@@ -1,8 +1,7 @@
 // Category tree of the library filters (approved in .sdd/artifacts/taxonomy.md, T-004).
 // Node ids are paths (`serif`, `serif/slab`, `usage/text`). Pure functions, so `node --test` runs them.
-import type { FontMetrics, StoredFontMeta } from '../../types';
+import type { FontCategory, FontMetrics, StoredFontMeta } from '../../types';
 import type { ResolvedCategory } from '../extendedTags';
-import type { FacetSelection } from './model';
 
 export interface TaxNode {
   id: string;
@@ -176,18 +175,40 @@ export function isColorFamily(fonts: StoredFontMeta[]): boolean {
 }
 
 /**
+ * The node of the resolved category, when the tree uses it: without class tags
+ * (local fonts), or after an outline correction or a user override.
+ */
+function resolvedNode(tags: string[], resolved: ResolvedCategory | undefined): string | undefined {
+  if (!resolved?.category || (tags.length && resolved.origin === 'metadata')) return undefined;
+  return CATEGORY_NODES[resolved.category];
+}
+
+const SERIF_SANS = ['serif', 'sans'];
+
+/**
+ * The test for the top-level nodes that the resolved node `cat` removes.
+ * A user override removes each other top-level node. An outline correction
+ * between serif and sans removes the other one of the two.
+ */
+function replacedTops(cat: string, origin: ResolvedCategory['origin']): (top: string) => boolean {
+  if (origin === 'override') return (top) => top !== cat;
+  if (origin === 'analysis' && SERIF_SANS.includes(cat)) return (top) => top !== cat && SERIF_SANS.includes(top);
+  return () => false;
+}
+
+/**
  * Tree nodes from the class tags and the resolved category. Without class tags
  * (local fonts), only the resolved category gives nodes: the font stays at the
- * parent level. A user override replaces each other top-level node.
+ * parent level.
  */
 function treeNodes(tags: string[], resolved: ResolvedCategory | undefined): Set<string> {
   const ids = nodesFromTags(tags);
-  const cat = resolved?.category && CATEGORY_NODES[resolved.category];
-  const useResolved = !tags.length || resolved?.origin !== 'metadata';
-  if (cat && useResolved) ids.add(cat);
-  if (resolved?.slab && useResolved) ids.add('serif/slab');
-  if (resolved?.origin !== 'override' || !cat) return ids;
-  return new Set([...ids].filter((id) => topOf(id) === cat));
+  const cat = resolvedNode(tags, resolved);
+  if (!cat || !resolved) return ids;
+  ids.add(cat);
+  if (resolved.slab) ids.add('serif/slab');
+  const replaced = replacedTops(cat, resolved.origin);
+  return new Set([...ids].filter((id) => !replaced(topOf(id))));
 }
 
 /**
@@ -204,21 +225,28 @@ export function classifyFamily(fonts: StoredFontMeta[], resolved: ResolvedCatego
   return ids;
 }
 
-const isUsage = (id: string) => topOf(id) === 'usage';
-
-/**
- * True when the family classes match the `'in'` nodes of the selection. A node
- * matches each family that has it or a descendant (classes hold the ancestors).
- * Tree nodes combine with OR, usage nodes with OR, and the two groups with AND.
- * `'out'` is not handled here (polarity task).
- */
-export function nodeMatches(selection: FacetSelection, classes: Set<string>): boolean {
-  const ids = Object.keys(selection).filter((k) => selection[k] === 'in');
-  const groups = [ids.filter((id) => !isUsage(id)), ids.filter(isUsage)];
-  return groups.every((g) => !g.length || g.some((id) => classes.has(id)));
-}
-
 /** All nodes of the tree, depth first. */
 export function allNodes(nodes: TaxNode[] = TAXONOMY): TaxNode[] {
   return nodes.flatMap((n) => [n, ...allNodes(n.children)]);
+}
+
+/** The top-level tree nodes in the order of the tile label: the most specific kind first. */
+const TILE_ORDER = ['monospace', 'blackletter', 'script', 'glyphic', 'display', 'serif', 'sans'];
+
+/**
+ * The tree node that the tile shows as the family category, from the family classes
+ * (`classifyFamily`), so that the tile and the Category filter always agree.
+ * The node of the resolved category comes first when the family has it. A serif with
+ * the slab node shows `serif/slab`. Undefined when the family has no tree node.
+ */
+export function tileNode(classes: Set<string>, resolved: ResolvedCategory | undefined): string | undefined {
+  const own = resolved?.category && CATEGORY_NODES[resolved.category];
+  const top = own && classes.has(own) ? own : TILE_ORDER.find((id) => classes.has(id));
+  return top === 'serif' && classes.has('serif/slab') ? 'serif/slab' : top;
+}
+
+/** The file category of a tree node (`serif/slab` → `serif`), for the category menu. Undefined for glyphic and blackletter. */
+export function nodeCategory(id: string | undefined): FontCategory | undefined {
+  const top = id && topOf(id);
+  return (Object.keys(CATEGORY_NODES) as FontCategory[]).find((c) => CATEGORY_NODES[c] === top);
 }

@@ -44,11 +44,11 @@ test.describe('Library include / exclude', () => {
   test('Sans with Sans › Rounded excluded shows no rounded families', async ({ page }) => {
     await search(page, 'Round');
     await page.getByRole('button', { name: 'Sans subcategories' }).click();
-    const rounded = await namesIn(page, 'Rounded');
+    const rounded = await namesIn(page, 'Sans › Rounded');
 
     await box(page, 'Sans').check();
     await expect.poll(() => names(page)).toEqual(expect.arrayContaining(rounded));
-    await cross(page, 'Rounded').click();
+    await cross(page, 'Sans › Rounded').click();
     await expect(page.getByRole('button', { name: 'Remove filter Not Sans › Rounded' })).toBeVisible();
     await expect.poll(async () => (await names(page)).filter((n) => rounded.includes(n))).toEqual([]);
   });
@@ -57,14 +57,18 @@ test.describe('Library include / exclude', () => {
     await box(page, 'Serif').check();
     await page.getByRole('button', { name: 'Serif subcategories' }).click();
     // The X key on the focused ✕ excludes Slab.
-    await cross(page, 'Slab').focus();
+    await cross(page, 'Serif › Slab').focus();
     await page.keyboard.press('x');
     await expect(page.getByRole('button', { name: 'Remove filter Not Serif › Slab' })).toBeVisible();
+    // The checked parent shows as mixed, because a node under it is excluded.
+    await expect(box(page, 'Serif')).toBeChecked();
+    expect(await box(page, 'Serif').evaluate((el) => (el as HTMLInputElement).indeterminate)).toBe(true);
     await page.getByRole('button', { name: 'Slab subcategories' }).click();
     const slab = page.getByRole('group', { name: 'Slab subcategories' });
-    const leaf = (name: string) => slab.getByRole('checkbox', { name, exact: true });
+    const leaf = (name: string) => slab.getByRole('checkbox', { name: `Serif › Slab › ${name}`, exact: true });
     for (const n of ['Clarendon', 'Geometric', 'Humanist']) await expect(leaf(n)).not.toBeChecked();
     await expect(slab.locator('.facet-toggle.is-inh-out')).toHaveCount(3);
+    await expect(leaf('Humanist')).toHaveAttribute('aria-description', 'Excluded by Serif › Slab');
 
     // An explicit include under the excluded node wins, and the siblings stay as they are.
     await leaf('Clarendon').check();
@@ -82,6 +86,22 @@ test.describe('Library include / exclude', () => {
     await page.reload();
     await expect(page.getByRole('button', { name: 'Remove filter Not Script' })).toBeVisible({ timeout: 20000 });
     await expect(cross(page, 'Script')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('a stored excluded child opens its branch after a reload', async ({ page }) => {
+    await page.evaluate(() => localStorage.setItem('fa:filters', JSON.stringify({ cats: { 'serif/slab': 'out' } })));
+    await page.reload();
+    await expect(page.getByRole('button', { name: 'Remove filter Not Serif › Slab' })).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('button', { name: 'Serif subcategories' })).toHaveAttribute('aria-expanded', 'true');
+    await expect(cross(page, 'Serif › Slab')).toHaveAttribute('aria-pressed', 'true');
+  });
+
+  test('rows with the same label have distinct accessible names', async ({ page }) => {
+    await page.getByRole('button', { name: 'Serif subcategories' }).click();
+    await page.getByRole('button', { name: 'Sans subcategories' }).click();
+    await expect(box(page, 'Serif › Humanist')).toHaveCount(1);
+    await expect(box(page, 'Sans › Humanist')).toHaveCount(1);
+    await expect(cross(page, 'Sans › Humanist')).toHaveCount(1);
   });
 
   test('keyboard only: Tab, Space and the X key', async ({ page }) => {

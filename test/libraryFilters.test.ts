@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  DEFAULT_FILTERS, activeChips, catKeyOf, clearChip, matches, metricExtents, orderCounts, parseCount, rangeActive, readStoredFilters, restoreFilters, setVf, writeStoredFilters,
+  DEFAULT_FILTERS, activeChips, clearChip, matches, metricExtents, orderCounts, parseCount, rangeActive, readStoredFilters, restoreFilters, setVf, writeStoredFilters,
   LATIN_ONLY, passesTree, restoreSelection, setFacet,
   type Extents, type FacetSelection, type FamilyFacts, type Filters,
 } from '../src/lib/libraryFilters.ts';
@@ -106,12 +106,6 @@ test('metricExtents skips an unknown contrast', () => {
   assert.equal(metricExtents([{ contrast: null, weight: 0.9, width: 1, xHeight: 0.4 }]).contrast, undefined);
 });
 
-test('catKeyOf turns a slab serif into "slab"', () => {
-  assert.equal(catKeyOf({ category: 'serif', slab: true, origin: 'analysis' }), 'slab');
-  assert.equal(catKeyOf({ category: 'display', slab: false, origin: 'metadata' }), 'display');
-  assert.equal(catKeyOf(undefined), undefined);
-});
-
 test('parseCount accepts whole numbers of 1 or more only', () => {
   assert.equal(parseCount('3'), 3);
   assert.equal(parseCount('13'), 13);
@@ -166,7 +160,7 @@ test('restoreFilters migrates a stored string[] of categories and scripts to "in
 
 test('restoreSelection keeps "in" and "out", and drops bad keys and states', () => {
   assert.deepEqual(restoreSelection({ a: 'in', b: 'out', c: 'maybe', d: 1 }), { a: 'in', b: 'out' });
-  assert.deepEqual(restoreSelection(['a', 7, 'b'], (k) => k !== 'b'), { a: 'in' });
+  assert.deepEqual(restoreSelection(['a', 7, 'b']), { a: 'in', b: 'in' });
   assert.deepEqual(restoreSelection('a'), {});
   assert.deepEqual(restoreSelection(null), {});
 });

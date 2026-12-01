@@ -70,13 +70,16 @@ export function parseMetadataPb(text: string): FamilyMetadata {
   return meta;
 }
 
+/** True when a Google tag is a class tag with a score that counts. */
+export function keepsTag(tagPath: string, score: number): boolean {
+  if (!CLASS_TAG_GROUPS.some((g) => tagPath.startsWith(g))) return false;
+  return score >= TAG_SCORE_MIN || (ANY_SCORE_PATHS.has(tagPath) && score > 0);
+}
+
 /** The class tags of one family, sorted. */
 export function classTagsFor(meta: FamilyMetadata | null, googleTags?: Map<string, number>): string[] {
   const tags = new Set<string>();
-  for (const [tagPath, score] of googleTags ?? []) {
-    if (!CLASS_TAG_GROUPS.some((g) => tagPath.startsWith(g))) continue;
-    if (score >= TAG_SCORE_MIN || (ANY_SCORE_PATHS.has(tagPath) && score > 0)) tags.add(tagPath);
-  }
+  for (const [tagPath, score] of googleTags ?? []) if (keepsTag(tagPath, score)) tags.add(tagPath);
   for (const field of ['category', 'stroke', 'classifications'] as const) {
     for (const value of meta?.[field] ?? []) tags.add(`${field}:${value}`);
   }

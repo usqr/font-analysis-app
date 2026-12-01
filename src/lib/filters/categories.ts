@@ -1,12 +1,9 @@
 // Category keys of the library filters, with their labels and colors.
 import type { FontCategory } from '../../types';
-import type { ResolvedCategory } from '../extendedTags';
 import type { FacetSelection, FacetState } from './model';
 import { allNodes, ancestorsOf } from './taxonomy';
 
 export type CatKey = FontCategory | 'slab';
-
-export const CAT_ORDER: CatKey[] = ['serif', 'sans-serif', 'monospace', 'display', 'script', 'slab'];
 
 /** `short` goes on tiles, `long` in filters and menus. */
 export const CAT_LABELS: Record<CatKey, { short: string; long: string }> = {
@@ -18,11 +15,6 @@ export const CAT_LABELS: Record<CatKey, { short: string; long: string }> = {
   'slab': { short: 'Slab', long: 'Slab' },
 };
 
-/** The filter key of a resolved category: a slab serif counts as "slab". */
-export function catKeyOf(resolved?: ResolvedCategory): CatKey | undefined {
-  return resolved?.slab ? 'slab' : resolved?.category;
-}
-
 /** CSS color token of each category dot. */
 export const CAT_COLOR: Record<CatKey, string> = {
   'serif': 'var(--cat-serif)',
@@ -32,8 +24,6 @@ export const CAT_COLOR: Record<CatKey, string> = {
   'script': 'var(--cat-script)',
   'slab': 'var(--cat-slab)',
 };
-
-export const isCatKey = (s: string): s is CatKey => (CAT_ORDER as string[]).includes(s);
 
 // ---- Category tree selection (T-007) ----
 // A selected parent stands for its whole branch: its descendants are not listed.
@@ -73,6 +63,12 @@ export function nodeLabel(id: string): string {
 /** The CSS color token of a node. */
 export const nodeColor = (id: string): string | undefined => NODES.get(id)?.color;
 
+/** Short tile labels where the tree label is too long. */
+const TILE_LABELS: Record<string, string> = { monospace: 'Mono' };
+
+/** The tile label of a node (`tileNode`): its own label, not the path. */
+export const tileLabel = (id: string): string => TILE_LABELS[id] ?? NODES.get(id)?.label ?? id;
+
 export type CheckState = 'checked' | 'mixed' | 'unchecked';
 
 const under = (id: string, anc: string) => id.startsWith(`${anc}/`);
@@ -89,16 +85,24 @@ function coveringAncestor(sel: FacetSelection, id: string): string | undefined {
   return a && sel[a] === 'in' ? a : undefined;
 }
 
-/** True when `id` has no value and the nearest ancestor with a value excludes it (the faint inherited ✕). */
-export function inheritedOut(sel: FacetSelection, id: string): boolean {
+/** The excluded ancestor that hides `id`, when `id` has no value and the nearest ancestor with a value excludes it. */
+export function excludedBy(sel: FacetSelection, id: string): string | undefined {
   const a = sel[id] === undefined ? nearestSet(sel, id) : undefined;
-  return a !== undefined && sel[a] === 'out';
+  return a !== undefined && sel[a] === 'out' ? a : undefined;
+}
+
+/** True when `id` shows the faint inherited ✕ (see `excludedBy`). */
+export const inheritedOut = (sel: FacetSelection, id: string): boolean => excludedBy(sel, id) !== undefined;
+
+/** True when a descendant of `id` has a value (`state`, or any value when `state` is not given). */
+export function setBelow(sel: FacetSelection, id: string, state?: FacetState): boolean {
+  return Object.keys(sel).some((k) => under(k, id) && (state === undefined || sel[k] === state));
 }
 
 /** Checked when the node or its nearest set ancestor is included; mixed when only some descendants are. */
 export function checkState(sel: FacetSelection, id: string): CheckState {
   if (sel[id] === 'in' || coveringAncestor(sel, id)) return 'checked';
-  return Object.keys(sel).some((k) => sel[k] === 'in' && under(k, id)) ? 'mixed' : 'unchecked';
+  return setBelow(sel, id, 'in') ? 'mixed' : 'unchecked';
 }
 
 /** The selection without the included `id` and its included descendants. Excludes stay. */

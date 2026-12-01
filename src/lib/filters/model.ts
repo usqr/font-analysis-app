@@ -44,7 +44,7 @@ export interface FamilyFacts {
   scripts: Set<string>;
   /** True when every font of the family supports Basic Latin only. */
   latinOnly: boolean;
-  /** Classification tags of the family. Empty until the taxonomy track fills it. */
+  /** The tree nodes of the family, with their ancestors (`classifyFamily`). */
   classes: Set<string>;
 }
 
