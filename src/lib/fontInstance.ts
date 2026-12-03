@@ -79,6 +79,50 @@ export function parseAxisValuesKey(key: string): AxisValues {
   return values;
 }
 
+const round2 = (v: number) => Math.round(v * 100) / 100 + 0; // "+ 0" changes -0 to 0
+
+const isTag = (tag: string) => /^[\x21-\x7e ]{4}$/.test(tag) && !/[,;:@]/.test(tag);
+
+/** The items with a valid tag and a finite number, rounded to 2 decimals. */
+export function validAxes(axes: object): AxisValues {
+  const out: AxisValues = {};
+  for (const [tag, value] of Object.entries(axes)) {
+    const v = typeof value === 'number' ? round2(value) : NaN;
+    if (isTag(tag) && Number.isFinite(v)) out[tag] = v;
+  }
+  return out;
+}
+
+/** The URL form of the axis values, for example `CTRS:50;wght:700`, with sorted tags. */
+export function axesParam(axes: AxisValues): string {
+  return Object.entries(validAxes(axes))
+    .sort(([a], [b]) => (a < b ? -1 : 1))
+    .map(([tag, v]) => `${tag}:${v}`)
+    .join(';');
+}
+
+/** The axis values in a URL form from `axesParam`. Items that are not valid are dropped. */
+export function parseAxesParam(s: string): AxisValues {
+  const items = s.split(';').map((item) => item.split(':'))
+    .filter((parts) => parts.length === 2 && parts[1].trim() !== '')
+    .map(([tag, v]) => [tag, Number(v)] as const);
+  return validAxes(Object.fromEntries(items));
+}
+
+/**
+ * One form for each version of `font`: the values are clamped and rounded, and
+ * unknown tags and default values are removed. `wght` stays at its default
+ * value too, because the Library menu always gives a `wght`.
+ */
+export function canonicalAxes(font: Font, axes: AxisValues): AxisValues | undefined {
+  const out: AxisValues = {};
+  for (const a of readAxes(font)) {
+    const v = round2(Math.min(a.maxValue, Math.max(a.minValue, axes[a.tag] ?? a.defaultValue)));
+    if (a.tag === 'wght' || v !== round2(a.defaultValue)) out[a.tag] = v;
+  }
+  return Object.keys(out).length ? out : undefined;
+}
+
 /** The CSS `font-variation-settings` value for the axis values ("normal" for none). */
 export function variationSettings(values: AxisValues): string {
   const parts = Object.entries(values).map(([tag, v]) => `'${tag}' ${v}`);

@@ -37,9 +37,9 @@ async function loadCompared(ref: CompareRef, i: number): Promise<ComparedFont> {
   return {
     key: entryKey(ref),
     family: data.familyName,
-    style: ref.wght != null ? `${weightLabel(ref.wght)}${italic}` : data.subfamilyName,
+    style: ref.axes?.wght != null ? `${weightLabel(ref.axes.wght)}${italic}` : data.subfamilyName,
     variable,
-    variation: ref.wght != null ? `'wght' ${ref.wght}` : undefined,
+    variation: ref.axes?.wght != null ? `'wght' ${ref.axes.wght}` : undefined,
     css,
     color: `var(--font-${i + 1})`,
     font,

@@ -73,7 +73,7 @@ test('compareGroups lists weights of the variable files', () => {
   const groups = compareGroups(familyFaces([vfUpright, vfItalic]), 'Fam', 'Default');
   assert.deepEqual(groups.map((g) => g.legend), ['Upright', 'Italic']);
   assert.equal(groups[0].options.length, 9);
-  assert.deepEqual(groups[1].options[0], { fontId: 'it', wght: 100, weight: 100, label: 'Fam Thin Italic' });
+  assert.deepEqual(groups[1].options[0], { fontId: 'it', axes: { wght: 100 }, weight: 100, label: 'Fam Thin Italic' });
 });
 
 test('compareGroups lists the static files of the selected width', () => {
@@ -94,13 +94,13 @@ test('styleName adds a width that is not the default', () => {
 
 test('the compare parameter keeps weights of variable files', () => {
   assert.equal(entryKey({ fontId: 'a' }), 'a');
-  assert.equal(compareParam([{ fontId: 'a' }, { fontId: 'b', wght: 700 }]), 'a,b@700');
-  assert.deepEqual(parseCompareParam('a, b@700,,a,c@x,d@'), [{ fontId: 'a' }, { fontId: 'b', wght: 700 }, { fontId: 'c' }, { fontId: 'd' }]);
+  assert.equal(compareParam([{ fontId: 'a' }, { fontId: 'b', axes: { wght: 700 } }]), 'a,b@wght:700');
+  assert.deepEqual(parseCompareParam('a, b@700,,a,c@x,d@'), [{ fontId: 'a' }, { fontId: 'b', axes: { wght: 700 } }, { fontId: 'c' }, { fontId: 'd' }]);
   assert.deepEqual(parseCompareParam(null), []);
 });
 
 test('setEntry and toggleEntry keep one entry for each key', () => {
-  const e = { key: 'a@700', fontId: 'a', wght: 700, family: 'A', label: 'A Bold' };
+  const e = { key: 'a@wght:700', fontId: 'a', axes: { wght: 700 }, family: 'A', label: 'A Bold' };
   const one = toggleEntry([], e);
   assert.deepEqual(one, [e]);
   assert.equal(setEntry(one, e, true), one);
