@@ -49,11 +49,13 @@ The app keeps this state in `localStorage`. `src/lib/storage.ts` reads and write
 
 - `fa:filters`: the last Library filters, including the search text. `restoreFilters` (`libraryFilters.ts`) changes each value that is not valid to its default value. The stored filters migrate to the category tree (see "Library filters" below).
 - `fa:compare`: the Compare tray. `restoreEntries` (`compareEntries.ts`) removes bad items and duplicates. The Library removes entries of deleted fonts when it loads.
+- A Compare version is a font id plus axis values: `id@CTRS:50;wght:700` (`entryKey`, sorted tags). The old form `id@700` is still an input. Bad axis items are dropped. Stored entries have `axes`, and old entries with only a `wght` still load.
+- `CompareView` parses each file one time. It measures and draws each version at its own axis values (`comparedMetrics`, `fontAt`). After the load, `canonicalAxes` gives one key for each version, so a version shows one time only.
 - The Compare tab uses the `ids` URL parameter first. Without `ids`, it shows the tray. A font that does not load gets a note, and the other fonts still show.
 - `fa:tagMode` and `fa:lastAnalyzedFont`: see above.
 - The Advanced filters section is open by default. On the local server, the Library thus calls `computeMetrics()` each time that it opens. The call calculates only the missing metrics.
 - Two browser tabs do not sync. The last write wins.
-- Tests: `test/compareEntries.test.ts`, `test/libraryFilters.test.ts`, `e2e/library-state.spec.ts`.
+- Tests: `test/compareEntries.test.ts`, `test/libraryFilters.test.ts`, `e2e/library-state.spec.ts`. For the versions: `test/comparedFont.test.ts`, `test/fontInstance.test.ts`, `e2e/compare-axes.spec.ts`.
 
 ## Library filters: category tree, include/exclude, dynamic facets (2026-12-01, branch `feat/library-filters`)
 
