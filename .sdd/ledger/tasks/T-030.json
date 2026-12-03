@@ -4,20 +4,22 @@
     "The PR checks were run again, with real results in the receipt"
   ],
   "agent": "code-reviewer",
-  "artifacts": [],
-  "attempts": 0,
+  "artifacts": [
+    ".sdd/artifacts/T-030/review.md"
+  ],
+  "attempts": 1,
   "blocker": null,
   "created": "2026-12-03T13:45:14Z",
   "deps": [
     "T-029"
   ],
   "id": "T-030",
-  "owner": null,
+  "owner": "review-pr3",
   "priority": 3,
-  "receipt": null,
+  "receipt": ".sdd/artifacts/T-030/receipt.md",
   "spec": ".sdd/specs/vf-review-pr3.md",
-  "status": "todo",
+  "status": "done",
   "tags": [],
   "title": "Review PR 3 (feat/axis-sweep)",
-  "updated": "2026-12-03T13:45:14Z"
+  "updated": "2026-12-03T16:33:52Z"
 }

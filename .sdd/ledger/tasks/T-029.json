@@ -5,19 +5,19 @@
   ],
   "agent": "general-purpose",
   "artifacts": [],
-  "attempts": 0,
+  "attempts": 1,
   "blocker": null,
   "created": "2026-12-03T13:45:14Z",
   "deps": [
     "T-028"
   ],
   "id": "T-029",
-  "owner": null,
+  "owner": "axes-tab",
   "priority": 3,
-  "receipt": null,
+  "receipt": ".sdd/artifacts/T-029/receipt.md",
   "spec": ".sdd/specs/vf-axes-tab.md",
-  "status": "todo",
+  "status": "done",
   "tags": [],
   "title": "Sweep worker and Axes tab",
-  "updated": "2026-12-03T13:45:14Z"
+  "updated": "2026-12-03T16:21:33Z"
 }

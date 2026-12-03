@@ -1,19 +1,17 @@
 # Library filter upgrade
 
-_2026-12-03T16:10:15Z_
+_2026-12-03T16:43:59Z_
 
-## todo (9)
-- **T-028** Axis sweep functions _(general-purpose)_ deps: T-027, T-038
-- **T-029** Sweep worker and Axes tab _(general-purpose)_ deps: T-028
-- **T-030** Review PR 3 (feat/axis-sweep) _(code-reviewer)_ deps: T-029
-- **T-031** Add to Compare from Analyze _(general-purpose)_ deps: T-030
+## todo (7)
+- **T-031** Add to Compare from Analyze _(general-purpose)_ deps: T-030, T-041
 - **T-032** Compare metrics, baseline and differences _(general-purpose)_ deps: T-031
 - **T-033** Edit, duplicate and stacked layout in Compare _(general-purpose)_ deps: T-032
 - **T-034** Review PR 4 (feat/compare-versions) _(code-reviewer)_ deps: T-033
 - **T-039** Wait for the open hover panel in library-state and library-features e2e _(general-purpose)_
 - **T-040** Show an error in Analyze if a font does not load (T-027 R3) _(general-purpose)_
+- **T-042** WOFF2 upload hangs, also on the base branch (T-030 P1) _(general-purpose)_ deps: T-030
 
-## done (31)
+## done (35)
 - **T-001** Split filter modules and add shared interfaces (no behavior change) _(general-purpose)_ - [receipt](.sdd/artifacts/T-001/receipt.md)
 - **T-002** Review the filter split _(code-reviewer)_ deps: T-001 - [receipt](.sdd/artifacts/T-002/receipt.md)
 - **T-003** Research: category tree from ATypI Vox plus Text and Color, mapped to available data _(general-purpose)_ - [receipt](.sdd/artifacts/T-003/receipt.md)
@@ -41,7 +39,11 @@ _2026-12-03T16:10:15Z_
 - **T-025** Shared axis controls and named instances _(general-purpose)_ deps: T-024, T-035 - [receipt](.sdd/artifacts/T-025/receipt.md)
 - **T-026** Axis values in the Analyze URL _(general-purpose)_ deps: T-025 - [receipt](.sdd/artifacts/T-026/receipt.md)
 - **T-027** Review PR 2 (feat/axis-controls) _(code-reviewer)_ deps: T-026 - [receipt](.sdd/artifacts/T-027/receipt.md)
+- **T-028** Axis sweep functions _(general-purpose)_ deps: T-027, T-038 - [receipt](.sdd/artifacts/T-028/receipt.md)
+- **T-029** Sweep worker and Axes tab _(general-purpose)_ deps: T-028 - [receipt](.sdd/artifacts/T-029/receipt.md)
+- **T-030** Review PR 3 (feat/axis-sweep) _(code-reviewer)_ deps: T-029 - [receipt](.sdd/artifacts/T-030/receipt.md)
 - **T-035** Fix PR 1 review findings and name the flaky unit test _(general-purpose)_ deps: T-024 - [receipt](.sdd/artifacts/T-035/receipt.md)
 - **T-036** Fix PR 2 review findings (B1 glyph axes, B2 Back navigation) _(general-purpose)_ deps: T-026 - [receipt](.sdd/artifacts/T-036/receipt.md)
 - **T-037** Make compare-axes 'a file loads one time' e2e test stable (flaky before T-036) _(general-purpose)_ - [receipt](.sdd/artifacts/T-037/receipt.md)
 - **T-038** Fix the flaky static test 'compare shows two weights' (hover lost after filter/scroll) _(general-purpose)_ - [receipt](.sdd/artifacts/T-038/receipt.md)
+- **T-041** Fix small PR 3 review findings _(general-purpose)_ deps: T-030 - [receipt](.sdd/artifacts/T-041/receipt.md)
