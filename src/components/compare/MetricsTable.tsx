@@ -38,7 +38,7 @@ function MetricsTable({ fonts, hidden, points, base }: {
           <th scope="col">Metric</th>
           {fonts.map((f) => (
             <th key={f.id} scope="col" className={off(f)} title={`${f.family} ${f.style}`}>
-              <span className="h-font"><Dot color={f.color} /><span>{f.family}</span></span>
+              <span className="h-font"><Dot color={f.color} /><span>{f.family} {f.style}</span></span>
             </th>
           ))}
         </tr>

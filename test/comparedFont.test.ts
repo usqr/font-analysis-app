@@ -33,6 +33,8 @@ test('versionStyle: the name of a weight, the axis values, or the style of a sta
   assert.equal(versionStyle(akshar, { wght: 700 }, 'Light Italic'), 'Bold Italic');
   assert.equal(versionStyle(akshar, { wght: 640 }, 'Light'), 'wght 640', 'a weight between two names has no name');
   assert.equal(versionStyle(akshar, { wght: 300, CTRS: 50 }, 'Light'), 'CTRS 50');
+  assert.equal(versionStyle(akshar, { wght: 640 }, 'Light Italic'), 'Italic wght 640', 'a slanted file keeps its slant');
+  assert.equal(versionStyle(akshar, { wght: 300, CTRS: 50 }, 'Light Oblique'), 'Oblique CTRS 50');
   assert.equal(versionStyle(lato, undefined, 'Regular'), 'Regular');
 });
 
@@ -48,6 +50,11 @@ test('versionEntry gives the entry of a library version', () => {
 test('versionEntry of a static file has the label of the Library and no axes', () => {
   const meta = { id: 'l', familyName: 'Lato', subfamilyName: 'Bold Italic', weight: 700, style: 'italic' } as StoredFontMeta;
   assert.deepEqual(versionEntry(meta, lato, {}), { key: 'l', fontId: 'l', family: 'Lato', label: 'Lato Bold Italic' });
+});
+
+test('versionEntry of a static file keeps the width name', () => {
+  const meta = { id: 'l', familyName: 'Lato Condensed', preferredFamilyName: 'Lato', subfamilyName: 'Bold', weight: 700, style: 'normal', width: 3 } as unknown as StoredFontMeta;
+  assert.match(versionEntry(meta, lato, {}).label, /Condensed/);
 });
 
 test('editedEntry gives the tray entry of an edited version', () => {

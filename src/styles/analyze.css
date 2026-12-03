@@ -136,9 +136,22 @@
   .sweep-table th:first-child { padding-left: 0; text-align: left; }
   .sweep-table td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
   .action-note { align-self: center; font-size: var(--fs-xs); color: var(--text-muted); }
+  .action-note.is-error { color: var(--danger); }
   .action-error { align-self: center; font-size: var(--fs-xs); color: var(--danger); }
   .details > summary { cursor: pointer; list-style: none; }
   .details > summary::-webkit-details-marker { display: none; }
+
+  /* The notes are below the buttons, so that they do not make the header wider. */
+  @media (min-width: 901px) {
+    .head-actions { position: relative; }
+    .action-note { position: absolute; top: 100%; right: 0; white-space: nowrap; }
+  }
+  /* The actions and the family controls must stay on one line at 1280 px. */
+  @media (max-width: 1400px) {
+    .font-head { column-gap: var(--sp-3); }
+    .head-actions { gap: var(--sp-1); }
+    .head-actions .btn { height: 28px; padding: 0 var(--sp-2); font-size: var(--fs-xs); }
+  }
 
   @media (max-width: 900px) {
     &:has(.loaded) { overflow-y: auto; }

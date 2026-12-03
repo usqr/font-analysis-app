@@ -63,7 +63,7 @@ function Canvas({ fonts, settings }: { fonts: ComparedFont[]; settings: CompareS
         {fonts.map((f) => <span key={f.id} className="lg"><Dot color={f.color} />{f.family} {f.style}</span>)}
         <span>
           {!fonts[0] && 'No fonts visible. Turn on a font in the panel.'}
-          {fonts[0] && !stacked && `Labels show ${fonts[0].family}. Ticks mark each font.`}
+          {fonts[0] && !stacked && `Labels show ${fonts[0].family} ${fonts[0].style}. Ticks mark each font.`}
           {normalize && fonts[0] && ' x-height normalized.'}
         </span>
       </p>

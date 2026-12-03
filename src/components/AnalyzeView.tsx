@@ -78,7 +78,7 @@ export function AnalyzeView() {
     <div className="analyze-page">
       <section className="loaded" aria-labelledby="font-name">
         <FontHeader fontData={fontData} lib={lib} onReset={handleReset} onOpen={(id) => navigate(`/analyze/${id}`)}>
-          {lib && lib.meta.id === fontId && <AddToCompare meta={lib.meta} font={fontData.font} values={axisValues} />}
+          <AddToCompare lib={lib} fontId={fontId} font={fontData.font} values={axisValues} />
           <button type="button" className="btn" onClick={() => analysis && exportAnalysisJSON(fontData, analysis)} disabled={!analysis || stale}>Export JSON</button>
           <button type="button" className="btn" onClick={exportImage} disabled={!analysis || activeTab === 'glyphs' || activeTab === 'axes'}>Export Image</button>
           {!IS_STATIC && lib && (

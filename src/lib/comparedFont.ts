@@ -42,12 +42,18 @@ export function versionLabel(font: Font, axes?: AxisValues): string {
     .join(' · ') || 'Default';
 }
 
+/** "Italic" or "Oblique" if the style name has it. */
+function slantName(subfamily: string): string {
+  if (/oblique/i.test(subfamily)) return 'Oblique';
+  return /italic/i.test(subfamily) ? 'Italic' : '';
+}
+
 /** The style name of a version. Only a weight such as 600 has a name, so 640 shows its value. `axes` has the form of `canonicalAxes`. */
 export function versionStyle(font: Font, axes: AxisValues | undefined, subfamily: string): string {
   if (readAxes(font).length === 0) return subfamily;
   const named = axes?.wght !== undefined && axes.wght % 100 === 0 && axes.wght <= 900;
-  if (!named || Object.keys(axes).length > 1) return versionLabel(font, axes);
-  return `${weightLabel(axes.wght)}${/italic|oblique/i.test(subfamily) ? ' Italic' : ''}`;
+  if (!named || Object.keys(axes).length > 1) return `${slantName(subfamily)} ${versionLabel(font, axes)}`.trim();
+  return `${weightLabel(axes.wght)}${slantName(subfamily) && ' Italic'}`;
 }
 
 /** The Compare entry of a library file at `values`. `font` is the parsed file. */

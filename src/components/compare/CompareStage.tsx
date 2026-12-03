@@ -11,7 +11,7 @@ const GUIDE_NAMES: [(typeof GUIDES)[number] | 'base', string][] = [['asc', 'Asce
 
 /** Overlay of the sample text in each visible font, with the metric lines of each font. */
 export function CompareStage({ fonts, text, size, normalize, width }: StageProps) {
-  const desc = `“${text}” at ${size}px in ${fonts.map((f) => f.family).join(', ') || 'no fonts'}`;
+  const desc = `“${text}” at ${size}px in ${fonts.map((f) => `${f.family} ${f.style}`).join(', ') || 'no fonts'}`;
   if (!fonts.length) return <svg className="stage" width={1} height={1} role="img" aria-label={desc} />;
 
   const ks = fontScales(fonts.map((f) => ({ upm: f.upm, xHeight: f.xh })), size, normalize);

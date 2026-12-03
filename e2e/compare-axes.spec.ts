@@ -147,6 +147,34 @@ test.describe('Add to Compare from Analyze', () => {
     await expect(page.getByText('which is the maximum')).toHaveCount(0);
   });
 
+  for (const full of [false, true]) {
+    test(`the header keeps its height at 1280 px${full ? ' with a full tray' : ''}`, async ({ page }) => {
+      await page.setViewportSize({ width: 1280, height: 900 });
+      const id = await aksharId(page);
+      const entries = [310, 320, 330, 340, 350].map((wght) => ({ fontId: id, axes: { wght }, family: 'Akshar', label: `Akshar wght ${wght}` }));
+      if (full) await page.addInitScript((json) => localStorage.setItem('fa:compare', json), JSON.stringify(entries));
+      const res = await page.request.get('/api/database');
+      const { fonts } = await res.json() as { fonts: { id: string; familyName: string; subfamilyName: string }[] };
+      const playfair = fonts.find((f) => f.familyName === 'Playfair Display' && f.subfamilyName === 'Regular')!;
+      await page.goto(`/analyze/${playfair.id}`);
+      await expect(addButton(page)).toBeVisible({ timeout: 20000 });
+      await expect(page.getByTestId('family-nav')).toBeVisible();
+      const height = (selector: string) => page.locator(selector).evaluate((el) => el.getBoundingClientRect().height);
+      expect(await height('.font-name')).toBeLessThan(30);
+      expect(await height('.font-head')).toBeLessThan(80);
+      if (full) await expect(page.getByText('Compare has 5 styles, which is the maximum.')).toBeVisible();
+    });
+  }
+
+  test('a blocked storage gives a reason, and the button does not say that the style is in Compare', async ({ page }) => {
+    const id = await aksharId(page);
+    await page.addInitScript(() => { Storage.prototype.setItem = () => { throw new Error('blocked'); }; });
+    await page.goto(`/analyze/${id}`);
+    await addButton(page).click({ timeout: 20000 });
+    await expect(page.getByRole('alert')).toHaveText('The browser did not save the style.');
+    await expect(inButton(page)).toHaveCount(0);
+  });
+
   test('an uploaded font has no button', async ({ page }) => {
     await page.goto('/analyze');
     await page.locator('input[type="file"]').first().setInputFiles('test/fixtures/Akshar-VF.ttf');
@@ -171,6 +199,9 @@ test.describe('Compare metrics', () => {
       await expect(cells(page, name)).toHaveText([/^\d+\.\d+$/, /^\d+\.\d+$/]);
     }
     await expect(page.locator('.mtable .diff')).toHaveCount(0);
+    await expect(page.locator('.mtable thead th')).toHaveText(['Metric', 'Akshar Bold', 'Akshar Light']);
+    await expect(page.locator('svg.stage')).toHaveAccessibleName(/in Akshar Bold, Akshar Light$/);
+    await expect(page.locator('.canvas-cap')).toContainText('Labels show Akshar Bold.');
 
     await baseline(page).selectOption({ label: 'Akshar Light' });
     await expect(xHeights(page)).toHaveText(['520 +20', '500']);
