@@ -135,6 +135,7 @@
   .sweep-table th { color: var(--text-muted); font-weight: 400; }
   .sweep-table th:first-child { padding-left: 0; text-align: left; }
   .sweep-table td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .action-note { align-self: center; font-size: var(--fs-xs); color: var(--text-muted); }
   .action-error { align-self: center; font-size: var(--fs-xs); color: var(--danger); }
   .details > summary { cursor: pointer; list-style: none; }
   .details > summary::-webkit-details-marker { display: none; }

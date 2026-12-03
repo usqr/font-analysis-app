@@ -87,3 +87,69 @@ test.describe('Compare axes', () => {
     expect(pageErrors).toEqual([]);
   });
 });
+
+const addButton = (page: Page) => page.getByRole('button', { name: 'Add to Compare' });
+const inButton = (page: Page) => page.getByRole('button', { name: 'In Compare' });
+const tray = (page: Page) => page.evaluate(() =>
+  (JSON.parse(localStorage.getItem('fa:compare') ?? '[]') as { key: string; family: string; label: string }[])
+    .map(({ key, family, label }) => ({ key, family, label })));
+
+async function setWeight(page: Page, value: string) {
+  const field = page.getByRole('textbox', { name: 'Weight (wght) value' });
+  await field.fill(value);
+  await field.press('Enter');
+}
+
+test.describe('Add to Compare from Analyze', () => {
+  test('two versions of one font go to Compare', async ({ page }) => {
+    const id = await aksharId(page);
+    await page.goto(`/analyze/${id}`);
+    await setWeight(page, '640');
+    await addButton(page).click();
+    await expect(inButton(page)).toBeDisabled();
+    await expect(inButton(page)).toBeFocused();
+
+    await setWeight(page, '500');
+    await addButton(page).click();
+    await expect(inButton(page)).toBeVisible();
+    // A version that is in the tray already does not go in again.
+    await setWeight(page, '640');
+    await expect(inButton(page)).toBeDisabled();
+    await inButton(page).press('Enter');
+    expect(await tray(page)).toEqual([
+      { key: `${id}@wght:640`, family: 'Akshar', label: 'Akshar wght 640' },
+      { key: `${id}@wght:500`, family: 'Akshar', label: 'Akshar wght 500' },
+    ]);
+
+    await page.getByRole('link', { name: 'Compare', exact: true }).click();
+    await expect(page.locator('.page-title')).toHaveText('Comparing 2 fonts', { timeout: 20000 });
+    const settings = await stageTexts(page).evaluateAll((els) => els.map((el) => (el as SVGTextElement).style.fontVariationSettings));
+    expect(settings).toHaveLength(2);
+    expect(settings[0]).toMatch(/["']wght["'] 640\b/);
+    expect(settings[1]).toMatch(/["']wght["'] 500\b/);
+  });
+
+  test('a full tray disables the button and shows the reason', async ({ page }) => {
+    const id = await aksharId(page);
+    const entries = [310, 320, 330, 340, 350].map((wght) => ({ fontId: id, axes: { wght }, family: 'Akshar', label: `Akshar wght ${wght}` }));
+    await page.addInitScript((json) => localStorage.setItem('fa:compare', json), JSON.stringify(entries));
+    await page.goto(`/analyze/${id}`);
+    await expect(addButton(page)).toBeDisabled({ timeout: 20000 });
+    await expect(addButton(page)).toHaveAccessibleDescription('Compare has 5 styles, which is the maximum.');
+    await expect(page.getByText('Compare has 5 styles, which is the maximum.')).toBeVisible();
+    await addButton(page).press('Enter');
+    expect(await tray(page)).toHaveLength(5);
+
+    await setWeight(page, '320');
+    await expect(inButton(page)).toBeDisabled();
+    await expect(page.getByText('which is the maximum')).toHaveCount(0);
+  });
+
+  test('an uploaded font has no button', async ({ page }) => {
+    await page.goto('/analyze');
+    await page.locator('input[type="file"]').first().setInputFiles('test/fixtures/Akshar-VF.ttf');
+    await expect(page.locator('.font-name')).toBeVisible({ timeout: 20000 });
+    await expect(page.getByRole('button', { name: 'Export JSON' })).toBeVisible();
+    await expect(addButton(page)).toHaveCount(0);
+  });
+});

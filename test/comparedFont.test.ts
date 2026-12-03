@@ -1,9 +1,10 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
+import type { StoredFontMeta } from '../src/types';
 import { parse } from '../src/lib/opentype.ts';
 import { allAxisValues, fontAt } from '../src/lib/fontInstance.ts';
-import { comparedMetrics, versionLabel, versionStyle } from '../src/lib/comparedFont.ts';
+import { comparedMetrics, versionEntry, versionLabel, versionStyle } from '../src/lib/comparedFont.ts';
 
 const load = (p: string) => { const b = fs.readFileSync(p); return parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
 const akshar = load('test/fixtures/Akshar-VF.ttf'); // wght 300..700 (default 300), CTRS 0..100
@@ -32,4 +33,18 @@ test('versionStyle: the name of a weight, the axis values, or the style of a sta
   assert.equal(versionStyle(akshar, { wght: 700 }, 'Light Italic'), 'Bold Italic');
   assert.equal(versionStyle(akshar, { wght: 300, CTRS: 50 }, 'Light'), 'CTRS 50');
   assert.equal(versionStyle(lato, undefined, 'Regular'), 'Regular');
+});
+
+test('versionEntry gives the entry of a library version', () => {
+  const meta = { id: 'a', familyName: 'Akshar Light', preferredFamilyName: 'Akshar', subfamilyName: 'Light', weight: 300, style: 'normal' } as StoredFontMeta;
+  assert.deepEqual(versionEntry(meta, akshar, { wght: 640.004, CTRS: 0 }),
+    { key: 'a@wght:640', fontId: 'a', axes: { wght: 640 }, family: 'Akshar', label: 'Akshar wght 640' });
+  assert.deepEqual(versionEntry({ ...meta, style: 'italic' }, akshar, { CTRS: 50 }),
+    { key: 'a@CTRS:50;wght:300', fontId: 'a', axes: { wght: 300, CTRS: 50 }, family: 'Akshar', label: 'Akshar Italic CTRS 50' });
+  assert.equal(versionEntry(meta, akshar, {}).label, 'Akshar Default');
+});
+
+test('versionEntry of a static file has the label of the Library and no axes', () => {
+  const meta = { id: 'l', familyName: 'Lato', subfamilyName: 'Bold Italic', weight: 700, style: 'italic' } as StoredFontMeta;
+  assert.deepEqual(versionEntry(meta, lato, {}), { key: 'l', fontId: 'l', family: 'Lato', label: 'Lato Bold Italic' });
 });

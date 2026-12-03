@@ -1,9 +1,12 @@
 // Metrics and names of the font versions in the Compare tab.
 import type { Font } from 'opentype.js';
 import { readAxes } from './fontAxes';
-import { allAxisValues, type AxisValues } from './fontInstance';
+import type { StoredFontMeta } from '../types';
+import { entryKey, type CompareEntry, type CompareRef } from './compareEntries';
+import { compareLabel, styleName } from './familyFaces';
+import { allAxisValues, canonicalAxes, type AxisValues } from './fontInstance';
 import { round2 } from './format';
-import { weightLabel } from './fontFamilies';
+import { superFamilyName, weightLabel, widthQualifier } from './fontFamilies';
 import { measureXHeight } from './glyphMeasures';
 
 export interface ComparedMetrics {
@@ -44,4 +47,19 @@ export function versionStyle(font: Font, axes: AxisValues | undefined, subfamily
   if (readAxes(font).length === 0) return subfamily;
   if (axes?.wght === undefined || Object.keys(axes).length > 1) return versionLabel(font, axes);
   return `${weightLabel(axes.wght)}${/italic|oblique/i.test(subfamily) ? ' Italic' : ''}`;
+}
+
+/** The Compare entry of a library file at `values`. `font` is the parsed file. */
+export function versionEntry(meta: StoredFontMeta, font: Font, values: AxisValues): CompareEntry {
+  const axes = canonicalAxes(font, values);
+  const ref: CompareRef = { fontId: meta.id, ...(axes && { axes }) };
+  const family = superFamilyName(meta);
+  const name = styleName(family, widthQualifier(meta) || 'Default');
+  const oblique = meta.style === 'oblique';
+  const italic = oblique || meta.style === 'italic';
+  // A static file has no axis values, so its label is the style, as in the Library.
+  const label = readAxes(font).length > 0
+    ? `${compareLabel(name, null, italic, oblique)} ${versionLabel(font, axes)}`
+    : compareLabel(name, meta.weight, italic, oblique);
+  return { ...ref, key: entryKey(ref), family, label };
 }

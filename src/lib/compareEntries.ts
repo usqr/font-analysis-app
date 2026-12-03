@@ -67,6 +67,12 @@ export function toggleEntry(list: CompareEntry[], entry: CompareEntry): CompareE
   return setEntry(list, entry, !list.some((e) => e.key === entry.key));
 }
 
+/** What an "Add" button shows: the list has the entry, has the maximum of entries, or can get the entry. */
+export function addState(list: CompareEntry[], key: string): 'add' | 'in' | 'full' {
+  if (list.some((e) => e.key === key)) return 'in';
+  return list.length >= COMPARE_MAX ? 'full' : 'add';
+}
+
 /** Stored axis values. Old entries have only a `wght`. */
 function storedAxes(v: { axes?: unknown; wght?: unknown }): AxisValues {
   const axes = v.axes ?? { wght: v.wght };

@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { compareParam, entryKey, parseCompareParam, restoreEntries } from '../src/lib/compareEntries.ts';
+import { addState, COMPARE_MAX, compareParam, entryKey, parseCompareParam, restoreEntries } from '../src/lib/compareEntries.ts';
 
 test('restoreEntries keeps valid entries and rebuilds their keys', () => {
   const list = restoreEntries([
@@ -53,4 +53,16 @@ test('restoreEntries keeps the valid axes only', () => {
     assert.deepEqual(entry(bad), { fontId: 'b', key: 'b', family: 'B', label: 'L' });
   }
   assert.equal(entryKey({ fontId: 'b', axes: {} }), 'b');
+});
+
+test('addState tells if an entry can be added', () => {
+  const entry = (key: string) => ({ key, fontId: key, family: 'F', label: key });
+  const others = ['a', 'b', 'c', 'd', 'e'].map(entry);
+  assert.equal(others.length, COMPARE_MAX);
+  assert.equal(addState([], 'x'), 'add');
+  assert.equal(addState(others.slice(1), 'x'), 'add');
+  assert.equal(addState([entry('x')], 'x'), 'in');
+  assert.equal(addState(others, 'x'), 'full');
+  assert.equal(addState(others, 'a'), 'in', 'a full list can have the key');
+  assert.equal(addState([...others, entry('f')], 'x'), 'full', 'the Library tray can have more entries than the maximum');
 });
