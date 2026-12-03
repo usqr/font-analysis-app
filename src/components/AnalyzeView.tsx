@@ -1,10 +1,9 @@
 import { useState, useRef, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import type { AnalysisTab } from '../types';
 import { FontUploader } from './FontUploader';
 import { exportAnalysisJSON, exportCanvasAsAvif } from '../lib/exportUtils';
 import { IS_STATIC } from '../lib/env';
-import { readAxes, readInstances } from '../lib/fontAxes';
+import { readInstances } from '../lib/fontAxes';
 import { readLastFont, writeLastFont } from '../lib/lastFont';
 import { summaryStats } from '../lib/summaryStats';
 import { AxisControls, type AxisState } from './axes/AxisControls';
@@ -14,23 +13,8 @@ import { AnalysisArea } from './analyze/AnalysisPanel';
 import { AnalysisSide } from './analyze/AnalysisSide';
 import { FontHeader } from './analyze/FontHeader';
 import { LocalFontActions } from './analyze/LocalFontActions';
-import { SubTabs, type TabDef } from './analyze/SubTabs';
-import { useAnalyzedFont } from './analyze/useAnalyzedFont';
-
-const TABS: TabDef[] = [
-  { id: 'contrast', label: 'Contrast' },
-  { id: 'xheight', label: 'X-Height' },
-  { id: 'proportions', label: 'Proportions' },
-  { id: 'weight', label: 'Weight' },
-  { id: 'spacing', label: 'Spacing' },
-  { id: 'axes', label: 'Axes' },
-  { id: 'glyphs', label: 'Glyphs' },
-];
-
-/** An uploaded font has no library id, so it has no glyph view. A static font has no Axes view. */
-function tabsOf(fontId: string | undefined, variable: boolean): TabDef[] {
-  return TABS.filter((t) => (t.id !== 'glyphs' || fontId) && (t.id !== 'axes' || variable));
-}
+import { SubTabs } from './analyze/SubTabs';
+import { useAnalysisTab } from './analyze/useAnalysisTab';
 
 function StartState({ onFontLoaded }: { onFontLoaded: Parameters<typeof FontUploader>[0]['onFontLoaded'] }) {
   return (
@@ -60,18 +44,14 @@ export function AnalyzeView() {
   const { fontId } = useParams<{ fontId: string }>();
   const navigate = useNavigate();
   useLastFont(fontId);
-  const [activeTab, setActiveTab] = useState<AnalysisTab>('contrast');
   const [reloadTick, setReloadTick] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
   const preview = usePreviewText();
   const {
-    fontData, analysis, shownFont, analyzing, features, rawMeta, axisValues, setAxisValue, setAxisValues, resetAxes, load, reset, loading, lib,
-  } = useAnalyzedFont(fontId, reloadTick, activeTab);
+    activeTab, setActiveTab, tabs, axes,
+    fontData, analysis, shownFont, analyzing, stale, features, rawMeta, axisValues, setAxisValue, setAxisValues, resetAxes, load, reset, loading, lib,
+  } = useAnalysisTab(fontId, reloadTick);
 
-  const axes = useMemo(() => (fontData ? readAxes(fontData.font) : []), [fontData]);
-  const tabs = useMemo(() => tabsOf(fontId, axes.length > 0), [fontId, axes]);
-  // A static font can load while the Axes tab is open. React renders again before it shows this state.
-  if (fontData && activeTab === 'axes' && !axes.length) setActiveTab('contrast');
   const instances = useMemo(() => (fontData ? readInstances(fontData.font) : []), [fontData]);
   const axisState: AxisState = { list: axes, values: axisValues, onChange: setAxisValue, onSet: setAxisValues, onReset: resetAxes };
   // The views draw the font instance that the shown analysis comes from.
@@ -97,7 +77,7 @@ export function AnalyzeView() {
     <div className="analyze-page">
       <section className="loaded" aria-labelledby="font-name">
         <FontHeader fontData={fontData} lib={lib} onReset={handleReset} onOpen={(id) => navigate(`/analyze/${id}`)}>
-          <button type="button" className="btn" onClick={() => analysis && exportAnalysisJSON(fontData, analysis)} disabled={!analysis}>Export JSON</button>
+          <button type="button" className="btn" onClick={() => analysis && exportAnalysisJSON(fontData, analysis)} disabled={!analysis || stale}>Export JSON</button>
           <button type="button" className="btn" onClick={exportImage} disabled={!analysis || activeTab === 'glyphs' || activeTab === 'axes'}>Export Image</button>
           {!IS_STATIC && lib && (
             <LocalFontActions font={lib.meta} onChanged={() => setReloadTick((n) => n + 1)} onRemoved={() => { writeLastFont(null); navigate('/'); }} />

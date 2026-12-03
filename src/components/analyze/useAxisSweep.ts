@@ -10,9 +10,10 @@ interface Sweep { points: SweepPoint[]; busy: boolean; error: string | null }
 interface Result extends Sweep { bytes: ArrayBuffer; tag: string; key: string }
 
 const START: Sweep = { points: [], busy: true, error: null };
+const messageOf = (e: unknown) => (e instanceof Error ? e.message : String(e));
 const NO_BYTES: Sweep = { points: [], busy: false, error: 'The font file is not available.' };
 
-/** Runs one sweep in a worker. The return value ends it. */
+/** Runs one sweep in a worker. The return value ends it. After an error, the ready points stay. */
 function runSweep(request: SweepRequest, onChange: (sweep: Sweep) => void): () => void {
   const worker = new Worker(new URL('../../lib/axisSweep.worker.ts', import.meta.url), { type: 'module' });
   const points: SweepPoint[] = [];
@@ -27,10 +28,12 @@ function runSweep(request: SweepRequest, onChange: (sweep: Sweep) => void): () =
     onChange({ points: [...points], busy: data !== 'done', error: null });
     if (data === 'done') stop();
   }, on);
-  worker.addEventListener('error', (e) => {
-    onChange({ points: [], busy: false, error: e.message ?? '' });
+  const fail = (error: string) => {
+    onChange({ points: [...points], busy: false, error });
     stop();
-  }, on);
+  };
+  worker.addEventListener('error', (e) => fail(e.message ?? ''), on);
+  worker.addEventListener('messageerror', () => fail('A result was not readable.'), on);
   // Without a transfer list, the worker gets a copy of the bytes.
   worker.postMessage(request);
   return stop;
@@ -51,11 +54,18 @@ export function useAxisSweep(fontData: FontData, tag: string, axes: AxisValues):
     if (!bytes) return;
     let stop: (() => void) | undefined;
     const timer = setTimeout(() => {
-      stop = runSweep({ bytes, tag, axes: parseAxisValuesKey(key) }, (sweep) => setResult({ ...sweep, bytes, tag, key }));
+      const show = (sweep: Sweep) => setResult({ ...sweep, bytes, tag, key });
+      try {
+        stop = runSweep({ bytes, tag, axes: parseAxisValuesKey(key) }, show);
+      } catch (e) {
+        show({ points: [], busy: false, error: messageOf(e) });
+      }
     }, AXIS_DEBOUNCE_MS);
     return () => {
       clearTimeout(timer);
       stop?.();
+      // A return to this request starts a new sweep, so its old results must not show as ready.
+      setResult(null);
     };
   }, [bytes, tag, key]);
 

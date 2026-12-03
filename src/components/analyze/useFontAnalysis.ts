@@ -132,10 +132,12 @@ export function useFontAnalysis(activeTab: AnalysisTab) {
   const features = useMemo(() => (fontData ? extractOTFFeatures(fontData.font) : []), [fontData]);
   const rawMeta = useMemo(() => (fontData ? extractRawMetadata(fontData.font) : []), [fontData]);
 
+  // A tab without an analysis does not measure new axis values, so the shown results can be for old ones.
+  const stale = !TAB_ANALYSIS[activeTab] && shown?.key !== key;
   const analysis = useMemo(() => (shown ? toFull(shown.cache) : null), [shown]);
 
   return {
-    fontData, analysis, shownFont: shown?.font ?? null, analyzing, features, rawMeta,
+    fontData, analysis, shownFont: shown?.font ?? null, analyzing, stale, features, rawMeta,
     axisValues, setAxisValue, setAxisValues, resetAxes, load, reset,
   };
 }

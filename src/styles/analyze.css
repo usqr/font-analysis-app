@@ -116,6 +116,7 @@
   .axis-bar .axis-ctl { flex: 0 1 220px; }
   .axis-bar .axis-inst { flex: 0 1 160px; }
   .axes-view { display: flex; flex-direction: column; gap: var(--sp-4); height: 100%; overflow: auto; padding: var(--sp-4); }
+  .axes-view:focus-visible { outline-offset: -2px; }
   .axes-head { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3); }
   .axes-status { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
   .axes-view .start-error { align-self: start; }

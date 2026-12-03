@@ -74,6 +74,11 @@ function Results({ points, busy, axis, value }: { points: SweepPoint[]; busy: bo
   );
 }
 
+function statusText(busy: boolean, error: string | null): string {
+  if (busy) return 'Measuring the axis…';
+  return error === null ? 'The results are ready.' : '';
+}
+
 /** The metrics of a variable font across one axis. The other axes keep their values. */
 export function AxesView({ fontData, axisValues }: { fontData: FontData; axisValues: AxisValues }) {
   const [tag, setTag] = useState('');
@@ -81,7 +86,8 @@ export function AxesView({ fontData, axisValues }: { fontData: FontData; axisVal
   const axis = axes.find((a) => a.tag === tag) ?? axes[0];
   const { points, busy, error } = useAxisSweep(fontData, axis.tag, axisValues);
   return (
-    <div className="axes-view" data-testid="axes-view" aria-busy={busy}>
+    // A Tab stop, so that the keyboard can scroll it.
+    <div className="axes-view" data-testid="axes-view" role="region" aria-label="Axis analysis" tabIndex={0} aria-busy={busy}>
       <div className="axes-head">
         <label className="axis-inst">
           Axis
@@ -89,11 +95,12 @@ export function AxesView({ fontData, axisValues }: { fontData: FontData; axisVal
             {axes.map((a) => <option key={a.tag} value={a.tag}>{axisLabel(a)}</option>)}
           </select>
         </label>
-        <p className="axes-status" role="status">{busy ? 'Measuring the axis…' : ''}</p>
+        <p className="axes-status" role="status">{statusText(busy, error)}</p>
       </div>
-      {error === null
-        ? <Results points={points} busy={busy} axis={axis} value={allAxisValues(fontData.font, axisValues)[axis.tag]} />
-        : <p className="start-error" role="alert">{`The axis analysis did not finish. ${error}`.trim()}</p>}
+      {error !== null && <p className="start-error" role="alert">{`The axis analysis did not finish. ${error}`.trim()}</p>}
+      {(error === null || points.length > 0) && (
+        <Results points={points} busy={busy} axis={axis} value={allAxisValues(fontData.font, axisValues)[axis.tag]} />
+      )}
     </div>
   );
 }
