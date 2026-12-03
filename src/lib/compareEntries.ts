@@ -29,8 +29,9 @@ export function entryKey(ref: CompareRef): string {
   return axes ? `${ref.fontId}@${axes}` : ref.fontId;
 }
 
+/** The value of the `ids` URL parameter. The separators of the form stay readable. */
 export function compareParam(refs: CompareRef[]): string {
-  return refs.map(entryKey).join(',');
+  return encodeURIComponent(refs.map(entryKey).join(',')).replace(/%(2C|3A|3B|40)/g, decodeURIComponent);
 }
 
 /** Axis values of a ref: `CTRS:50;wght:700`, or the old form `700` for a weight. */

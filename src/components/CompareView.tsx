@@ -41,7 +41,7 @@ function loadParsed(fontId: string): Promise<ParsedFont> {
   return p;
 }
 
-async function loadCompared(ref: CompareRef): Promise<Omit<ComparedFont, 'color'>> {
+async function loadCompared(ref: CompareRef, i: number): Promise<ComparedFont> {
   const { data, base, css } = await loadParsed(ref.fontId);
   const axes = canonicalAxes(base, ref.axes ?? {});
   const values = allAxisValues(base, axes);
@@ -55,16 +55,18 @@ async function loadCompared(ref: CompareRef): Promise<Omit<ComparedFont, 'color'
     variable: Object.keys(values).length > 0,
     variation: variationSettings(values),
     css,
+    // The color comes from the position in the list, so a font that does not load keeps the other colors.
+    color: `var(--font-${i + 1})`,
     font,
     base,
     axes,
   };
 }
 
-/** The fonts that loaded, with their colors. A version that is there two times shows one time. */
-function loadedFonts(results: PromiseSettledResult<Omit<ComparedFont, 'color'>>[]): ComparedFont[] {
-  const byKey = new Map(results.flatMap((r) => (r.status === 'fulfilled' ? [[r.value.key, r.value] as const] : [])));
-  return [...byKey.values()].map((f, i) => ({ ...f, color: `var(--font-${i + 1})` }));
+/** The fonts that loaded. A version that is there two times shows one time, the first. */
+function loadedFonts(results: PromiseSettledResult<ComparedFont>[]): ComparedFont[] {
+  const loaded = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+  return loaded.filter((f, i) => loaded.findIndex((o) => o.key === f.key) === i);
 }
 
 /** Width of an element, kept up to date with a ResizeObserver. */

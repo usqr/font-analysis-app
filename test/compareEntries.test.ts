@@ -26,6 +26,14 @@ test('the URL form round-trips and sorts the tags', () => {
   assert.deepEqual(parseCompareParam(compareParam(refs)), refs);
 });
 
+test('the URL form keeps a tag with URL characters', () => {
+  for (const tag of ['A&BC', 'A#BC', 'A%BC', 'A+BC', 'A BC']) {
+    const refs = [{ fontId: 'b', axes: { [tag]: 5, wght: 700 } }];
+    const url = new URL(`http://localhost/compare?ids=${compareParam(refs)}`);
+    assert.deepEqual(parseCompareParam(url.searchParams.get('ids')), refs, tag);
+  }
+});
+
 test('the old weight form is an input', () => {
   assert.deepEqual(parseCompareParam('b@700'), [{ fontId: 'b', axes: { wght: 700 } }]);
   assert.deepEqual(parseCompareParam('b@700,b@wght:700').length, 1, 'the two forms have one key');
