@@ -123,6 +123,8 @@ test.describe('Add to Compare from Analyze', () => {
 
     await page.getByRole('link', { name: 'Compare', exact: true }).click();
     await expect(page.locator('.page-title')).toHaveText('Comparing 2 fonts', { timeout: 20000 });
+    // The title shows the count before the fonts load.
+    await expect(stageTexts(page)).toHaveCount(2, { timeout: 20000 });
     const settings = await stageTexts(page).evaluateAll((els) => els.map((el) => (el as SVGTextElement).style.fontVariationSettings));
     expect(settings).toHaveLength(2);
     expect(settings[0]).toMatch(/["']wght["'] 640\b/);
@@ -151,5 +153,42 @@ test.describe('Add to Compare from Analyze', () => {
     await expect(page.locator('.font-name')).toBeVisible({ timeout: 20000 });
     await expect(page.getByRole('button', { name: 'Export JSON' })).toBeVisible();
     await expect(addButton(page)).toHaveCount(0);
+  });
+});
+
+/** The cells of one row of the metrics table. */
+const cells = (page: Page, name: string) =>
+  page.locator('.mtable tbody tr').filter({ has: page.getByRole('rowheader', { name, exact: true }) }).locator('td');
+const baseline = (page: Page) => page.getByRole('combobox', { name: 'Baseline' });
+
+test.describe('Compare metrics', () => {
+  test('the ratio rows get their values, and a baseline shows the differences', async ({ page }) => {
+    const id = await aksharId(page);
+    await page.goto(`/compare?ids=${id}@700,${id}@wght:300`);
+    await expect(baseline(page)).toHaveValue('', { timeout: 20000 });
+    await expect(baseline(page).locator('option')).toHaveText(['None', 'Akshar Bold', 'Akshar Light']);
+    for (const name of ['Contrast', 'Weight', 'o-width', 'Spacing']) {
+      await expect(cells(page, name)).toHaveText([/^\d+\.\d+$/, /^\d+\.\d+$/]);
+    }
+    await expect(page.locator('.mtable .diff')).toHaveCount(0);
+
+    await baseline(page).selectOption({ label: 'Akshar Light' });
+    await expect(xHeights(page)).toHaveText(['520 +20', '500']);
+    await expect(cells(page, 'Weight')).toHaveText([/^\d\.\d{3} \+\d\.\d{3}$/, /^\d\.\d{3}$/]);
+    await baseline(page).selectOption({ label: 'None' });
+    await expect(xHeights(page)).toHaveText(['520', '500']);
+  });
+
+  test('a font without a contrast value shows a dash and no difference', async ({ page }) => {
+    const id = await aksharId(page);
+    const res = await page.request.get('/api/database');
+    const { fonts } = await res.json() as { fonts: { id: string; familyName: string }[] };
+    const shade = fonts.find((f) => f.familyName === 'Bungee Shade');
+    expect(shade, 'the database has Bungee Shade').toBeDefined();
+    await page.goto(`/compare?ids=${id}@700,${shade!.id}`);
+    await expect(cells(page, 'Contrast')).toHaveText([/^\d+\.\d+$/, '–'], { timeout: 20000 });
+    await baseline(page).selectOption({ label: 'Akshar Bold' });
+    await expect(cells(page, 'Contrast')).toHaveText([/^\d+\.\d+$/, '–']);
+    await expect(cells(page, 'Weight').nth(1).locator('.diff')).toHaveCount(1);
   });
 });

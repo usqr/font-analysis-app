@@ -1,47 +1,18 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { signedInt } from '../../lib/format';
 import { Icon } from '../ui/Icon';
+import { Dot } from './Dot';
+import { MetricsSection } from './MetricsTable';
 import type { ComparedFont } from './types';
 
 const PANEL = { min: 260, max: 520, step: 16, initial: 320 };
 
-const ROWS: [keyof ComparedFont, string][] = [['upm', 'UPM'], ['xh', 'x-height'], ['cap', 'Cap height'], ['asc', 'Ascender'], ['desc', 'Descender'], ['glyphs', 'Glyphs']];
 const KEYS: Record<string, number> = { ArrowLeft: PANEL.step, ArrowRight: -PANEL.step };
-
-const Dot = ({ color }: { color: string }) => <span className="cat-dot" style={{ '--c': color } as CSSProperties} aria-hidden="true" />;
 
 export interface CompareSettings {
   text: string;
   size: number;
   normalize: boolean;
   hidden: Set<string>;
-}
-
-function MetricsTable({ fonts, hidden }: { fonts: ComparedFont[]; hidden: Set<string> }) {
-  const off = (f: ComparedFont) => (hidden.has(f.key) ? 'is-off' : undefined);
-  return (
-    <table className="mtable">
-      <colgroup><col className="c-metric" />{fonts.map((f) => <col key={f.key} />)}</colgroup>
-      <thead>
-        <tr>
-          <th scope="col">Metric</th>
-          {fonts.map((f) => (
-            <th key={f.key} scope="col" className={off(f)} title={`${f.family} ${f.style}`}>
-              <span className="h-font"><Dot color={f.color} /><span>{f.family}</span></span>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {ROWS.map(([key, name]) => (
-          <tr key={key}>
-            <th scope="row">{name}</th>
-            {fonts.map((f) => <td key={f.key} className={off(f)}>{signedInt(f[key] as number)}</td>)}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
 }
 
 /** Settings panel at the right of the canvas. It can collapse to a rail, and its edge resizes it. */
@@ -132,10 +103,7 @@ export function ComparePanel({ fonts, settings, onChange, width, onWidth, onResi
             ))}
           </ul>
         </section>
-        <section className="sec" aria-labelledby="cmp-metrics">
-          <h3 className="sec-title" id="cmp-metrics">Metrics <span className="light">(font units)</span></h3>
-          <MetricsTable fonts={fonts} hidden={settings.hidden} />
-        </section>
+        <MetricsSection fonts={fonts} hidden={settings.hidden} />
       </div>
     </aside>
   );
