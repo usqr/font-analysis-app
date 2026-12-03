@@ -16,17 +16,16 @@ export function baseFontOf(font: Font): Font {
   return instances.get(font)?.base ?? font;
 }
 
-/** Only the known axes, with the value clamped to the axis range; null if all values are the defaults. */
+/** The value of each axis of the font, clamped to the axis range. An axis that `axes` does not have gets its default. */
+export function allAxisValues(font: Font, axes: AxisValues = {}): AxisValues {
+  return Object.fromEntries(readAxes(font).map((a) =>
+    [a.tag, Math.min(a.maxValue, Math.max(a.minValue, axes[a.tag] ?? a.defaultValue))]));
+}
+
+/** The values of all axes; null if all values are the defaults. */
 function effectiveValues(font: Font, values: AxisValues): AxisValues | null {
-  const axes = readAxes(font);
-  let changed = false;
-  const coords: AxisValues = {};
-  for (const a of axes) {
-    const v = Math.min(a.maxValue, Math.max(a.minValue, values[a.tag] ?? a.defaultValue));
-    coords[a.tag] = v;
-    if (v !== a.defaultValue) changed = true;
-  }
-  return changed ? coords : null;
+  const coords = allAxisValues(font, values);
+  return readAxes(font).some((a) => coords[a.tag] !== a.defaultValue) ? coords : null;
 }
 
 /**
@@ -79,7 +78,7 @@ export function parseAxisValuesKey(key: string): AxisValues {
   return values;
 }
 
-const round2 = (v: number) => Math.round(v * 100) / 100 + 0; // "+ 0" changes -0 to 0
+export const round2 = (v: number) => Math.round(v * 100) / 100 + 0; // "+ 0" changes -0 to 0
 
 const isTag = (tag: string) => /^[\x21-\x7e ]{4}$/.test(tag) && !/[,;:@]/.test(tag);
 
@@ -115,9 +114,10 @@ export function parseAxesParam(s: string): AxisValues {
  * value too, because the Library menu always gives a `wght`.
  */
 export function canonicalAxes(font: Font, axes: AxisValues): AxisValues | undefined {
+  const values = allAxisValues(font, axes);
   const out: AxisValues = {};
   for (const a of readAxes(font)) {
-    const v = round2(Math.min(a.maxValue, Math.max(a.minValue, axes[a.tag] ?? a.defaultValue)));
+    const v = round2(values[a.tag]);
     if (a.tag === 'wght' || v !== round2(a.defaultValue)) out[a.tag] = v;
   }
   return Object.keys(out).length ? out : undefined;
