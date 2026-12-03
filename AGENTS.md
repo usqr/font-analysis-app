@@ -52,6 +52,7 @@ The app keeps this state in `localStorage`. `src/lib/storage.ts` reads and write
 - A Compare version is a font id plus axis values: `id@CTRS:50;wght:700` (`entryKey`, sorted tags). The old form `id@700` is still an input. Bad axis items are dropped. Stored entries have `axes`, and old entries with only a `wght` still load.
 - `CompareView` parses each file one time. It measures and draws each version at its own axis values (`comparedMetrics`, `fontAt`). After the load, `canonicalAxes` gives one key for each version, so a version shows one time only.
 - The Compare tab uses the `ids` URL parameter first. Without `ids`, it shows the tray. A font that does not load gets a note, and the other fonts still show.
+- The Analyze URL holds the axis values of a library font: `?axes=wght:640` (`useAxesUrl.ts`). A change replaces the history entry after 80 ms. No parameter means that all axes are at their defaults. A link to a different font opens its defaults. An uploaded font has no URL state. Test: `e2e/analyze-axes.spec.ts`.
 - `fa:tagMode` and `fa:lastAnalyzedFont`: see above.
 - The Advanced filters section is open by default. On the local server, the Library thus calls `computeMetrics()` each time that it opens. The call calculates only the missing metrics.
 - Two browser tabs do not sync. The last write wins.
