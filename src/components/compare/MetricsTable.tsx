@@ -24,20 +24,20 @@ function Cell({ row, i, base, upm, ready }: { row: CompareRow; i: number; base: 
 
 function MetricsTable({ fonts, hidden, points, base }: {
   fonts: ComparedFont[];
-  hidden: Set<string>;
+  hidden: Set<number>;
   points: (SweepPoint['values'] | null)[];
   base: number;
 }) {
-  const off = (f: ComparedFont) => (hidden.has(f.key) ? 'is-off' : undefined);
+  const off = (f: ComparedFont) => (hidden.has(f.id) ? 'is-off' : undefined);
   const upm = fonts.map((f) => f.upm);
   return (
     <table className="mtable" style={{ '--fonts': fonts.length } as CSSProperties}>
-      <colgroup><col className="c-metric" />{fonts.map((f) => <col key={f.key} />)}</colgroup>
+      <colgroup><col className="c-metric" />{fonts.map((f) => <col key={f.id} />)}</colgroup>
       <thead>
         <tr>
           <th scope="col">Metric</th>
           {fonts.map((f) => (
-            <th key={f.key} scope="col" className={off(f)} title={`${f.family} ${f.style}`}>
+            <th key={f.id} scope="col" className={off(f)} title={`${f.family} ${f.style}`}>
               <span className="h-font"><Dot color={f.color} /><span>{f.family}</span></span>
             </th>
           ))}
@@ -48,7 +48,7 @@ function MetricsTable({ fonts, hidden, points, base }: {
           <tr key={row.id}>
             <th scope="row">{row.name}</th>
             {fonts.map((f, i) => (
-              <td key={f.key} className={off(f)}><Cell row={row} i={i} base={base} upm={upm} ready={points[i] !== null} /></td>
+              <td key={f.id} className={off(f)}><Cell row={row} i={i} base={base} upm={upm} ready={points[i] !== null} /></td>
             ))}
           </tr>
         ))}
@@ -58,20 +58,20 @@ function MetricsTable({ fonts, hidden, points, base }: {
 }
 
 /** The table of the metrics, and the selection of the font that the differences refer to. */
-export function MetricsSection({ fonts, hidden }: { fonts: ComparedFont[]; hidden: Set<string> }) {
-  const [baseline, setBaseline] = useState('');
+export function MetricsSection({ fonts, hidden }: { fonts: ComparedFont[]; hidden: Set<number> }) {
+  const [baseline, setBaseline] = useState<number | null>(null);
   const points = useCompareAnalysis(fonts);
-  const base = fonts.findIndex((f) => f.key === baseline);
+  const base = fonts.findIndex((f) => f.id === baseline);
   // A removed baseline becomes "None", also if the font comes back later.
-  if (baseline && base < 0) setBaseline('');
+  if (baseline !== null && base < 0) setBaseline(null);
   return (
     <section className="sec" aria-labelledby="cmp-metrics">
       <h3 className="sec-title" id="cmp-metrics">Metrics</h3>
       <label className="baseline">
         Baseline
-        <select className="select" value={base < 0 ? '' : baseline} onChange={(e) => setBaseline(e.target.value)}>
+        <select className="select" value={base < 0 ? '' : fonts[base].id} onChange={(e) => setBaseline(e.target.value ? Number(e.target.value) : null)}>
           <option value="">None</option>
-          {fonts.map((f) => <option key={f.key} value={f.key}>{f.family} {f.style}</option>)}
+          {fonts.map((f) => <option key={f.id} value={f.id}>{f.family} {f.style}</option>)}
         </select>
       </label>
       {/* A Tab stop, so that the keyboard can scroll it. */}

@@ -105,5 +105,9 @@ test.describe('Static (GitHub Pages) build', () => {
     await expect(page).toHaveURL(/#\/compare\?ids=[^,]+@wght:\d+,[^,]+@wght:\d+$/);
     await expect(page.getByRole('heading', { name: 'Comparing 2 fonts' })).toBeVisible();
     await expect(page.locator('svg.stage text')).toHaveCount(2 + 5, { timeout: 30_000 });
+    // An edit of the list goes to the hash route.
+    await page.getByRole('button', { name: /^Duplicate / }).first().click();
+    await expect(page).toHaveURL(/#\/compare\?ids=[^,]+@[^,]+,[^,]+@[^,]+,[^,]+@[^,]+$/);
+    await expect(page.locator('svg.stage text')).toHaveCount(3 + 5);
   });
 });

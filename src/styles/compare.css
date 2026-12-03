@@ -66,6 +66,12 @@
   .font-list .fam { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .font-list .sty { font-size: var(--fs-xs); color: var(--text-muted); white-space: nowrap; }
 
+  .font-list li { display: grid; gap: var(--sp-1); }
+  .font-list .axis-note { padding-left: 24px; }
+  .version-actions { display: flex; gap: var(--sp-1); padding-left: 16px; }
+  .version-editor:not([hidden]) { display: grid; gap: var(--sp-2); padding: var(--sp-1) 0 var(--sp-3) 24px; }
+  .sec > .seg { justify-self: start; }
+
   .baseline { display: grid; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--text-muted); }
   .baseline .select { width: 100%; min-width: 0; font-family: var(--font-ui); }
   .mtable-scroll { overflow-x: auto; }

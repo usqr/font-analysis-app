@@ -42,10 +42,11 @@ export function versionLabel(font: Font, axes?: AxisValues): string {
     .join(' · ') || 'Default';
 }
 
-/** The style name of a version. `axes` has the form of `canonicalAxes`. */
+/** The style name of a version. Only a weight such as 600 has a name, so 640 shows its value. `axes` has the form of `canonicalAxes`. */
 export function versionStyle(font: Font, axes: AxisValues | undefined, subfamily: string): string {
   if (readAxes(font).length === 0) return subfamily;
-  if (axes?.wght === undefined || Object.keys(axes).length > 1) return versionLabel(font, axes);
+  const named = axes?.wght !== undefined && axes.wght % 100 === 0 && axes.wght <= 900;
+  if (!named || Object.keys(axes).length > 1) return versionLabel(font, axes);
   return `${weightLabel(axes.wght)}${/italic|oblique/i.test(subfamily) ? ' Italic' : ''}`;
 }
 
@@ -62,4 +63,11 @@ export function versionEntry(meta: StoredFontMeta, font: Font, values: AxisValue
     ? `${compareLabel(name, null, italic, oblique)} ${versionLabel(font, axes)}`
     : compareLabel(name, meta.weight, italic, oblique);
   return { ...ref, key: entryKey(ref), family, label };
+}
+
+/** The tray entry of a version after an edit in Compare. The Compare tab does not have the library record of the file. */
+export function editedEntry(ref: CompareRef, font: Font, { family, subfamily }: { family: string; subfamily: string }): CompareEntry {
+  const oblique = /oblique/i.test(subfamily);
+  const name = compareLabel(family, null, oblique || /italic/i.test(subfamily), oblique);
+  return { ...ref, key: entryKey(ref), family, label: `${name} ${versionLabel(font, ref.axes)}` };
 }

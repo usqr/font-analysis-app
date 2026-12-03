@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { addState, COMPARE_MAX, compareParam, entryKey, parseCompareParam, restoreEntries } from '../src/lib/compareEntries.ts';
+import { addState, COMPARE_MAX, compareParam, duplicateRef, entryKey, parseCompareParam, replaceRef, restoreEntries } from '../src/lib/compareEntries.ts';
 
 test('restoreEntries keeps valid entries and rebuilds their keys', () => {
   const list = restoreEntries([
@@ -65,4 +65,56 @@ test('addState tells if an entry can be added', () => {
   assert.equal(addState(others, 'x'), 'full');
   assert.equal(addState(others, 'a'), 'in', 'a full list can have the key');
   assert.equal(addState([...others, entry('f')], 'x'), 'full', 'the Library tray can have more entries than the maximum');
+});
+
+const wght = { tag: 'wght', minValue: 300, defaultValue: 300, maxValue: 700 };
+
+test('replaceRef changes the axis values of one ref', () => {
+  const refs = [{ fontId: 'a' }, { fontId: 'b', axes: { wght: 300 } }];
+  assert.deepEqual(replaceRef(refs, 1, { wght: 640 }), [{ fontId: 'a' }, { fontId: 'b', axes: { wght: 640 } }]);
+  assert.deepEqual(replaceRef(refs, 1), [{ fontId: 'a' }, { fontId: 'b' }]);
+  assert.equal(replaceRef(refs, 1, { wght: 640 })[0], refs[0], 'the other refs stay the same objects');
+  assert.deepEqual(refs[1], { fontId: 'b', axes: { wght: 300 } });
+});
+
+test('duplicateRef inserts a version after the ref, with the axis at its maximum', () => {
+  const refs = [{ fontId: 'b', axes: { CTRS: 50, wght: 300 } }, { fontId: 'a' }];
+  assert.deepEqual(duplicateRef(refs, 0, wght), [refs[0], { fontId: 'b', axes: { CTRS: 50, wght: 700 } }, refs[1]]);
+  assert.equal(refs.length, 2);
+  assert.deepEqual(duplicateRef([{ fontId: 'b' }], 0, wght)[1], { fontId: 'b', axes: { wght: 700 } }, 'no value is the default');
+});
+
+test('duplicateRef uses the minimum when the axis is at its maximum', () => {
+  assert.deepEqual(duplicateRef([{ fontId: 'b', axes: { wght: 700 } }], 0, wght)[1], { fontId: 'b', axes: { wght: 300 } });
+});
+
+test('duplicateRef uses the middle when the list has the version', () => {
+  const list = (...values: number[]) => values.map((v) => ({ fontId: 'b', axes: { wght: v } }));
+  assert.deepEqual(duplicateRef(list(300, 700), 0, wght)[1], { fontId: 'b', axes: { wght: 500 } });
+  assert.deepEqual(duplicateRef(list(300, 700), 1, wght)[2], { fontId: 'b', axes: { wght: 500 } });
+});
+
+test('each duplicate has a key that is not in the list', () => {
+  for (const start of [300, 400, 500, 600, 640, 700]) {
+    let refs = [{ fontId: 'b', axes: { wght: start } }] as ReturnType<typeof duplicateRef>;
+    while (refs.length < COMPARE_MAX) {
+      const next = duplicateRef(refs, 0, wght);
+      assert.equal(new Set(next.map(entryKey)).size, refs.length + 1);
+      refs = next;
+    }
+  }
+});
+
+test('duplicateRef returns the same list when it is full or the axis has no range', () => {
+  const full = [300, 400, 500, 600, 700].map((v) => ({ fontId: 'b', axes: { wght: v } }));
+  assert.equal(duplicateRef(full, 0, wght), full);
+  const one = [{ fontId: 'b', axes: { wght: 300 } }];
+  assert.equal(duplicateRef(one, 0, { ...wght, maxValue: 300 }), one);
+});
+
+test('duplicateRef does not give a version that the list has without its default value', () => {
+  const ctrs = { tag: 'CTRS', minValue: 0, defaultValue: 0, maxValue: 100 };
+  const refs = [{ fontId: 'b', axes: { wght: 300 } }, { fontId: 'b', axes: { CTRS: 100, wght: 300 } }];
+  assert.deepEqual(duplicateRef(refs, 1, ctrs)[2], { fontId: 'b', axes: { CTRS: 50, wght: 300 } });
+  assert.deepEqual(duplicateRef([refs[1]], 0, ctrs)[1], refs[0]);
 });

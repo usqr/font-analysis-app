@@ -1,4 +1,5 @@
 // Styles selected for the Compare view, and their form in the `ids` URL parameter.
+import type { VariableAxis } from '../types';
 import { axesParam, parseAxesParam, validAxes, type AxisValues } from './fontInstance';
 import { readJson, writeJson } from './storage';
 
@@ -71,6 +72,36 @@ export function toggleEntry(list: CompareEntry[], entry: CompareEntry): CompareE
 export function addState(list: CompareEntry[], key: string): 'add' | 'in' | 'full' {
   if (list.some((e) => e.key === key)) return 'in';
   return list.length >= COMPARE_MAX ? 'full' : 'add';
+}
+
+/** The list with the axis values of item `i` replaced. The other items stay the same objects. */
+export function replaceRef(refs: CompareRef[], i: number, axes?: AxisValues): CompareRef[] {
+  return refs.map((ref, k) => (k === i ? makeRef(ref.fontId, axes ?? {}) : ref));
+}
+
+/** `axes` with `axis` at `v`, in the form of `canonicalAxes`: only `wght` keeps its default value. */
+function withAxis(axes: AxisValues, { tag, defaultValue }: VariableAxis, v: number): AxisValues {
+  const out = validAxes({ ...axes, [tag]: v });
+  if (v === defaultValue && tag !== 'wght') delete out[tag];
+  return out;
+}
+
+/**
+ * Inserts a version of item `i` after it, with `axis` at a different value: the maximum, or the minimum
+ * if it is at the maximum. If the list has that version, the middle of the range. The last candidates
+ * make sure that a list that is not full always gets a new version. Returns `refs` when nothing changes.
+ */
+export function duplicateRef(refs: CompareRef[], i: number, axis: VariableAxis): CompareRef[] {
+  if (refs.length >= COMPARE_MAX) return refs;
+  const { tag, minValue: min, maxValue: max, defaultValue } = axis;
+  const { fontId, axes = {} } = refs[i];
+  const ends = (axes[tag] ?? defaultValue) === max ? [min, max] : [max, min];
+  const at = (part: number) => min + (max - min) * part;
+  const keys = new Set(refs.map(entryKey));
+  const ref = [ends[0], at(0.5), at(0.25), at(0.75), ends[1]]
+    .map((v) => makeRef(fontId, withAxis(axes, axis, v)))
+    .find((r) => !keys.has(entryKey(r)));
+  return ref && min < max ? [...refs.slice(0, i + 1), ref, ...refs.slice(i + 1)] : refs;
 }
 
 /** Stored axis values. Old entries have only a `wght`. */

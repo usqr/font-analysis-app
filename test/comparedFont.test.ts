@@ -4,7 +4,7 @@ import fs from 'node:fs';
 import type { StoredFontMeta } from '../src/types';
 import { parse } from '../src/lib/opentype.ts';
 import { allAxisValues, fontAt } from '../src/lib/fontInstance.ts';
-import { comparedMetrics, versionEntry, versionLabel, versionStyle } from '../src/lib/comparedFont.ts';
+import { comparedMetrics, editedEntry, versionEntry, versionLabel, versionStyle } from '../src/lib/comparedFont.ts';
 
 const load = (p: string) => { const b = fs.readFileSync(p); return parse(b.buffer.slice(b.byteOffset, b.byteOffset + b.byteLength)); };
 const akshar = load('test/fixtures/Akshar-VF.ttf'); // wght 300..700 (default 300), CTRS 0..100
@@ -31,6 +31,7 @@ test('versionLabel shows only the differences', () => {
 test('versionStyle: the name of a weight, the axis values, or the style of a static file', () => {
   assert.equal(versionStyle(akshar, { wght: 700 }, 'Light'), 'Bold');
   assert.equal(versionStyle(akshar, { wght: 700 }, 'Light Italic'), 'Bold Italic');
+  assert.equal(versionStyle(akshar, { wght: 640 }, 'Light'), 'wght 640', 'a weight between two names has no name');
   assert.equal(versionStyle(akshar, { wght: 300, CTRS: 50 }, 'Light'), 'CTRS 50');
   assert.equal(versionStyle(lato, undefined, 'Regular'), 'Regular');
 });
@@ -47,4 +48,10 @@ test('versionEntry gives the entry of a library version', () => {
 test('versionEntry of a static file has the label of the Library and no axes', () => {
   const meta = { id: 'l', familyName: 'Lato', subfamilyName: 'Bold Italic', weight: 700, style: 'italic' } as StoredFontMeta;
   assert.deepEqual(versionEntry(meta, lato, {}), { key: 'l', fontId: 'l', family: 'Lato', label: 'Lato Bold Italic' });
+});
+
+test('editedEntry gives the tray entry of an edited version', () => {
+  assert.deepEqual(editedEntry({ fontId: 'a', axes: { wght: 640 } }, akshar, { family: 'Akshar', subfamily: 'Light' }),
+    { key: 'a@wght:640', fontId: 'a', axes: { wght: 640 }, family: 'Akshar', label: 'Akshar wght 640' });
+  assert.equal(editedEntry({ fontId: 'a' }, akshar, { family: 'Akshar', subfamily: 'Light Italic' }).label, 'Akshar Italic Default');
 });

@@ -1,6 +1,7 @@
 import { useEffect, useReducer } from 'react';
 import type { Font } from 'opentype.js';
 import { measureValues, type SweepPoint } from '../../lib/axisSweep';
+import { AXIS_DEBOUNCE_MS } from '../analyze/useFontAnalysis';
 import type { ComparedFont } from './types';
 
 type Values = SweepPoint['values'];
@@ -19,7 +20,10 @@ function safeValues(font: Font): Values {
   }
 }
 
-/** The measurements of the fonts. Null until a font is measured: after the first paint, one font for each task. */
+/**
+ * The measurements of the fonts. Null until a font is measured: after the paint, one font for each task.
+ * The wait makes sure that a slider drag does not measure.
+ */
 export function useCompareAnalysis(fonts: ComparedFont[]): (Values | null)[] {
   const [, update] = useReducer((n: number) => n + 1, 0);
 
@@ -32,8 +36,11 @@ export function useCompareAnalysis(fonts: ComparedFont[]): (Values | null)[] {
       update();
       timer = setTimeout(measureNext);
     };
+    let frame = 0;
     // A task that starts in a frame runs after the paint of that frame.
-    const frame = requestAnimationFrame(() => { timer = setTimeout(measureNext); });
+    timer = setTimeout(() => {
+      frame = requestAnimationFrame(() => { timer = setTimeout(measureNext); });
+    }, AXIS_DEBOUNCE_MS);
     return () => {
       cancelAnimationFrame(frame);
       clearTimeout(timer);
