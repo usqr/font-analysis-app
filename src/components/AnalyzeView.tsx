@@ -23,8 +23,14 @@ const TABS: TabDef[] = [
   { id: 'proportions', label: 'Proportions' },
   { id: 'weight', label: 'Weight' },
   { id: 'spacing', label: 'Spacing' },
+  { id: 'axes', label: 'Axes' },
   { id: 'glyphs', label: 'Glyphs' },
 ];
+
+/** An uploaded font has no library id, so it has no glyph view. A static font has no Axes view. */
+function tabsOf(fontId: string | undefined, variable: boolean): TabDef[] {
+  return TABS.filter((t) => (t.id !== 'glyphs' || fontId) && (t.id !== 'axes' || variable));
+}
 
 function StartState({ onFontLoaded }: { onFontLoaded: Parameters<typeof FontUploader>[0]['onFontLoaded'] }) {
   return (
@@ -62,9 +68,10 @@ export function AnalyzeView() {
     fontData, analysis, shownFont, analyzing, features, rawMeta, axisValues, setAxisValue, setAxisValues, resetAxes, load, reset, loading, lib,
   } = useAnalyzedFont(fontId, reloadTick, activeTab);
 
-  // An uploaded font has no library id: no glyph view and no axis preview text.
-  const tabs = useMemo(() => (fontId ? TABS : TABS.filter((t) => t.id !== 'glyphs')), [fontId]);
   const axes = useMemo(() => (fontData ? readAxes(fontData.font) : []), [fontData]);
+  const tabs = useMemo(() => tabsOf(fontId, axes.length > 0), [fontId, axes]);
+  // A static font can load while the Axes tab is open. React renders again before it shows this state.
+  if (fontData && activeTab === 'axes' && !axes.length) setActiveTab('contrast');
   const instances = useMemo(() => (fontData ? readInstances(fontData.font) : []), [fontData]);
   const axisState: AxisState = { list: axes, values: axisValues, onChange: setAxisValue, onSet: setAxisValues, onReset: resetAxes };
   // The views draw the font instance that the shown analysis comes from.
@@ -91,7 +98,7 @@ export function AnalyzeView() {
       <section className="loaded" aria-labelledby="font-name">
         <FontHeader fontData={fontData} lib={lib} onReset={handleReset} onOpen={(id) => navigate(`/analyze/${id}`)}>
           <button type="button" className="btn" onClick={() => analysis && exportAnalysisJSON(fontData, analysis)} disabled={!analysis}>Export JSON</button>
-          <button type="button" className="btn" onClick={exportImage} disabled={!analysis || activeTab === 'glyphs'}>Export Image</button>
+          <button type="button" className="btn" onClick={exportImage} disabled={!analysis || activeTab === 'glyphs' || activeTab === 'axes'}>Export Image</button>
           {!IS_STATIC && lib && (
             <LocalFontActions font={lib.meta} onChanged={() => setReloadTick((n) => n + 1)} onRemoved={() => { writeLastFont(null); navigate('/'); }} />
           )}
@@ -108,7 +115,7 @@ export function AnalyzeView() {
           )}
           side={(
             <AnalysisSide
-              stats={stats} fontData={fontData} filePath={IS_STATIC ? undefined : lib?.meta.filePath}
+              stats={activeTab === 'axes' ? null : stats} fontData={fontData} filePath={IS_STATIC ? undefined : lib?.meta.filePath}
               axes={axisState} instances={instances} preview={preview} fontId={fontId}
               features={features} rawMeta={rawMeta}
             />

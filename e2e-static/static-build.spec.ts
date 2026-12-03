@@ -75,6 +75,18 @@ test.describe('Static (GitHub Pages) build', () => {
     expect(apiCalls).toEqual([]);
   });
 
+  test('the worker of the Axes tab runs', async ({ page }) => {
+    const apiCalls = failOnApiCalls(page);
+    await page.goto('/#/analyze');
+    await page.locator('input[type="file"]').setInputFiles('test/fixtures/Akshar-VF.ttf');
+    await page.getByRole('tab', { name: 'Axes' }).click({ timeout: 30_000 });
+    const view = page.getByTestId('axes-view');
+    await expect(view).toHaveAttribute('aria-busy', 'false', { timeout: 40_000 });
+    await expect(view.getByRole('alert')).toHaveCount(0);
+    await expect(view.getByRole('img').first().locator('circle')).toHaveCount(11);
+    expect(apiCalls).toEqual([]);
+  });
+
   test('compare shows two weights of a variable font from the tray', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('radio', { name: 'Variable' }).check({ force: true });

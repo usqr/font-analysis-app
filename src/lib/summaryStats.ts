@@ -40,6 +40,8 @@ const STATS: Record<AnalysisTab, (a: FullAnalysis) => Stat[]> = {
     { label: 'Avg char', value: `${s.avgCharWidth.toFixed(0)}u` },
     { label: 'Characters', value: String(s.charCount) },
   ]),
+  // The Axes tab has its own table.
+  axes: () => [],
   glyphs: () => [],
 };
 

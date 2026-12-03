@@ -7,6 +7,7 @@ import { XHeightView } from '../XHeightView';
 import { ProportionsView } from '../ProportionsView';
 import { WeightView } from '../WeightView';
 import { SpacingView } from '../SpacingView';
+import { AxesView } from './AxesView';
 import { GlyphsView } from '../GlyphsView';
 
 interface PanelProps {
@@ -15,7 +16,7 @@ interface PanelProps {
   fontId?: string;
   analysis: FullAnalysis | null;
   canvasRef: RefObject<HTMLCanvasElement | null>;
-  /** The glyph view shows these axis values with CSS; the other views get a `fontData.font` at these values. */
+  /** The glyph view shows these axis values with CSS, and the Axes view marks them. The other views get a `fontData.font` at these values. */
   axisValues: AxisValues;
 }
 
@@ -32,6 +33,8 @@ function AnalysisPanel({ tab, fontData, fontId, analysis, canvasRef, axisValues 
       return <WeightView fontData={fontData} result={analysis?.weight ?? null} canvasRef={canvasRef} />;
     case 'spacing':
       return <SpacingView fontData={fontData} result={analysis?.spacing ?? null} canvasRef={canvasRef} />;
+    case 'axes':
+      return <AxesView fontData={fontData} axisValues={axisValues} />;
     case 'glyphs':
       return fontId ? <GlyphsView fontData={fontData} fontId={fontId} variation={variationSettings(allAxisValues(fontData.font, axisValues))} /> : null;
   }

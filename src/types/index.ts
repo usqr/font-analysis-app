@@ -15,6 +15,8 @@ export interface FontData {
   ascender: number;
   descender: number;
   glyphCount: number;
+  /** The parsed file, not compressed. The worker of the Axes tab parses it again. */
+  bytes?: ArrayBuffer;
 }
 
 export interface StrokeWidthSample {
@@ -83,6 +85,7 @@ export type AnalysisTab =
   | 'proportions'
   | 'weight'
   | 'spacing'
+  | 'axes'
   | 'glyphs';
 
 // --- Library / Database types ---

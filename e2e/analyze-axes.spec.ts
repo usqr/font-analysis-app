@@ -285,3 +285,106 @@ test.describe('Axis values in the URL', () => {
     expect(errors).toEqual([]);
   });
 });
+
+test.describe('Axes tab', () => {
+  const METRICS = ['Contrast', 'Weight', 'X-height', 'Width', 'Spacing'];
+  const tab = (page: Page) => page.getByRole('tab', { name: 'Axes', exact: true });
+  const view = (page: Page) => page.getByTestId('axes-view');
+  const charts = (page: Page) => view(page).getByRole('img');
+  const axis = (page: Page) => view(page).getByRole('combobox', { name: 'Axis' });
+  const idle = (page: Page) => expect(view(page)).toHaveAttribute('aria-busy', 'false', { timeout: 40_000 });
+  const ends = (page: Page) => charts(page).first().locator('.sweep-x').allTextContents();
+  /** The marker of each chart, as a part of the width of the plot. */
+  const markers = (page: Page) => charts(page).evaluateAll((els) => els.map((el) => {
+    const box = (s: string) => el.querySelector(s)!.getBoundingClientRect();
+    const [plot, marker] = [box('.sweep-plot'), box('.sweep-marker')];
+    return Math.round(((marker.x + marker.width / 2 - plot.x) / plot.width) * 100) / 100;
+  }));
+
+  async function openAxes(page: Page, query = '') {
+    await openFont(page, 'Akshar', query);
+    await tab(page).click();
+  }
+
+  test('shows five charts and a table row for each metric', async ({ page }) => {
+    await openAxes(page);
+    await expect(charts(page)).toHaveCount(5);
+    await idle(page);
+    for (const name of METRICS) {
+      await expect(view(page).getByRole('img', { name: new RegExp(`^${name} across Weight \\(wght\\).*minimum .*maximum `) })).toBeVisible();
+      await expect(view(page).getByRole('row', { name: new RegExp(`^${name} `) }).getByRole('cell')).toHaveCount(3);
+    }
+    await expect(charts(page).first().locator('circle')).toHaveCount(11);
+    await expect(page.getByRole('button', { name: 'Export Image' })).toBeDisabled();
+  });
+
+  test('a fast axis change shows only the last axis', async ({ page }) => {
+    await openAxes(page);
+    await axis(page).selectOption('CTRS');
+    await axis(page).selectOption('wght');
+    await idle(page);
+    expect(await ends(page)).toEqual(['300', '700']);
+    await expect(charts(page).first().locator('circle')).toHaveCount(11);
+    await axis(page).selectOption('CTRS');
+    await expect(charts(page).first().locator('circle')).toHaveCount(0);
+    await idle(page);
+    expect(await ends(page)).toEqual(['0', '100']);
+  });
+
+  test('the swept axis moves the markers and does not start a worker', async ({ page }) => {
+    let workers = 0;
+    page.on('worker', () => { workers += 1; });
+    await openAxes(page);
+    await idle(page);
+    expect(await markers(page)).toEqual([0, 0, 0, 0, 0]);
+    const started = workers;
+    await slider(page).fill('500');
+    await field(page).fill('640');
+    await field(page).press('Enter');
+    await expect.poll(() => markers(page)).toEqual([0.85, 0.85, 0.85, 0.85, 0.85]);
+    await page.waitForTimeout(400);
+    expect(workers).toBe(started);
+    await expect(view(page)).toHaveAttribute('aria-busy', 'false');
+
+    await page.getByRole('slider', { name: 'CTRS' }).fill('50');
+    await expect(view(page)).toHaveAttribute('aria-busy', 'true');
+    await idle(page);
+    expect(workers).toBe(started + 1);
+  });
+
+  test('a font with no contrast value has a gap and a dash', async ({ page }) => {
+    // This font is in unreliableContrast.ts.
+    await openFont(page, 'Pixelify Sans', '', tab);
+    await tab(page).click();
+    await idle(page);
+    await expect(view(page).getByRole('img', { name: /^Contrast .*no value/ }).locator('circle')).toHaveCount(0);
+    await expect(view(page).getByRole('row', { name: /^Contrast / }).getByRole('cell')).toHaveText(['–', '–', '–']);
+  });
+
+  test('a worker that fails shows the error', async ({ page }) => {
+    await page.addInitScript(() => {
+      window.Worker = class extends EventTarget {
+        postMessage() { this.dispatchEvent(new ErrorEvent('error', { message: 'Test failure' })); }
+        terminate() {}
+      } as unknown as typeof Worker;
+    });
+    await openAxes(page);
+    await expect(view(page).getByRole('alert')).toHaveText('The axis analysis did not finish. Test failure');
+    await idle(page);
+  });
+
+  test('a static font has no Axes tab, also after a variable font', async ({ page }) => {
+    await openAxes(page);
+    const res = await page.request.get('/api/database');
+    const { fonts } = await res.json() as { fonts: (DbFont & { isVariable?: boolean })[] };
+    const lato = fonts.find((f) => f.familyName === 'Lato' && !f.isVariable)!;
+    // A navigation without a page load, as a link in the app makes.
+    await page.evaluate((id) => {
+      history.pushState(null, '', `/analyze/${id}`);
+      dispatchEvent(new PopStateEvent('popstate', { state: null }));
+    }, lato.id);
+    await expect(page.getByRole('heading', { level: 1, name: 'Lato' })).toBeVisible({ timeout: 20_000 });
+    await expect(tab(page)).toHaveCount(0);
+    await expect(page.getByRole('tab', { name: 'Contrast' })).toHaveAttribute('aria-selected', 'true');
+  });
+});
