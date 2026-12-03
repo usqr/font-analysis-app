@@ -5,19 +5,19 @@
   ],
   "agent": "general-purpose",
   "artifacts": [],
-  "attempts": 0,
+  "attempts": 1,
   "blocker": null,
   "created": "2026-12-03T13:45:14Z",
   "deps": [
     "T-025"
   ],
   "id": "T-026",
-  "owner": null,
+  "owner": "analyze-url",
   "priority": 3,
-  "receipt": null,
+  "receipt": ".sdd/artifacts/T-026/receipt.md",
   "spec": ".sdd/specs/vf-analyze-url.md",
-  "status": "todo",
+  "status": "done",
   "tags": [],
   "title": "Axis values in the Analyze URL",
-  "updated": "2026-12-03T13:45:14Z"
+  "updated": "2026-12-03T14:49:10Z"
 }

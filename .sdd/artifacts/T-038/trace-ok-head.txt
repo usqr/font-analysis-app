@@ -1,0 +1,18 @@
+{"t":60,"k":"state","top":null,"n":0,"hov":"","side":-1,"act":false,"dt":0}
+{"t":4215,"k":"state","first":"42dot Sans","y":121,"h":195,"top":0,"n":2037,"hov":"","side":0,"act":false,"dt":0}
+{"t":9915,"k":"mousemove","x":101,"y":251,"tgt":"","tr":true}
+{"t":9939,"k":"mousedown","x":101,"y":251,"tgt":"","tr":true}
+{"t":9997,"k":"mouseup","x":101,"y":251,"tgt":"","tr":true}
+{"t":9997,"k":"click","x":101,"y":251,"tgt":"","tr":true}
+{"t":10163,"k":"change","tgt":"","tr":true}
+{"t":10266,"k":"state","first":"42dot Sans","y":161,"h":195,"top":0,"n":590,"hov":"","side":0,"act":true,"dt":0}
+{"t":11441,"k":"MARK checked"}
+{"t":11622,"k":"mousemove","x":398,"y":258,"tgt":"specimen","tr":true}
+{"t":11642,"k":"state","first":"42dot Sans","y":161,"h":195,"top":0,"n":590,"hov":"42dot Sans","side":0,"act":true,"dt":0}
+{"t":11689,"k":"MARK hovered"}
+{"t":11912,"k":"scroll","tgt":"lib-content","top":42}
+{"t":11913,"k":"state","first":"42dot Sans","y":119,"h":195,"top":42,"n":590,"hov":"42dot Sans","side":0,"act":true,"dt":0}
+{"t":11938,"k":"mousemove","x":398,"y":412,"tgt":"cmp-label","tr":true}
+{"t":11948,"k":"mousedown","x":398,"y":412,"tgt":"cmp-label","tr":true}
+{"t":11950,"k":"mouseup","x":398,"y":412,"tgt":"cmp-label","tr":true}
+{"t":11950,"k":"click","x":398,"y":412,"tgt":"cmp-label","tr":true}

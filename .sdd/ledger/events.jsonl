@@ -106,3 +106,26 @@
 {"ts": "2026-12-03T14:11:02Z", "kind": "set", "task": "T-025", "by": "-", "detail": ""}
 {"ts": "2026-12-03T14:11:06Z", "kind": "claim", "task": "T-035", "by": "pr1-fixes", "detail": ""}
 {"ts": "2026-12-03T14:28:52Z", "kind": "done", "task": "T-035", "by": "pr1-fixes", "detail": ""}
+{"ts": "2026-12-03T14:29:06Z", "kind": "claim", "task": "T-025", "by": "axis-controls", "detail": ""}
+{"ts": "2026-12-03T14:36:46Z", "kind": "done", "task": "T-025", "by": "axis-controls", "detail": ""}
+{"ts": "2026-12-03T14:36:59Z", "kind": "claim", "task": "T-026", "by": "analyze-url", "detail": ""}
+{"ts": "2026-12-03T14:49:10Z", "kind": "done", "task": "T-026", "by": "analyze-url", "detail": ""}
+{"ts": "2026-12-03T14:49:21Z", "kind": "claim", "task": "T-027", "by": "review-pr2", "detail": ""}
+{"ts": "2026-12-03T14:55:23Z", "kind": "review", "task": "T-027", "by": "review-pr2", "detail": ""}
+{"ts": "2026-12-03T14:55:35Z", "kind": "add", "task": "T-036", "by": "-", "detail": "Fix PR 2 review findings (B1 glyph axes, B2 Back navigation)"}
+{"ts": "2026-12-03T14:55:38Z", "kind": "claim", "task": "T-036", "by": "pr2-fixes", "detail": ""}
+{"ts": "2026-12-03T15:09:15Z", "kind": "add", "task": "T-037", "by": "pr2-fixes", "detail": "Make compare-axes 'a file loads one time' e2e test stable (flaky before T-036)"}
+{"ts": "2026-12-03T15:09:15Z", "kind": "done", "task": "T-036", "by": "pr2-fixes", "detail": ""}
+{"ts": "2026-12-03T15:09:30Z", "kind": "claim", "task": "T-037", "by": "flake-load", "detail": ""}
+{"ts": "2026-12-03T15:21:23Z", "kind": "done", "task": "T-037", "by": "flake-load", "detail": ""}
+{"ts": "2026-12-03T15:21:35Z", "kind": "reopen", "task": "T-027", "by": "-", "detail": "re-review after T-036 and T-037"}
+{"ts": "2026-12-03T15:21:37Z", "kind": "set", "task": "T-037", "by": "-", "detail": ""}
+{"ts": "2026-12-03T15:21:39Z", "kind": "claim", "task": "T-027", "by": "review-pr2b", "detail": ""}
+{"ts": "2026-12-03T15:48:23Z", "kind": "add", "task": "T-038", "by": "review-pr2b", "detail": "Fix the flaky static test 'compare shows two weights' (hover lost after filter/scroll)"}
+{"ts": "2026-12-03T15:48:49Z", "kind": "done", "task": "T-027", "by": "review-pr2b", "detail": ""}
+{"ts": "2026-12-03T15:49:01Z", "kind": "set", "task": "T-038", "by": "-", "detail": ""}
+{"ts": "2026-12-03T15:49:01Z", "kind": "set", "task": "T-028", "by": "-", "detail": ""}
+{"ts": "2026-12-03T15:49:05Z", "kind": "claim", "task": "T-038", "by": "flake-static", "detail": ""}
+{"ts": "2026-12-03T16:10:03Z", "kind": "add", "task": "T-039", "by": "flake-static", "detail": "Wait for the open hover panel in library-state and library-features e2e"}
+{"ts": "2026-12-03T16:10:03Z", "kind": "add", "task": "T-040", "by": "flake-static", "detail": "Show an error in Analyze if a font does not load (T-027 R3)"}
+{"ts": "2026-12-03T16:10:06Z", "kind": "done", "task": "T-038", "by": "flake-static", "detail": ""}

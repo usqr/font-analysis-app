@@ -1,0 +1,20 @@
+{
+  "acceptance": [
+    "An e2e test shows the error text for a damaged font file"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 0,
+  "blocker": null,
+  "created": "2026-12-03T16:10:03Z",
+  "deps": [],
+  "id": "T-040",
+  "owner": null,
+  "priority": 3,
+  "receipt": null,
+  "spec": null,
+  "status": "todo",
+  "tags": [],
+  "title": "Show an error in Analyze if a font does not load (T-027 R3)",
+  "updated": "2026-12-03T16:10:03Z"
+}

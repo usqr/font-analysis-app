@@ -1,0 +1,20 @@
+{
+  "acceptance": [
+    "Root cause found with evidence; one-load assertion unchanged (criterion added after the task, from its brief)"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T15:09:15Z",
+  "deps": [],
+  "id": "T-037",
+  "owner": "flake-load",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-037/receipt.md",
+  "spec": null,
+  "status": "done",
+  "tags": [],
+  "title": "Make compare-axes 'a file loads one time' e2e test stable (flaky before T-036)",
+  "updated": "2026-12-03T15:21:37Z"
+}
