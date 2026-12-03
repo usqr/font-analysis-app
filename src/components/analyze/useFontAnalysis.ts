@@ -136,6 +136,6 @@ export function useFontAnalysis(activeTab: AnalysisTab) {
 
   return {
     fontData, analysis, shownFont: shown?.font ?? null, analyzing, features, rawMeta,
-    axisValues, setAxisValue, resetAxes, load, reset,
+    axisValues, setAxisValue, setAxisValues, resetAxes, load, reset,
   };
 }

@@ -1,5 +1,6 @@
 import type { Font, Glyph } from 'opentype.js';
 import { readAxes } from './fontAxes.js';
+import { round2 } from './format.js';
 
 /** Axis tag → value, for example { wght: 700, wdth: 90 }. */
 export type AxisValues = Record<string, number>;
@@ -77,8 +78,6 @@ export function parseAxisValuesKey(key: string): AxisValues {
   }
   return values;
 }
-
-export const round2 = (v: number) => Math.round(v * 100) / 100 + 0; // "+ 0" changes -0 to 0
 
 const isTag = (tag: string) => /^[\x21-\x7e ]{4}$/.test(tag) && !/[,;:@]/.test(tag);
 

@@ -12,6 +12,7 @@ const PATHS = {
   info: <><circle cx="12" cy="12" r="8.5" /><path d="M12 11v5M12 8v.01" /></>,
   upload: <path d="M12 15V4M7.5 8.5L12 4l4.5 4.5M5 15v3.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V15" />,
   back: <path d="M19 12H5M11 6l-6 6 6 6" />,
+  reset: <path d="M4.5 5v5h5M5 10a7.5 7.5 0 1 1-.4 4" />,
   collapse: <><path d="M10 7l5 5-5 5" /><path d="M19 5v14" /></>,
   compareEmpty: <><path d="M3 18h18M3 6h18" strokeDasharray="2 2" /><path d="M6 18l3.5-10L13 18M7.3 14.5h4.4M15 18v-6m0 1.2c.6-1 1.5-1.4 2.5-1.4 1.6 0 2.5 1.2 2.5 3.1S19.1 18 17.5 18c-1 0-1.9-.4-2.5-1.4" /></>,
 };

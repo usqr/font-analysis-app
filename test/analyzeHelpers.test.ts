@@ -1,10 +1,15 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
 import type { Font } from 'opentype.js';
 import type { FullAnalysis } from '../src/types/index.ts';
 import { extractRawMetadata } from '../src/lib/rawMetadata.ts';
 import { summaryStats } from '../src/lib/summaryStats.ts';
-import { readAxes } from '../src/lib/fontAxes.ts';
+import { parse } from '../src/lib/opentype.ts';
+import { glyphsVary, matchInstance, readAxes, readInstances } from '../src/lib/fontAxes.ts';
+
+const bytes = fs.readFileSync('test/fixtures/Akshar-VF.ttf');
+const akshar = parse(bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength));
 
 const font = (names: Record<string, string>, tables: Record<string, unknown>) =>
   ({ names: Object.fromEntries(Object.entries(names).map(([k, v]) => [k, { en: v }])), tables }) as unknown as Font;
@@ -46,4 +51,40 @@ test('readAxes reads names from a string or from an English name record', () => 
   ] } }));
   assert.deepEqual(axes.map((a) => a.name), ['Weight', 'Width']);
   assert.deepEqual(readAxes(font({}, {})), []);
+});
+
+test('readInstances gives the named instances of the font', () => {
+  const list = readInstances(akshar);
+  assert.equal(list.length, 5);
+  assert.deepEqual(list[0], { name: 'Light', values: { wght: 300, CTRS: 0 } });
+  assert.deepEqual(readInstances(font({}, {})), []);
+});
+
+test('readInstances names an instance without a name', () => {
+  const coordinates = { wght: 400 };
+  const list = readInstances(font({}, { fvar: { axes: [], instances: [
+    { coordinates }, { coordinates, postScriptName: { en: 'A-Bold' } },
+  ] } }));
+  assert.deepEqual(list.map((i) => i.name), ['Instance 1', 'A-Bold']);
+});
+
+test('matchInstance compares all axes, and an axis without a value is at its default', () => {
+  const list = readInstances(akshar);
+  const axes = readAxes(akshar);
+  assert.equal(matchInstance(list, {}, axes), 'Light');
+  assert.equal(matchInstance(list, { wght: 700 }, axes), 'Bold');
+  assert.equal(matchInstance(list, { wght: 310 }, axes), null);
+  assert.equal(matchInstance(list, { wght: 700, CTRS: 50 }, axes), null);
+});
+
+test('matchInstance ignores a difference that the rounding removes', () => {
+  const axes = [{ tag: 'opsz', minValue: 8, defaultValue: 14.3999938, maxValue: 20 }];
+  assert.equal(matchInstance([{ name: 'Text', values: { opsz: 14.3999938 } }], { opsz: 14.4 }, axes), 'Text');
+});
+
+test('glyphsVary is true only for a font with GSUB feature variations', () => {
+  assert.equal(glyphsVary(akshar), false);
+  assert.equal(glyphsVary(font({}, {})), false);
+  assert.equal(glyphsVary(font({}, { gsub: { variations: [] } })), false);
+  assert.equal(glyphsVary(font({}, { gsub: { variations: [{}] } })), true);
 });
