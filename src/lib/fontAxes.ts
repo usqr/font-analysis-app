@@ -34,16 +34,26 @@ export interface NamedInstance { name: string; values: AxisValues }
 
 export function readInstances(font: Font): NamedInstance[] {
   const list = (font.tables.fvar as { instances?: FvarInstance[] } | undefined)?.instances ?? [];
-  return list.map((inst, i) => ({
+  return uniqueNames(list.map((inst, i) => ({
     name: inst.name?.en || (inst.postScriptName && inst.postScriptName.en) || `Instance ${i + 1}`,
     values: { ...inst.coordinates },
-  }));
+  })));
 }
 
-/** The name of the instance at `values`, or null. An axis without a value is at its default. */
-export function matchInstance(list: NamedInstance[], values: AxisValues, axes: VariableAxis[]): string | null {
+/** Adds the axis values that differ to equal names, for example "Regular (opsz 12)". */
+function uniqueNames(list: NamedInstance[]): NamedInstance[] {
+  return list.map((inst) => {
+    const same = list.filter((other) => other.name === inst.name);
+    const differ = Object.entries(inst.values).filter(([tag, v]) => same.some((other) => other.values[tag] !== v));
+    if (!differ.length) return inst;
+    return { ...inst, name: `${inst.name} (${differ.map(([tag, v]) => `${tag} ${round2(v)}`).join(', ')})` };
+  });
+}
+
+/** The index of the instance at `values`, or -1. Names can be equal. An axis without a value is at its default. */
+export function matchInstance(list: NamedInstance[], values: AxisValues, axes: VariableAxis[]): number {
   const at = (v: AxisValues, a: VariableAxis) => round2(v[a.tag] ?? a.defaultValue);
-  return list.find((inst) => axes.every((a) => at(inst.values, a) === at(values, a)))?.name ?? null;
+  return list.findIndex((inst) => axes.every((a) => at(inst.values, a) === at(values, a)));
 }
 
 /** True if axis values can replace glyphs (GSUB feature variations). The measurements do not apply them. */

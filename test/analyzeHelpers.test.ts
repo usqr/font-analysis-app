@@ -68,18 +68,32 @@ test('readInstances names an instance without a name', () => {
   assert.deepEqual(list.map((i) => i.name), ['Instance 1', 'A-Bold']);
 });
 
+test('readInstances adds the values that differ to equal names', () => {
+  const at = (n: string, opsz: number, wght: number) => ({ name: { en: n }, coordinates: { opsz, wght } });
+  const list = readInstances(font({}, { fvar: { axes: [], instances: [
+    at('Regular', 6, 400), at('Regular', 12, 400), at('Bold', 6, 700),
+  ] } }));
+  assert.deepEqual(list.map((i) => i.name), ['Regular (opsz 6)', 'Regular (opsz 12)', 'Bold']);
+});
+
+test('readInstances keeps equal names of equal values', () => {
+  const inst = { name: { en: 'Regular' }, coordinates: { wght: 400 } };
+  const list = readInstances(font({}, { fvar: { axes: [], instances: [inst, inst] } }));
+  assert.deepEqual(list.map((i) => i.name), ['Regular', 'Regular']);
+});
+
 test('matchInstance compares all axes, and an axis without a value is at its default', () => {
   const list = readInstances(akshar);
   const axes = readAxes(akshar);
-  assert.equal(matchInstance(list, {}, axes), 'Light');
-  assert.equal(matchInstance(list, { wght: 700 }, axes), 'Bold');
-  assert.equal(matchInstance(list, { wght: 310 }, axes), null);
-  assert.equal(matchInstance(list, { wght: 700, CTRS: 50 }, axes), null);
+  assert.equal(matchInstance(list, {}, axes), 0);
+  assert.equal(matchInstance(list, { wght: 700 }, axes), 4);
+  assert.equal(matchInstance(list, { wght: 310 }, axes), -1);
+  assert.equal(matchInstance(list, { wght: 700, CTRS: 50 }, axes), -1);
 });
 
 test('matchInstance ignores a difference that the rounding removes', () => {
   const axes = [{ tag: 'opsz', minValue: 8, defaultValue: 14.3999938, maxValue: 20 }];
-  assert.equal(matchInstance([{ name: 'Text', values: { opsz: 14.3999938 } }], { opsz: 14.4 }, axes), 'Text');
+  assert.equal(matchInstance([{ name: 'Text', values: { opsz: 14.3999938 } }], { opsz: 14.4 }, axes), 0);
 });
 
 test('glyphsVary is true only for a font with GSUB feature variations', () => {

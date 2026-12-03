@@ -13,11 +13,11 @@ export interface AxisState {
   onReset: () => void;
 }
 
+/** `matchInstance` gives this index if no instance agrees. */
 const CUSTOM = -1;
 
 function InstanceSelect({ axes, instances }: { axes: AxisState; instances: NamedInstance[] }) {
-  const match = matchInstance(instances, axes.values, axes.list);
-  const current = match === null ? CUSTOM : instances.findIndex((i) => i.name === match);
+  const current = matchInstance(instances, axes.values, axes.list);
   return (
     <label className="axis-inst">
       Named instance

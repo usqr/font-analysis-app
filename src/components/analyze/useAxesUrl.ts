@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useRef } from 'react';
 import type { Font } from 'opentype.js';
-import { useLocation, useSearchParams } from 'react-router-dom';
+import { useSearchParams } from 'react-router-dom';
 import { axesParam, axisValuesKey, canonicalAxes, parseAxesParam, type AxisValues } from '../../lib/fontInstance';
 import { AXIS_DEBOUNCE_MS } from './useFontAnalysis';
 
@@ -26,15 +26,17 @@ export function useUrlAxes() {
  */
 export function useAxesUrl(font: Font | null, values: AxisValues, onAxes: (axes: AxisValues) => void) {
   const [params, setParams] = useSearchParams();
-  const { state } = useLocation();
   const param = params.get('axes') ?? '';
   const own = font ? paramOf(font, values) : param;
-  // The write marks its history entry, so that it does not look like a link.
-  const written: unknown = (state as { axes?: unknown } | null)?.axes;
   const seen = useRef(param);
+  // The value of the last write. It stops only the next change of the parameter from looking external:
+  // Back to an entry that the app wrote must give its values.
+  const written = useRef<string | null>(null);
 
   useEffect(() => {
-    const external = param !== seen.current && param !== written;
+    const changed = param !== seen.current;
+    const external = changed && param !== written.current;
+    if (changed) written.current = null;
     seen.current = param;
     if (!font || own === param) return;
     if (external) { onAxes(canonicalAxes(font, parseAxesParam(param)) ?? {}); return; }
@@ -42,12 +44,13 @@ export function useAxesUrl(font: Font | null, values: AxisValues, onAxes: (axes:
     const timer = setTimeout(() => {
       // A navigation that React did not show yet must not be undone.
       if (window.location.href !== href) return;
+      written.current = own;
       setParams((p) => {
         const next = new URLSearchParams(p);
         if (own) next.set('axes', own); else next.delete('axes');
         return next;
-      }, { replace: true, state: { axes: own } });
+      }, { replace: true });
     }, AXIS_DEBOUNCE_MS);
     return () => clearTimeout(timer);
-  }, [font, own, param, written, onAxes, setParams]);
+  }, [font, own, param, onAxes, setParams]);
 }

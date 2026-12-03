@@ -53,9 +53,11 @@ export function useLibraryFont(
     Promise.all([fetchFontData(fontId), fetchDatabase()])
       .then(([data, db]) => {
         if (cancelled) return;
+        // Parse first: after a failure, `lib` must not be the font that did not load.
+        const fontData = toFontData(data);
         const meta = db.fonts.find((f) => f.id === fontId);
         setLib(meta ? toLibraryFont(meta, db.fonts, db.starredFamilies ?? []) : null);
-        onFont(toFontData(data), meta?.analysis);
+        onFont(fontData, meta?.analysis);
       })
       .catch((e) => {
         console.error('Failed to load font from library:', e);

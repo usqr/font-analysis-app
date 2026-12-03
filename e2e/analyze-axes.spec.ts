@@ -2,13 +2,13 @@ import { test, expect, type Page } from '@playwright/test';
 
 interface DbFont { id: string; familyName: string }
 
-async function openFont(page: Page, family: string, query = '') {
+async function openFont(page: Page, family: string, query = '', ready = slider) {
   const res = await page.request.get('/api/database');
   const { fonts } = await res.json() as { fonts: DbFont[] };
   const font = fonts.find((f) => f.familyName.startsWith(family));
   expect(font, `the database has ${family}`).toBeDefined();
   await page.goto(`/analyze/${font!.id}${query}`);
-  await expect(slider(page)).toBeVisible({ timeout: 20_000 });
+  await expect(ready(page)).toBeVisible({ timeout: 20_000 });
 }
 
 const slider = (page: Page) => page.getByRole('slider', { name: 'Weight (wght)', exact: true });
@@ -94,6 +94,58 @@ test('a font with feature variations shows the note', async ({ page }) => {
     .toHaveText('Some axis values replace glyphs in this font. The measurements use the glyphs without replacement.');
 });
 
+test('the Glyphs tab draws every axis at the shown value', async ({ page }) => {
+  await openFont(page, 'Fraunces');
+  const controls = page.locator('.axis-bar');
+  await page.getByRole('tab', { name: 'Glyphs' }).click();
+  await expect(controls).toBeVisible();
+  const sliders = controls.getByRole('slider');
+  const shown = await sliders.evaluateAll((els) => els.map((el) => {
+    const tag = /\((\w{4})\)/.exec(el.getAttribute('aria-label') ?? '')?.[1];
+    return `'${tag}' ${(el as HTMLInputElement).value}`;
+  }));
+  expect(shown.length).toBeGreaterThan(1);
+  const drawn = () => page.getByTestId('glyph-grid').evaluate((el) => (el as HTMLElement).style.getPropertyValue('--glyph-variation'));
+  expect((await drawn()).split(', ').sort()).toEqual(shown.sort());
+
+  await slider(page).fill('500');
+  await expect.poll(drawn).toContain("'wght' 500");
+  expect(await drawn()).toContain("'opsz'");
+});
+
+test('the Glyphs tab shows the note about replaced glyphs', async ({ page }) => {
+  await openFont(page, 'Fraunces');
+  await page.getByRole('tab', { name: 'Glyphs' }).click();
+  await expect(page.getByTestId('glyph-grid')).toBeVisible();
+  await expect(page.getByRole('note').filter({ hasText: 'replace glyphs' })).toBeVisible();
+});
+
+test('the preview text and size stay after a visit to the Glyphs tab', async ({ page }) => {
+  await openFont(page, 'Akshar');
+  const text = page.getByRole('textbox', { name: 'Preview text' });
+  await page.getByRole('slider', { name: 'CTRS' }).scrollIntoViewIfNeeded();
+  await text.fill('Hamburg');
+  await page.getByRole('slider', { name: 'Preview size' }).fill('160');
+  await page.getByRole('tab', { name: 'Glyphs' }).click();
+  await expect(page.getByTestId('glyph-grid')).toBeVisible();
+  await page.getByRole('tab', { name: 'Contrast' }).click();
+  await page.getByRole('slider', { name: 'CTRS' }).scrollIntoViewIfNeeded();
+  await expect(text).toHaveValue('Hamburg');
+  await expect(page.getByRole('slider', { name: 'Preview size' })).toHaveValue('160');
+});
+
+// Jaro has five "Regular" instances, one for each `opsz`.
+test('instances with equal names can each be selected', async ({ page }) => {
+  await openFont(page, 'Jaro', '', instance);
+  const labels = await instance(page).locator('option:not([disabled])').allTextContents();
+  expect(labels.length).toBeGreaterThan(1);
+  expect(new Set(labels).size).toBe(labels.length);
+  for (const label of [labels[2], labels[0]]) {
+    await instance(page).selectOption({ label });
+    await expect(selected(page)).toHaveText(label);
+  }
+});
+
 test.describe('Axis values in the URL', () => {
   test('the URL sets the axes', async ({ page }) => {
     await openFont(page, 'Akshar', '?axes=wght:640');
@@ -173,6 +225,55 @@ test.describe('Axis values in the URL', () => {
     await page.goBack();
     await expect(slider(page)).toHaveValue('640');
     expect(axesOf(page)).toBe('wght:640');
+  });
+
+  test('Back to an entry that the app wrote restores its values', async ({ page }) => {
+    await openFont(page, 'Akshar');
+    await slider(page).fill('520');
+    await expect.poll(() => axesOf(page)).toBe('wght:520');
+    await page.evaluate(() => {
+      history.pushState(null, '', '?axes=wght:400');
+      dispatchEvent(new PopStateEvent('popstate', { state: null }));
+    });
+    await expect(slider(page)).toHaveValue('400');
+    await page.goBack();
+    await expect(slider(page)).toHaveValue('520');
+    await page.waitForTimeout(400);
+    expect(axesOf(page)).toBe('wght:520');
+    await page.goForward();
+    await expect(slider(page)).toHaveValue('400');
+    await page.waitForTimeout(400);
+    expect(axesOf(page)).toBe('wght:400');
+  });
+
+  test('a damaged font file leaves the URL without axes', async ({ page }) => {
+    await openFont(page, 'Open Sans', '?axes=wght:640');
+    await page.route('**/api/fonts/**', async (route) => {
+      const response = await route.fetch();
+      const json = await response.json() as object;
+      await route.fulfill({ response, json: { ...json, base64Data: Buffer.from('damaged').toString('base64') } });
+    });
+    const failed = page.waitForEvent('console', (m) => m.text().includes('Failed to load font'));
+    await page.getByTestId('family-style-toggle').getByRole('button', { name: 'Upright' }).click();
+    await failed;
+    await expect(slider(page)).toBeVisible();
+    await page.waitForTimeout(400);
+    expect(axesOf(page)).toBeNull();
+  });
+
+  test('a pending write does not undo a navigation', async ({ page }) => {
+    await openFont(page, 'Akshar');
+    await slider(page).evaluate(async (el: HTMLInputElement) => {
+      Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!.call(el, '520');
+      el.dispatchEvent(new Event('input', { bubbles: true }));
+      // The change is shown, and the write waits. React does not see this navigation.
+      await new Promise((r) => setTimeout(r, 10));
+      history.pushState(null, '', '?other=1');
+    });
+    // The analysis of the new values runs after the same wait as the write.
+    await expect.poll(() => shownAxes(page)).toBe('wght=520,CTRS=0');
+    await page.waitForTimeout(400);
+    expect(new URL(page.url()).search).toBe('?other=1');
   });
 
   test('a damaged URL loads the valid parts', async ({ page }) => {

@@ -1,6 +1,6 @@
-import { useState, useRef, useMemo, useEffect, useCallback } from 'react';
+import { useState, useRef, useMemo, useEffect } from 'react';
 import { useParams, useNavigate, Link } from 'react-router-dom';
-import type { AnalysisTab, FontData, FullAnalysis } from '../types';
+import type { AnalysisTab } from '../types';
 import { FontUploader } from './FontUploader';
 import { exportAnalysisJSON, exportCanvasAsAvif } from '../lib/exportUtils';
 import { IS_STATIC } from '../lib/env';
@@ -8,14 +8,14 @@ import { readAxes, readInstances } from '../lib/fontAxes';
 import { readLastFont, writeLastFont } from '../lib/lastFont';
 import { summaryStats } from '../lib/summaryStats';
 import { AxisControls, type AxisState } from './axes/AxisControls';
+import { GlyphsVaryNote } from './axes/GlyphsVaryNote';
+import { usePreviewText } from './axes/usePreviewText';
 import { AnalysisArea } from './analyze/AnalysisPanel';
 import { AnalysisSide } from './analyze/AnalysisSide';
 import { FontHeader } from './analyze/FontHeader';
 import { LocalFontActions } from './analyze/LocalFontActions';
 import { SubTabs, type TabDef } from './analyze/SubTabs';
-import { useAxesUrl, useUrlAxes } from './analyze/useAxesUrl';
-import { useFontAnalysis } from './analyze/useFontAnalysis';
-import { useLibraryFont } from './analyze/useLibraryFont';
+import { useAnalyzedFont } from './analyze/useAnalyzedFont';
 
 const TABS: TabDef[] = [
   { id: 'contrast', label: 'Contrast' },
@@ -57,13 +57,10 @@ export function AnalyzeView() {
   const [activeTab, setActiveTab] = useState<AnalysisTab>('contrast');
   const [reloadTick, setReloadTick] = useState(0);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-  const { fontData, analysis, shownFont, analyzing, features, rawMeta, axisValues, setAxisValue, setAxisValues, resetAxes, load, reset } = useFontAnalysis(activeTab);
-  const urlAxes = useUrlAxes();
-  const openFont = useCallback((data: FontData, stored?: FullAnalysis) => load(data, stored, urlAxes()), [load, urlAxes]);
-  const { loading, lib } = useLibraryFont(fontId, reloadTick, openFont);
-  // Only a loaded library font has URL state. After a failed load, `fontData` is still the font before it.
-  const urlFont = !loading && fontId && lib?.meta.id === fontId ? fontData?.font ?? null : null;
-  useAxesUrl(urlFont, axisValues, setAxisValues);
+  const preview = usePreviewText();
+  const {
+    fontData, analysis, shownFont, analyzing, features, rawMeta, axisValues, setAxisValue, setAxisValues, resetAxes, load, reset, loading, lib,
+  } = useAnalyzedFont(fontId, reloadTick, activeTab);
 
   // An uploaded font has no library id: no glyph view and no axis preview text.
   const tabs = useMemo(() => (fontId ? TABS : TABS.filter((t) => t.id !== 'glyphs')), [fontId]);
@@ -104,12 +101,15 @@ export function AnalyzeView() {
           tab={activeTab} fontData={viewData ?? fontData} fontId={fontId} analysis={analysis} canvasRef={canvasRef} analyzing={analyzing}
           axisValues={axisValues}
           axisBar={axes.length > 0 && (
-            <div className="axis-bar"><AxisControls axes={axisState} instances={instances} /></div>
+            <div className="axis-bar">
+              <AxisControls axes={axisState} instances={instances} />
+              <GlyphsVaryNote font={fontData.font} />
+            </div>
           )}
           side={(
             <AnalysisSide
               stats={stats} fontData={fontData} filePath={IS_STATIC ? undefined : lib?.meta.filePath}
-              axes={axisState} instances={instances} fontId={fontId}
+              axes={axisState} instances={instances} preview={preview} fontId={fontId}
               features={features} rawMeta={rawMeta}
             />
           )}

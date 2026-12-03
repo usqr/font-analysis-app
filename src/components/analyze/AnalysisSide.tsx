@@ -8,6 +8,7 @@ import type { RawMetaSection } from '../../lib/rawMetadata';
 import type { Stat } from '../../lib/summaryStats';
 import { AxisControls, type AxisState } from '../axes/AxisControls';
 import { GlyphsVaryNote } from '../axes/GlyphsVaryNote';
+import type { PreviewState } from '../axes/usePreviewText';
 import { FontPreview } from './FontPreview';
 
 function Section({ id, title, count, children }: { id: string; title: string; count?: string; children: ReactNode }) {
@@ -22,12 +23,13 @@ function Section({ id, title, count, children }: { id: string; title: string; co
   );
 }
 
-export function AnalysisSide({ stats, fontData, filePath, axes, instances, fontId, features, rawMeta }: {
+export function AnalysisSide({ stats, fontData, filePath, axes, instances, preview, fontId, features, rawMeta }: {
   stats: Stat[];
   fontData: FontData;
   filePath?: string;
   axes: AxisState;
   instances: NamedInstance[];
+  preview: PreviewState;
   /** The library id. An uploaded font has none, so it has no preview text. */
   fontId?: string;
   features: string[];
@@ -57,7 +59,7 @@ export function AnalysisSide({ stats, fontData, filePath, axes, instances, fontI
         <Section id="h-axes" title="Variable axes" count={`${axes.list.length} ${axes.list.length === 1 ? 'axis' : 'axes'}`}>
           <AxisControls axes={axes} instances={instances} />
           <GlyphsVaryNote font={fontData.font} />
-          {fontId && <FontPreview key={fontId} fontId={fontId} values={allAxisValues(fontData.font, axes.values)} />}
+          {fontId && <FontPreview key={fontId} fontId={fontId} values={allAxisValues(fontData.font, axes.values)} preview={preview} />}
         </Section>
       )}
       {features.length > 0 && (
