@@ -5,19 +5,19 @@
   ],
   "agent": "general-purpose",
   "artifacts": [],
-  "attempts": 0,
+  "attempts": 1,
   "blocker": null,
   "created": "2026-12-03T13:45:14Z",
   "deps": [
     "T-031"
   ],
   "id": "T-032",
-  "owner": null,
+  "owner": "compare-metrics",
   "priority": 3,
-  "receipt": null,
+  "receipt": ".sdd/artifacts/T-032/receipt.md",
   "spec": ".sdd/specs/vf-compare-metrics.md",
-  "status": "todo",
+  "status": "done",
   "tags": [],
   "title": "Compare metrics, baseline and differences",
-  "updated": "2026-12-03T13:45:14Z"
+  "updated": "2026-12-03T17:03:04Z"
 }

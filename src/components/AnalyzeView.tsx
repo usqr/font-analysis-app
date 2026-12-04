@@ -9,6 +9,7 @@ import { summaryStats } from '../lib/summaryStats';
 import { AxisControls, type AxisState } from './axes/AxisControls';
 import { GlyphsVaryNote } from './axes/GlyphsVaryNote';
 import { usePreviewText } from './axes/usePreviewText';
+import { AddToCompare } from './analyze/AddToCompare';
 import { AnalysisArea } from './analyze/AnalysisPanel';
 import { AnalysisSide } from './analyze/AnalysisSide';
 import { FontHeader } from './analyze/FontHeader';
@@ -77,6 +78,7 @@ export function AnalyzeView() {
     <div className="analyze-page">
       <section className="loaded" aria-labelledby="font-name">
         <FontHeader fontData={fontData} lib={lib} onReset={handleReset} onOpen={(id) => navigate(`/analyze/${id}`)}>
+          <AddToCompare lib={lib} fontId={fontId} font={fontData.font} values={axisValues} />
           <button type="button" className="btn" onClick={() => analysis && exportAnalysisJSON(fontData, analysis)} disabled={!analysis || stale}>Export JSON</button>
           <button type="button" className="btn" onClick={exportImage} disabled={!analysis || activeTab === 'glyphs' || activeTab === 'axes'}>Export Image</button>
           {!IS_STATIC && lib && (

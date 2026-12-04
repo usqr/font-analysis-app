@@ -4,6 +4,9 @@ import type { AxisValues } from '../../lib/fontInstance';
 
 /** One compared style, with the metrics that the stage and the table show. */
 export interface ComparedFont extends ComparedMetrics {
+  /** The id of the row. It stays the same during the edits of the version. */
+  id: number;
+  /** The key of the version (`entryKey`). It changes at each edit. */
   key: string;
   fontId: string;
   family: string;
@@ -20,4 +23,14 @@ export interface ComparedFont extends ComparedMetrics {
   base: Font;
   /** The canonical axis values (see `canonicalAxes`). */
   axes?: AxisValues;
+}
+
+export interface StageProps {
+  /** The visible fonts. */
+  fonts: ComparedFont[];
+  text: string;
+  size: number;
+  normalize: boolean;
+  /** Width of the canvas area, in pixels. */
+  width: number;
 }

@@ -140,3 +140,17 @@
 {"ts": "2026-12-03T16:34:05Z", "kind": "set", "task": "T-031", "by": "-", "detail": ""}
 {"ts": "2026-12-03T16:34:09Z", "kind": "claim", "task": "T-041", "by": "pr3-fixes", "detail": ""}
 {"ts": "2026-12-03T16:43:50Z", "kind": "done", "task": "T-041", "by": "pr3-fixes", "detail": ""}
+{"ts": "2026-12-03T16:44:02Z", "kind": "claim", "task": "T-031", "by": "add-compare", "detail": ""}
+{"ts": "2026-12-03T16:52:33Z", "kind": "done", "task": "T-031", "by": "add-compare", "detail": ""}
+{"ts": "2026-12-03T16:52:41Z", "kind": "claim", "task": "T-032", "by": "compare-metrics", "detail": ""}
+{"ts": "2026-12-03T17:03:04Z", "kind": "done", "task": "T-032", "by": "compare-metrics", "detail": ""}
+{"ts": "2026-12-03T17:03:13Z", "kind": "claim", "task": "T-033", "by": "compare-edit", "detail": ""}
+{"ts": "2026-12-03T17:16:06Z", "kind": "done", "task": "T-033", "by": "compare-edit", "detail": ""}
+{"ts": "2026-12-03T17:16:16Z", "kind": "claim", "task": "T-034", "by": "review-pr4", "detail": ""}
+{"ts": "2026-12-03T17:24:35Z", "kind": "review", "task": "T-034", "by": "review-pr4", "detail": ""}
+{"ts": "2026-12-03T17:24:58Z", "kind": "add", "task": "T-043", "by": "pr4-fixes", "detail": "Fix PR 4 review findings"}
+{"ts": "2026-12-03T17:25:03Z", "kind": "claim", "task": "T-043", "by": "pr4-fixes", "detail": ""}
+{"ts": "2026-12-03T17:34:42Z", "kind": "done", "task": "T-043", "by": "pr4-fixes", "detail": ""}
+{"ts": "2026-12-03T17:34:56Z", "kind": "reopen", "task": "T-034", "by": "review-pr4b", "detail": "Re-review commit 1dc8101"}
+{"ts": "2026-12-03T17:34:56Z", "kind": "claim", "task": "T-034", "by": "review-pr4b", "detail": ""}
+{"ts": "2026-12-03T17:40:26Z", "kind": "done", "task": "T-034", "by": "review-pr4b", "detail": ""}

@@ -22,19 +22,20 @@ export function sampleStops(axis: VariableAxis, n = 11): number[] {
 /** A glyph without a height gives a ratio that is not finite: it has no value. */
 const finiteOrNull = (v: number | undefined) => (Number.isFinite(v) ? v! : null);
 
+/** The metrics of a font, or of an instance from `fontAt`. */
+export function measureValues(font: Font): SweepPoint['values'] {
+  return {
+    contrast: finiteOrNull(measureContrast(font, 'o')?.contrastRatio),
+    weight: finiteOrNull(measureWeight(font)?.fillRatio),
+    xHeight: finiteOrNull(measureXHeight(font)?.xHeight),
+    width: finiteOrNull(analyzeProportions(font)?.widthToHeightRatio),
+    spacing: finiteOrNull(analyzeSpacing(font)?.ratio),
+  };
+}
+
 /** The metrics of `base` with the axis `tag` at `at`. The other axes keep their values from `axes`. */
 export function measureSample(base: Font, tag: string, at: number, axes: AxisValues): SweepPoint {
-  const font = fontAt(base, { ...axes, [tag]: at });
-  return {
-    at,
-    values: {
-      contrast: finiteOrNull(measureContrast(font, 'o')?.contrastRatio),
-      weight: finiteOrNull(measureWeight(font)?.fillRatio),
-      xHeight: finiteOrNull(measureXHeight(font)?.xHeight),
-      width: finiteOrNull(analyzeProportions(font)?.widthToHeightRatio),
-      spacing: finiteOrNull(analyzeSpacing(font)?.ratio),
-    },
-  };
+  return { at, values: measureValues(fontAt(base, { ...axes, [tag]: at })) };
 }
 
 /** The range of a metric, and its change from the first value to the last one. Null if there is no value. */
