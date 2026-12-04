@@ -1,8 +1,8 @@
 import { useCallback, useState, type CSSProperties, type DragEvent } from 'react';
 import * as opentype from '../lib/opentype';
-import { decompress as woff2Decompress } from 'wawoff2';
 import type { FontData, SampleFont } from '../types';
 import { SAMPLE_FONTS, sampleFontUrl } from '../lib/sampleFonts';
+import { decompressWoff2 } from '../lib/woff2';
 import { Icon } from './ui/Icon';
 
 const SAMPLE_CATEGORY: Record<SampleFont['category'], { label: string; color: string }> = {
@@ -18,11 +18,7 @@ const SAMPLE_FACES = SAMPLE_FONTS
   .join('');
 
 async function parseFont(buffer: ArrayBuffer, fileName: string): Promise<FontData> {
-  let data = buffer;
-  if (fileName.toLowerCase().endsWith('.woff2')) {
-    const out = await woff2Decompress(new Uint8Array(buffer));
-    data = out instanceof ArrayBuffer ? out : (out as Uint8Array).buffer as ArrayBuffer;
-  }
+  const data = fileName.toLowerCase().endsWith('.woff2') ? await decompressWoff2(buffer) : buffer;
   const font = opentype.parse(data);
   return {
     font,
