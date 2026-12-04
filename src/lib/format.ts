@@ -8,6 +8,13 @@ export function signedInt(n: number): string {
   return r < 0 ? `${MINUS}${-r}` : String(r);
 }
 
+/** `n` with a fixed number of decimals and its sign. A value that rounds to zero has no sign. */
+export function signedFixed(n: number, decimals: number): string {
+  const text = Math.abs(n).toFixed(decimals);
+  if (Number(text) === 0) return text;
+  return `${n < 0 ? MINUS : '+'}${text}`;
+}
+
 /** The position of `v` between `min` and `max`, as a CSS percentage. */
 export function pctOf(v: number, min: number, max: number): string {
   return `${((v - min) / (max - min || 1)) * 100}%`;

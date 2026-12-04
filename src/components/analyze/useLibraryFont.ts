@@ -15,7 +15,8 @@ export interface LibraryFont {
 
 function toFontData(data: StoredFontData): FontData {
   const binary = Uint8Array.from(atob(data.base64Data), (c) => c.charCodeAt(0));
-  const font = opentype.parse(binary.buffer as ArrayBuffer);
+  const bytes = binary.buffer as ArrayBuffer;
+  const font = opentype.parse(bytes);
   return {
     font,
     fileName: `${data.familyName}-${data.subfamilyName}.${data.format}`,
@@ -25,6 +26,7 @@ function toFontData(data: StoredFontData): FontData {
     ascender: font.ascender,
     descender: font.descender,
     glyphCount: font.glyphs.length,
+    bytes,
   };
 }
 
