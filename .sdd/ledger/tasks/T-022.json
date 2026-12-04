@@ -1,0 +1,23 @@
+{
+  "acceptance": [
+    "test/comparedFont.test.ts passes: x-height 500 and 520, base not changed",
+    "e2e/library-state.spec.ts passes; factor 1.15 is gone"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T13:45:13Z",
+  "deps": [
+    "T-021"
+  ],
+  "id": "T-022",
+  "owner": "compare-instance",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-022/receipt.md",
+  "spec": ".sdd/specs/vf-compare-instance.md",
+  "status": "done",
+  "tags": [],
+  "title": "Measure and draw the instance in Compare",
+  "updated": "2026-12-03T13:49:55Z"
+}

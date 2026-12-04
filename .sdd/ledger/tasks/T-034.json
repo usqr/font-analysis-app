@@ -1,0 +1,23 @@
+{
+  "acceptance": [
+    "review.md covers the full branch diff and has 0 blocking findings",
+    "The PR checks were run again, with real results in the receipt"
+  ],
+  "agent": "code-reviewer",
+  "artifacts": [],
+  "attempts": 0,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-033"
+  ],
+  "id": "T-034",
+  "owner": null,
+  "priority": 3,
+  "receipt": null,
+  "spec": ".sdd/specs/vf-review-pr4.md",
+  "status": "todo",
+  "tags": [],
+  "title": "Review PR 4 (feat/compare-versions)",
+  "updated": "2026-12-03T13:45:14Z"
+}

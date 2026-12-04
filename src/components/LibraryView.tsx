@@ -28,7 +28,7 @@ type MenuState =
 
 const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
 const toEntry = (o: CompareOption, family: string, label = o.label): CompareEntry =>
-  ({ key: entryKey(o), fontId: o.fontId, wght: o.wght, family, label });
+  ({ key: entryKey(o), fontId: o.fontId, axes: o.axes, family, label });
 
 function ActiveBar({ chips, onClear, onReset }: { chips: ActiveChip[]; onClear: (id: string) => void; onReset: () => void }) {
   return (

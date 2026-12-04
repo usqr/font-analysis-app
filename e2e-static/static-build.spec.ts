@@ -87,7 +87,7 @@ test.describe('Static (GitHub Pages) build', () => {
     await boxes.last().check();
     await page.keyboard.press('Escape');
     await page.getByRole('region', { name: 'Compare tray' }).getByRole('button', { name: 'Compare 2' }).click();
-    await expect(page).toHaveURL(/#\/compare\?ids=[^,]+@\d+,[^,]+@\d+$/);
+    await expect(page).toHaveURL(/#\/compare\?ids=[^,]+@wght:\d+,[^,]+@wght:\d+$/);
     await expect(page.getByRole('heading', { name: 'Comparing 2 fonts' })).toBeVisible();
     await expect(page.locator('svg.stage text')).toHaveCount(2 + 5, { timeout: 30_000 });
   });

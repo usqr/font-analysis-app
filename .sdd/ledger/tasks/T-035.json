@@ -1,0 +1,22 @@
+{
+  "acceptance": [
+    "Each T-024 finding is fixed or has a reason"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T14:10:57Z",
+  "deps": [
+    "T-024"
+  ],
+  "id": "T-035",
+  "owner": "pr1-fixes",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-035/receipt.md",
+  "spec": ".sdd/specs/vf-pr1-fixes.md",
+  "status": "done",
+  "tags": [],
+  "title": "Fix PR 1 review findings and name the flaky unit test",
+  "updated": "2026-12-03T14:28:52Z"
+}

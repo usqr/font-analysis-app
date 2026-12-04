@@ -1,12 +1,13 @@
 // Styles selected for the Compare view, and their form in the `ids` URL parameter.
+import { axesParam, parseAxesParam, validAxes, type AxisValues } from './fontInstance';
 import { readJson, writeJson } from './storage';
 
 const COMPARE_KEY = 'fa:compare';
 
-/** One style: a font file, plus a weight if the file is variable. */
+/** One style: a font file, plus axis values if the file is variable. */
 export interface CompareRef {
   fontId: string;
-  wght?: number;
+  axes?: AxisValues;
 }
 
 export interface CompareEntry extends CompareRef {
@@ -17,24 +18,35 @@ export interface CompareEntry extends CompareRef {
 
 export const COMPARE_MAX = 5;
 
-/** `id` for a static file, `id@700` for a weight of a variable file. */
+/** A ref without `axes` when there are no axis values. */
+function makeRef(fontId: string, axes: AxisValues): CompareRef {
+  return Object.keys(axes).length ? { fontId, axes } : { fontId };
+}
+
+/** `id` for a static file, `id@CTRS:50;wght:700` for a version of a variable file. */
 export function entryKey(ref: CompareRef): string {
-  return ref.wght == null ? ref.fontId : `${ref.fontId}@${ref.wght}`;
+  const axes = axesParam(ref.axes ?? {});
+  return axes ? `${ref.fontId}@${axes}` : ref.fontId;
 }
 
+/** The value of the `ids` URL parameter. The separators of the form stay readable. */
 export function compareParam(refs: CompareRef[]): string {
-  return refs.map(entryKey).join(',');
+  return encodeURIComponent(refs.map(entryKey).join(',')).replace(/%(2C|3A|3B|40)/g, decodeURIComponent);
 }
 
-/** Parses `ids=a,b@700`. Bad weights are dropped, and so are duplicates. */
+/** Axis values of a ref: `CTRS:50;wght:700`, or the old form `700` for a weight. */
+function parseVersion(version: string): AxisValues {
+  return parseAxesParam(/[:;]/.test(version) ? version : `wght:${version}`);
+}
+
+/** Parses `ids=a,b@wght:700`. Bad axis items are dropped, and so are duplicates. */
 export function parseCompareParam(param: string | null): CompareRef[] {
   const seen = new Set<string>();
   const out: CompareRef[] = [];
   for (const part of (param ?? '').split(',')) {
-    const [fontId, w] = part.trim().split('@');
+    const [fontId, version = ''] = part.trim().split('@');
     if (!fontId) continue;
-    const wght = w ? Number(w) : undefined;
-    const ref: CompareRef = wght !== undefined && Number.isFinite(wght) ? { fontId, wght } : { fontId };
+    const ref = makeRef(fontId, parseVersion(version));
     const key = entryKey(ref);
     if (seen.has(key)) continue;
     seen.add(key);
@@ -55,13 +67,19 @@ export function toggleEntry(list: CompareEntry[], entry: CompareEntry): CompareE
   return setEntry(list, entry, !list.some((e) => e.key === entry.key));
 }
 
+/** Stored axis values. Old entries have only a `wght`. */
+function storedAxes(v: { axes?: unknown; wght?: unknown }): AxisValues {
+  const axes = v.axes ?? { wght: v.wght };
+  return typeof axes === 'object' ? validAxes(axes) : {};
+}
+
 /** Entries from stored JSON. Items that are not valid are dropped, and so are duplicates. */
 export function restoreEntries(value: unknown): CompareEntry[] {
   if (!Array.isArray(value)) return [];
   let list: CompareEntry[] = [];
   for (const v of value as Partial<CompareEntry>[]) {
     if (!v || typeof v.fontId !== 'string' || typeof v.family !== 'string' || typeof v.label !== 'string') continue;
-    const ref: CompareRef = typeof v.wght === 'number' && Number.isFinite(v.wght) ? { fontId: v.fontId, wght: v.wght } : { fontId: v.fontId };
+    const ref = makeRef(v.fontId, storedAxes(v));
     list = setEntry(list, { ...ref, key: entryKey(ref), family: v.family, label: v.label }, true);
   }
   return list;

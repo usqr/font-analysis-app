@@ -80,3 +80,29 @@
 {"ts": "2026-12-01T09:23:51Z", "kind": "done", "task": "T-013", "by": "reviewer4", "detail": ""}
 {"ts": "2026-12-01T09:24:04Z", "kind": "claim", "task": "T-017", "by": "integrator", "detail": ""}
 {"ts": "2026-12-01T09:32:05Z", "kind": "done", "task": "T-017", "by": "integrator", "detail": ""}
+{"ts": "2026-12-03T13:45:13Z", "kind": "add", "task": "T-021", "by": "planner", "detail": "Axis values in the Compare model"}
+{"ts": "2026-12-03T13:45:13Z", "kind": "add", "task": "T-022", "by": "planner", "detail": "Measure and draw the instance in Compare"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-023", "by": "planner", "detail": "Compare regression in the browser"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-024", "by": "planner", "detail": "Review PR 1 (feat/compare-axes)"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-025", "by": "planner", "detail": "Shared axis controls and named instances"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-026", "by": "planner", "detail": "Axis values in the Analyze URL"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-027", "by": "planner", "detail": "Review PR 2 (feat/axis-controls)"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-028", "by": "planner", "detail": "Axis sweep functions"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-029", "by": "planner", "detail": "Sweep worker and Axes tab"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-030", "by": "planner", "detail": "Review PR 3 (feat/axis-sweep)"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-031", "by": "planner", "detail": "Add to Compare from Analyze"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-032", "by": "planner", "detail": "Compare metrics, baseline and differences"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-033", "by": "planner", "detail": "Edit, duplicate and stacked layout in Compare"}
+{"ts": "2026-12-03T13:45:14Z", "kind": "add", "task": "T-034", "by": "planner", "detail": "Review PR 4 (feat/compare-versions)"}
+{"ts": "2026-12-03T13:45:24Z", "kind": "claim", "task": "T-021", "by": "axes-model", "detail": ""}
+{"ts": "2026-12-03T13:47:01Z", "kind": "done", "task": "T-021", "by": "axes-model", "detail": ""}
+{"ts": "2026-12-03T13:47:11Z", "kind": "claim", "task": "T-022", "by": "compare-instance", "detail": ""}
+{"ts": "2026-12-03T13:49:55Z", "kind": "done", "task": "T-022", "by": "compare-instance", "detail": ""}
+{"ts": "2026-12-03T13:50:04Z", "kind": "claim", "task": "T-023", "by": "compare-e2e", "detail": ""}
+{"ts": "2026-12-03T14:00:14Z", "kind": "done", "task": "T-023", "by": "compare-e2e", "detail": ""}
+{"ts": "2026-12-03T14:00:33Z", "kind": "claim", "task": "T-024", "by": "review-pr1", "detail": ""}
+{"ts": "2026-12-03T14:10:45Z", "kind": "done", "task": "T-024", "by": "review-pr1", "detail": ""}
+{"ts": "2026-12-03T14:10:57Z", "kind": "add", "task": "T-035", "by": "-", "detail": "Fix PR 1 review findings and name the flaky unit test"}
+{"ts": "2026-12-03T14:11:02Z", "kind": "set", "task": "T-025", "by": "-", "detail": ""}
+{"ts": "2026-12-03T14:11:06Z", "kind": "claim", "task": "T-035", "by": "pr1-fixes", "detail": ""}
+{"ts": "2026-12-03T14:28:52Z", "kind": "done", "task": "T-035", "by": "pr1-fixes", "detail": ""}
