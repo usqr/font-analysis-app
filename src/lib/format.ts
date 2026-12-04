@@ -12,3 +12,6 @@ export function signedInt(n: number): string {
 export function pctOf(v: number, min: number, max: number): string {
   return `${((v - min) / (max - min || 1)) * 100}%`;
 }
+
+/** `v` rounded to 2 decimals. */
+export const round2 = (v: number) => Math.round(v * 100) / 100 + 0; // "+ 0" changes -0 to 0

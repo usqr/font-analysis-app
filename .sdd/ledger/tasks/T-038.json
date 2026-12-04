@@ -1,0 +1,24 @@
+{
+  "acceptance": [
+    "20 of 20 repeats pass under load",
+    "Root cause found with evidence (product or test); no weakened assertion"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [
+    ".sdd/artifacts/T-038/trace-fail-head.txt",
+    ".sdd/artifacts/T-038/new-100x.log"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T15:48:23Z",
+  "deps": [],
+  "id": "T-038",
+  "owner": "flake-static",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-038/receipt.md",
+  "spec": null,
+  "status": "done",
+  "tags": [],
+  "title": "Fix the flaky static test 'compare shows two weights' (hover lost after filter/scroll)",
+  "updated": "2026-12-03T16:10:06Z"
+}

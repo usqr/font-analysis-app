@@ -1,20 +1,19 @@
 # Library filter upgrade
 
-_2026-12-03T14:28:59Z_
+_2026-12-03T16:10:15Z_
 
-## todo (10)
-- **T-025** Shared axis controls and named instances _(general-purpose)_ deps: T-024, T-035
-- **T-026** Axis values in the Analyze URL _(general-purpose)_ deps: T-025
-- **T-027** Review PR 2 (feat/axis-controls) _(code-reviewer)_ deps: T-026
-- **T-028** Axis sweep functions _(general-purpose)_ deps: T-027
+## todo (9)
+- **T-028** Axis sweep functions _(general-purpose)_ deps: T-027, T-038
 - **T-029** Sweep worker and Axes tab _(general-purpose)_ deps: T-028
 - **T-030** Review PR 3 (feat/axis-sweep) _(code-reviewer)_ deps: T-029
 - **T-031** Add to Compare from Analyze _(general-purpose)_ deps: T-030
 - **T-032** Compare metrics, baseline and differences _(general-purpose)_ deps: T-031
 - **T-033** Edit, duplicate and stacked layout in Compare _(general-purpose)_ deps: T-032
 - **T-034** Review PR 4 (feat/compare-versions) _(code-reviewer)_ deps: T-033
+- **T-039** Wait for the open hover panel in library-state and library-features e2e _(general-purpose)_
+- **T-040** Show an error in Analyze if a font does not load (T-027 R3) _(general-purpose)_
 
-## done (25)
+## done (31)
 - **T-001** Split filter modules and add shared interfaces (no behavior change) _(general-purpose)_ - [receipt](.sdd/artifacts/T-001/receipt.md)
 - **T-002** Review the filter split _(code-reviewer)_ deps: T-001 - [receipt](.sdd/artifacts/T-002/receipt.md)
 - **T-003** Research: category tree from ATypI Vox plus Text and Color, mapped to available data _(general-purpose)_ - [receipt](.sdd/artifacts/T-003/receipt.md)
@@ -39,4 +38,10 @@ _2026-12-03T14:28:59Z_
 - **T-022** Measure and draw the instance in Compare _(general-purpose)_ deps: T-021 - [receipt](.sdd/artifacts/T-022/receipt.md)
 - **T-023** Compare regression in the browser _(general-purpose)_ deps: T-022 - [receipt](.sdd/artifacts/T-023/receipt.md)
 - **T-024** Review PR 1 (feat/compare-axes) _(code-reviewer)_ deps: T-023 - [receipt](.sdd/artifacts/T-024/receipt.md)
+- **T-025** Shared axis controls and named instances _(general-purpose)_ deps: T-024, T-035 - [receipt](.sdd/artifacts/T-025/receipt.md)
+- **T-026** Axis values in the Analyze URL _(general-purpose)_ deps: T-025 - [receipt](.sdd/artifacts/T-026/receipt.md)
+- **T-027** Review PR 2 (feat/axis-controls) _(code-reviewer)_ deps: T-026 - [receipt](.sdd/artifacts/T-027/receipt.md)
 - **T-035** Fix PR 1 review findings and name the flaky unit test _(general-purpose)_ deps: T-024 - [receipt](.sdd/artifacts/T-035/receipt.md)
+- **T-036** Fix PR 2 review findings (B1 glyph axes, B2 Back navigation) _(general-purpose)_ deps: T-026 - [receipt](.sdd/artifacts/T-036/receipt.md)
+- **T-037** Make compare-axes 'a file loads one time' e2e test stable (flaky before T-036) _(general-purpose)_ - [receipt](.sdd/artifacts/T-037/receipt.md)
+- **T-038** Fix the flaky static test 'compare shows two weights' (hover lost after filter/scroll) _(general-purpose)_ - [receipt](.sdd/artifacts/T-038/receipt.md)

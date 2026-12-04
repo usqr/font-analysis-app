@@ -80,6 +80,9 @@ test.describe('Static (GitHub Pages) build', () => {
     await page.getByRole('radio', { name: 'Variable' }).check({ force: true });
     const card = page.locator('[data-testid="grid-card"]').first();
     await card.hover();
+    // Wait until the hover panel does not move. A click on a button that moves makes Playwright scroll the tile
+    // away from the pointer. Then the panel closes and gets no more clicks.
+    await expect(card.locator('.tile-panel')).toHaveCSS('transform', 'none');
     await card.getByRole('button', { name: /^Add .* to compare$/ }).click();
     const menu = page.getByRole('dialog', { name: 'Add styles to compare' });
     const boxes = menu.locator('input[type="checkbox"]');
