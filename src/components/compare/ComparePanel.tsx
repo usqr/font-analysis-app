@@ -1,52 +1,30 @@
 import { useRef, useState, type CSSProperties, type KeyboardEvent, type PointerEvent } from 'react';
-import { signedInt } from '../../lib/format';
 import { Icon } from '../ui/Icon';
+import { FontList, type VersionActions } from './FontList';
+import { MetricsSection } from './MetricsTable';
 import type { ComparedFont } from './types';
 
 const PANEL = { min: 260, max: 520, step: 16, initial: 320 };
 
-const ROWS: [keyof ComparedFont, string][] = [['upm', 'UPM'], ['xh', 'x-height'], ['cap', 'Cap height'], ['asc', 'Ascender'], ['desc', 'Descender'], ['glyphs', 'Glyphs']];
 const KEYS: Record<string, number> = { ArrowLeft: PANEL.step, ArrowRight: -PANEL.step };
 
-const Dot = ({ color }: { color: string }) => <span className="cat-dot" style={{ '--c': color } as CSSProperties} aria-hidden="true" />;
+export type CompareLayout = 'overlay' | 'stacked';
+
+const LAYOUTS: [CompareLayout, string][] = [['overlay', 'Overlay'], ['stacked', 'Stacked']];
 
 export interface CompareSettings {
   text: string;
   size: number;
   normalize: boolean;
-  hidden: Set<string>;
-}
-
-function MetricsTable({ fonts, hidden }: { fonts: ComparedFont[]; hidden: Set<string> }) {
-  const off = (f: ComparedFont) => (hidden.has(f.key) ? 'is-off' : undefined);
-  return (
-    <table className="mtable">
-      <colgroup><col className="c-metric" />{fonts.map((f) => <col key={f.key} />)}</colgroup>
-      <thead>
-        <tr>
-          <th scope="col">Metric</th>
-          {fonts.map((f) => (
-            <th key={f.key} scope="col" className={off(f)} title={`${f.family} ${f.style}`}>
-              <span className="h-font"><Dot color={f.color} /><span>{f.family}</span></span>
-            </th>
-          ))}
-        </tr>
-      </thead>
-      <tbody>
-        {ROWS.map(([key, name]) => (
-          <tr key={key}>
-            <th scope="row">{name}</th>
-            {fonts.map((f) => <td key={f.key} className={off(f)}>{signedInt(f[key] as number)}</td>)}
-          </tr>
-        ))}
-      </tbody>
-    </table>
-  );
+  /** The row ids of the fonts that do not show. */
+  hidden: Set<number>;
+  layout: CompareLayout;
 }
 
 /** Settings panel at the right of the canvas. It can collapse to a rail, and its edge resizes it. */
-export function ComparePanel({ fonts, settings, onChange, width, onWidth, onResizing }: {
+export function ComparePanel({ fonts, actions, settings, onChange, width, onWidth, onResizing }: {
   fonts: ComparedFont[];
+  actions: VersionActions;
   settings: CompareSettings;
   onChange: (s: CompareSettings) => void;
   width: number;
@@ -76,9 +54,9 @@ export function ComparePanel({ fonts, settings, onChange, width, onWidth, onResi
     else return;
     e.preventDefault();
   };
-  const toggleFont = (key: string) => {
+  const toggleFont = (id: number) => {
     const hidden = new Set(settings.hidden);
-    if (hidden.has(key)) hidden.delete(key); else hidden.add(key);
+    if (hidden.has(id)) hidden.delete(id); else hidden.add(id);
     set({ hidden });
   };
 
@@ -113,29 +91,20 @@ export function ComparePanel({ fonts, settings, onChange, width, onWidth, onResi
             onChange={(e) => set({ size: Number(e.target.value) })}
           />
         </section>
+        <section className="sec" aria-labelledby="cmp-layout">
+          <h3 className="sec-title" id="cmp-layout">Layout</h3>
+          <div className="seg" role="radiogroup" aria-labelledby="cmp-layout">
+            {LAYOUTS.map(([value, name]) => (
+              <label key={value}><input type="radio" name="cmp-layout" checked={settings.layout === value} onChange={() => set({ layout: value })} /><span>{name}</span></label>
+            ))}
+          </div>
+        </section>
         <section className="sec">
           <label className="switch">Normalize x-height <input type="checkbox" role="switch" checked={settings.normalize} onChange={(e) => set({ normalize: e.target.checked })} /></label>
           <p className="hint">Scales each font to the x-height of the first visible font.</p>
         </section>
-        <section className="sec" aria-labelledby="cmp-fonts">
-          <h3 className="sec-title" id="cmp-fonts">Fonts</h3>
-          <ul className="font-list">
-            {fonts.map((f) => (
-              <li key={f.key}>
-                <label className="check">
-                  <input type="checkbox" checked={!settings.hidden.has(f.key)} onChange={() => toggleFont(f.key)} />
-                  <Dot color={f.color} />
-                  <span className="fam">{f.family}</span>
-                  <span className="sty">{f.style}{f.variable ? ' · Variable' : ''}</span>
-                </label>
-              </li>
-            ))}
-          </ul>
-        </section>
-        <section className="sec" aria-labelledby="cmp-metrics">
-          <h3 className="sec-title" id="cmp-metrics">Metrics <span className="light">(font units)</span></h3>
-          <MetricsTable fonts={fonts} hidden={settings.hidden} />
-        </section>
+        <FontList fonts={fonts} hidden={settings.hidden} onToggle={toggleFont} actions={actions} />
+        <MetricsSection fonts={fonts} hidden={settings.hidden} />
       </div>
     </aside>
   );

@@ -1,0 +1,23 @@
+{
+  "acceptance": [
+    "e2e/visual-measurements.spec.ts passes with the baselines unchanged",
+    "All PR checks pass; each fixed finding has a test"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T17:24:58Z",
+  "deps": [
+    "T-033"
+  ],
+  "id": "T-043",
+  "owner": "pr4-fixes",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-043/receipt.md",
+  "spec": ".sdd/artifacts/T-034/review.md",
+  "status": "done",
+  "tags": [],
+  "title": "Fix PR 4 review findings",
+  "updated": "2026-12-03T17:34:42Z"
+}

@@ -57,7 +57,7 @@ button { cursor: pointer; }
 }
 .btn:hover { background: var(--surface-3); }
 .btn[aria-pressed="true"], .btn[aria-expanded="true"].is-toggle { background: var(--accent-soft); border-color: var(--accent-line); }
-.btn:disabled { opacity: 0.45; cursor: not-allowed; }
+.btn:disabled, .btn[aria-disabled="true"] { opacity: 0.45; cursor: not-allowed; }
 .btn .od-icon { --od-icon-size: 16px; }
 .btn-primary { background: var(--accent-fill); border-color: var(--accent-fill); color: var(--on-accent); }
 .btn-primary:hover { background: var(--accent-fill-hover); }
