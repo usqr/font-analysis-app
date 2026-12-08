@@ -1,13 +1,12 @@
 # Library filter upgrade
 
-_2026-12-03T17:40:32Z_
+_2026-12-08T13:42:59Z_
 
-## todo (3)
+## todo (2)
 - **T-039** Wait for the open hover panel in library-state and library-features e2e _(general-purpose)_
 - **T-040** Show an error in Analyze if a font does not load (T-027 R3) _(general-purpose)_
-- **T-042** WOFF2 upload hangs, also on the base branch (T-030 P1) _(general-purpose)_ deps: T-030
 
-## done (40)
+## done (41)
 - **T-001** Split filter modules and add shared interfaces (no behavior change) _(general-purpose)_ - [receipt](.sdd/artifacts/T-001/receipt.md)
 - **T-002** Review the filter split _(code-reviewer)_ deps: T-001 - [receipt](.sdd/artifacts/T-002/receipt.md)
 - **T-003** Research: category tree from ATypI Vox plus Text and Color, mapped to available data _(general-purpose)_ - [receipt](.sdd/artifacts/T-003/receipt.md)
@@ -47,4 +46,5 @@ _2026-12-03T17:40:32Z_
 - **T-037** Make compare-axes 'a file loads one time' e2e test stable (flaky before T-036) _(general-purpose)_ - [receipt](.sdd/artifacts/T-037/receipt.md)
 - **T-038** Fix the flaky static test 'compare shows two weights' (hover lost after filter/scroll) _(general-purpose)_ - [receipt](.sdd/artifacts/T-038/receipt.md)
 - **T-041** Fix small PR 3 review findings _(general-purpose)_ deps: T-030 - [receipt](.sdd/artifacts/T-041/receipt.md)
+- **T-042** WOFF2 upload hangs, also on the base branch (T-030 P1) _(general-purpose)_ deps: T-030 - [receipt](.sdd/artifacts/T-042/receipt.md)
 - **T-043** Fix PR 4 review findings _(general-purpose)_ deps: T-033 - [receipt](.sdd/artifacts/T-043/receipt.md)

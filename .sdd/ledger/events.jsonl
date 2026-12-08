@@ -154,3 +154,5 @@
 {"ts": "2026-12-03T17:34:56Z", "kind": "reopen", "task": "T-034", "by": "review-pr4b", "detail": "Re-review commit 1dc8101"}
 {"ts": "2026-12-03T17:34:56Z", "kind": "claim", "task": "T-034", "by": "review-pr4b", "detail": ""}
 {"ts": "2026-12-03T17:40:26Z", "kind": "done", "task": "T-034", "by": "review-pr4b", "detail": ""}
+{"ts": "2026-12-04T14:22:03Z", "kind": "claim", "task": "T-042", "by": "woff2", "detail": ""}
+{"ts": "2026-12-04T14:30:40Z", "kind": "done", "task": "T-042", "by": "woff2", "detail": ""}
