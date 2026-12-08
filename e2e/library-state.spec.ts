@@ -10,7 +10,7 @@ async function addToTray(page: Page, i: number) {
   // Wait until the hover panel does not move. A click on a button that moves makes Playwright scroll the tile
   // away from the pointer. Then the panel closes and gets no more clicks.
   await expect(tile.locator('.tile-panel')).toHaveCSS('transform', 'none');
-  await page.locator(`${tiles} button.cmp-btn`).nth(i).click();
+  await tile.locator('button.cmp-btn').click();
   const menu = page.getByRole('dialog');
   const opened = await menu.waitFor({ timeout: 1000 }).then(() => true, () => false);
   if (opened) {
