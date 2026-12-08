@@ -1,12 +1,16 @@
-import { test, expect, type Page } from '@playwright/test';
+import { test, expect, type Locator, type Page } from '@playwright/test';
 
 const tiles = (page: Page) => page.locator('[data-testid="grid-card"]');
 
-/** Opens the hover panel of a tile, the way that a pointer does. */
-async function openPanel(page: Page, index: number) {
-  const tile = tiles(page).nth(index);
-  await tile.scrollIntoViewIfNeeded();
+/**
+ * Opens the hover panel of a tile, the way that a pointer does, and waits until the panel does not move.
+ * A click on a button that moves makes Playwright scroll the tile away from the pointer. Then the panel
+ * closes and gets no more clicks. The panel hangs below the tile, so the scroll puts the panel in view.
+ */
+async function openPanel(tile: Locator) {
+  await tile.locator('.tile-panel').scrollIntoViewIfNeeded();
   await tile.hover();
+  await expect(tile.locator('.tile-panel')).toHaveCSS('transform', 'none');
   return tile;
 }
 
@@ -57,7 +61,7 @@ test.describe('Library features', () => {
 
   test('the weight slider of a variable tile changes the specimen', async ({ page }) => {
     await page.getByRole('radio', { name: 'Variable' }).check({ force: true });
-    const tile = await openPanel(page, 0);
+    const tile = await openPanel(tiles(page).first());
     const slider = tile.getByRole('slider', { name: /^Weight of / });
     const preview = tile.locator('[data-testid="grid-card-preview"]');
     await expect(preview).toHaveCSS('font-variation-settings', /wght/);
@@ -74,8 +78,7 @@ test.describe('Library features', () => {
       test.skip(true, 'No static family with italics');
       return;
     }
-    await tile.scrollIntoViewIfNeeded();
-    await tile.hover();
+    await openPanel(tile);
     const italic = tile.locator('.ital-btn');
     const preview = tile.locator('[data-testid="grid-card-preview"]');
     const before = await preview.evaluate((el) => getComputedStyle(el).fontFamily);
