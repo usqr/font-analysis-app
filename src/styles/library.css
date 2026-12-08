@@ -188,7 +188,7 @@
     background: var(--surface-1);
     border: 1px solid var(--border-strong); border-top-color: var(--border);
     border-radius: 0 0 var(--r-md) var(--r-md);
-    box-shadow: 0 20px 32px -12px rgba(0, 0, 0, 0.7);
+    box-shadow: var(--shadow-lift);
     opacity: 0; transform: translateY(-4px); pointer-events: none;
     transition: opacity var(--dur-out) var(--ease-in), transform var(--dur-out) var(--ease-in);
   }
@@ -254,7 +254,7 @@
     display: flex; align-items: center; gap: var(--sp-3);
     padding: var(--sp-2) var(--sp-2) var(--sp-2) var(--sp-4);
     background: var(--surface-2); border: 1px solid var(--border-strong); border-radius: var(--r-lg);
-    box-shadow: 0 -4px 24px rgba(0, 0, 0, 0.35);
+    box-shadow: var(--shadow-sheet);
     transition: opacity var(--dur-in) var(--ease-out), transform var(--dur-in) var(--ease-out);
   }
   @starting-style { .bar { opacity: 0; transform: translateY(8px); } }
@@ -329,8 +329,8 @@
   .facet-x .od-icon { --od-icon-size: 12px; }
   .facet-x:hover { border-color: var(--out-line); color: var(--out); }
   .facet-x:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
-  .facet-x[aria-pressed="true"] { background: var(--out); border-color: var(--out); color: var(--bg, #0b0c0e); }
-  .facet-x[aria-pressed="true"]:hover { color: var(--bg, #0b0c0e); }
+  .facet-x[aria-pressed="true"] { background: var(--out); border-color: var(--out); color: var(--bg); }
+  .facet-x[aria-pressed="true"]:hover { color: var(--bg); }
 
   /* Tree rows: the ✕ goes after the count, at the row end. */
   .tree-line .facet-toggle { display: contents; }
