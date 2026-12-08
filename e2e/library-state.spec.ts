@@ -6,6 +6,8 @@ const tiles = '[data-testid="grid-card"]';
 async function addToTray(page: Page, i: number) {
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('fa:compare') ?? '[]').length as number);
   const tile = page.locator(tiles).nth(i);
+  // The panel hangs below the tile. Put it in view, so that the click does not scroll.
+  await tile.locator('.tile-panel').scrollIntoViewIfNeeded();
   await tile.hover();
   // Wait until the hover panel does not move. A click on a button that moves makes Playwright scroll the tile
   // away from the pointer. Then the panel closes and gets no more clicks.

@@ -5,10 +5,10 @@ const tiles = (page: Page) => page.locator('[data-testid="grid-card"]');
 /**
  * Opens the hover panel of a tile, the way that a pointer does, and waits until the panel does not move.
  * A click on a button that moves makes Playwright scroll the tile away from the pointer. Then the panel
- * closes and gets no more clicks.
+ * closes and gets no more clicks. The panel hangs below the tile, so the scroll puts the panel in view.
  */
 async function openPanel(tile: Locator) {
-  await tile.scrollIntoViewIfNeeded();
+  await tile.locator('.tile-panel').scrollIntoViewIfNeeded();
   await tile.hover();
   await expect(tile.locator('.tile-panel')).toHaveCSS('transform', 'none');
   return tile;
