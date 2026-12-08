@@ -4,19 +4,19 @@
   ],
   "agent": "general-purpose",
   "artifacts": [],
-  "attempts": 0,
+  "attempts": 1,
   "blocker": null,
   "created": "2026-12-03T16:34:05Z",
   "deps": [
     "T-030"
   ],
   "id": "T-042",
-  "owner": null,
+  "owner": "woff2",
   "priority": 3,
-  "receipt": null,
+  "receipt": ".sdd/artifacts/T-042/receipt.md",
   "spec": ".sdd/artifacts/T-030/review.md",
-  "status": "todo",
+  "status": "done",
   "tags": [],
   "title": "WOFF2 upload hangs, also on the base branch (T-030 P1)",
-  "updated": "2026-12-03T16:34:05Z"
+  "updated": "2026-12-04T14:30:40Z"
 }
