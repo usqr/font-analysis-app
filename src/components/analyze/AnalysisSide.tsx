@@ -24,7 +24,8 @@ function Section({ id, title, count, children }: { id: string; title: string; co
 }
 
 export function AnalysisSide({ stats, fontData, filePath, axes, instances, preview, fontId, features, rawMeta }: {
-  stats: Stat[];
+  /** Null: the tab has no results section. */
+  stats: Stat[] | null;
   fontData: FontData;
   filePath?: string;
   axes: AxisState;
@@ -47,11 +48,13 @@ export function AnalysisSide({ stats, fontData, filePath, axes, instances, previ
 
   return (
     <aside className="side" aria-label="Analysis details">
-      <Section id="h-results" title="Results">
-        {stats.length
-          ? <dl className="kv">{stats.map((s) => <Kv key={s.label} label={s.label} value={s.value} num />)}</dl>
-          : <p className="sec-empty">No data available</p>}
-      </Section>
+      {stats && (
+        <Section id="h-results" title="Results">
+          {stats.length
+            ? <dl className="kv">{stats.map((s) => <Kv key={s.label} label={s.label} value={s.value} num />)}</dl>
+            : <p className="sec-empty">No data available</p>}
+        </Section>
+      )}
       <Section id="h-info" title="Font info">
         <dl className="kv">{info.map(([l, v, num]) => <Kv key={l} label={l} value={v} num={num} />)}</dl>
       </Section>

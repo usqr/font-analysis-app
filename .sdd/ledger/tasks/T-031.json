@@ -9,7 +9,8 @@
   "blocker": null,
   "created": "2026-12-03T13:45:14Z",
   "deps": [
-    "T-030"
+    "T-030",
+    "T-041"
   ],
   "id": "T-031",
   "owner": null,
@@ -19,5 +20,5 @@
   "status": "todo",
   "tags": [],
   "title": "Add to Compare from Analyze",
-  "updated": "2026-12-03T13:45:14Z"
+  "updated": "2026-12-03T16:34:05Z"
 }
