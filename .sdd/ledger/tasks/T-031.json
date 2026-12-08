@@ -1,0 +1,23 @@
+{
+  "acceptance": [
+    "Unit test of addState passes: add, in, full",
+    "e2e/compare-axes.spec.ts passes: two versions from Analyze"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 0,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-030"
+  ],
+  "id": "T-031",
+  "owner": null,
+  "priority": 3,
+  "receipt": null,
+  "spec": ".sdd/specs/vf-add-to-compare.md",
+  "status": "todo",
+  "tags": [],
+  "title": "Add to Compare from Analyze",
+  "updated": "2026-12-03T13:45:14Z"
+}

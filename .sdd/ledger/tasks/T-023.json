@@ -1,0 +1,23 @@
+{
+  "acceptance": [
+    "e2e/compare-axes.spec.ts passes: two versions, and a damaged URL",
+    "The four PR checks pass; AGENTS.md is updated"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-022"
+  ],
+  "id": "T-023",
+  "owner": "compare-e2e",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-023/receipt.md",
+  "spec": ".sdd/specs/vf-compare-regression.md",
+  "status": "done",
+  "tags": [],
+  "title": "Compare regression in the browser",
+  "updated": "2026-12-03T14:00:14Z"
+}

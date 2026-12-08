@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import { parse, flattenNames } from '../src/lib/opentype.ts';
-import { fontAt, axisValuesKey, parseAxisValuesKey, variationSettings, baseFontOf, axisValuesOf } from '../src/lib/fontInstance.ts';
+import { fontAt, axisValuesKey, parseAxisValuesKey, variationSettings, baseFontOf, axisValuesOf, axesParam, parseAxesParam, canonicalAxes } from '../src/lib/fontInstance.ts';
 import { glyphCommands } from '../src/lib/glyphPath.ts';
 import { layoutText } from '../src/lib/textLayout.ts';
 import { analyzeProportions } from '../src/analysis/proportions.ts';
@@ -78,4 +78,21 @@ test('analyzeProportions gives null for a font without "o"', () => {
   const noO = { ...lato, charToGlyph: (c: string) => lato.charToGlyph(c === 'o' ? '漢' : c) } as typeof lato;
   assert.equal(analyzeProportions(noO), null);
   assert.ok(analyzeProportions(lato)!.widthToHeightRatio > 0.8);
+});
+
+test('canonicalAxes clamps, drops unknown and default values, and keeps wght', () => {
+  assert.deepEqual(canonicalAxes(akshar, { wght: 9000, CTRS: 0, XXXX: 1 }), { wght: 700 });
+  assert.deepEqual(canonicalAxes(akshar, { CTRS: 50 }), { CTRS: 50, wght: 300 });
+  assert.equal(canonicalAxes(lato, { wght: 700 }), undefined);
+});
+
+test('axesParam sorts the tags and rounds the values to 2 decimals', () => {
+  assert.equal(axesParam({ wght: 640.126, CTRS: -0.001 }), 'CTRS:0;wght:640.13');
+  assert.deepEqual(parseAxesParam('CTRS:0;wght:640.126'), { CTRS: 0, wght: 640.13 });
+  assert.equal(axesParam({}), '');
+});
+
+test('parseAxesParam ignores bad tags and bad values', () => {
+  assert.deepEqual(parseAxesParam('wght:;wdth: ;opsz:Infinity;GRAD:1:2;abcde:1;a@bc:1;slnt:-10'), { slnt: -10 });
+  assert.deepEqual(parseAxesParam(''), {});
 });

@@ -2,54 +2,71 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type RefObjec
 import { Link, useNavigate, useSearchParams } from 'react-router-dom';
 import * as opentype from '../lib/opentype';
 import { fetchFontData } from '../lib/api';
-import { measureXHeight } from '../lib/glyphMeasures';
+import { comparedMetrics, versionStyle } from '../lib/comparedFont';
 import { COMPARE_MAX, entryKey, parseCompareParam, readStoredEntries, writeStoredEntries, type CompareRef } from '../lib/compareEntries';
-import { weightLabel } from '../lib/fontFamilies';
+import { allAxisValues, canonicalAxes, fontAt, variationSettings } from '../lib/fontInstance';
+import type { StoredFontData } from '../types';
 import { CompareStage } from './compare/CompareStage';
 import { ComparePanel, type CompareSettings } from './compare/ComparePanel';
 import type { ComparedFont } from './compare/types';
 import { Icon } from './ui/Icon';
 
-const registered = new Map<string, Promise<void>>();
+interface ParsedFont {
+  data: StoredFontData;
+  base: opentype.Font;
+  css: string;
+}
 
-/** Registers the font file as a CSS font once, so that SVG text can use it. */
-function registerFace(css: string, bytes: ArrayBuffer): Promise<void> {
-  let p = registered.get(css);
+const parsed = new Map<string, Promise<ParsedFont>>();
+
+async function parseStored(fontId: string): Promise<ParsedFont> {
+  const data = await fetchFontData(fontId);
+  const bytes = Uint8Array.from(atob(data.base64Data), (c) => c.charCodeAt(0)).buffer as ArrayBuffer;
+  const base = opentype.parse(bytes);
+  // SVG text can use the file only as a registered CSS font.
+  const css = `__cmp_${fontId}`;
+  document.fonts.add(await new FontFace(css, bytes).load());
+  return { data, base, css };
+}
+
+/** Loads and parses each font file once, also when several versions use it. */
+function loadParsed(fontId: string): Promise<ParsedFont> {
+  let p = parsed.get(fontId);
   if (!p) {
-    const face = new FontFace(css, bytes);
-    p = face.load().then(() => { document.fonts.add(face); });
+    p = parseStored(fontId);
     // A failed load must not stay cached, so that a later visit tries again.
-    p.catch(() => registered.delete(css));
-    registered.set(css, p);
+    p.catch(() => parsed.delete(fontId));
+    parsed.set(fontId, p);
   }
   return p;
 }
 
 async function loadCompared(ref: CompareRef, i: number): Promise<ComparedFont> {
-  const data = await fetchFontData(ref.fontId);
-  const bytes = Uint8Array.from(atob(data.base64Data), (c) => c.charCodeAt(0)).buffer as ArrayBuffer;
-  const font = opentype.parse(bytes);
-  const css = `__cmp_${ref.fontId}`;
-  await registerFace(css, bytes);
-  const xh = measureXHeight(font);
-  const variable = !!(font.tables as { fvar?: unknown }).fvar;
-  const italic = /italic|oblique/i.test(data.subfamilyName) ? ' Italic' : '';
+  const { data, base, css } = await loadParsed(ref.fontId);
+  const axes = canonicalAxes(base, ref.axes ?? {});
+  const values = allAxisValues(base, axes);
+  const font = fontAt(base, values);
   return {
-    key: entryKey(ref),
+    ...comparedMetrics(font),
+    key: entryKey({ fontId: ref.fontId, axes }),
+    fontId: ref.fontId,
     family: data.familyName,
-    style: ref.wght != null ? `${weightLabel(ref.wght)}${italic}` : data.subfamilyName,
-    variable,
-    variation: ref.wght != null ? `'wght' ${ref.wght}` : undefined,
+    style: versionStyle(base, axes, data.subfamilyName),
+    variable: Object.keys(values).length > 0,
+    variation: variationSettings(values),
     css,
+    // The color comes from the position in the list, so a font that does not load keeps the other colors.
     color: `var(--font-${i + 1})`,
     font,
-    upm: font.unitsPerEm,
-    xh: xh?.xHeight ?? font.unitsPerEm * 0.5,
-    cap: xh?.capHeight ?? font.unitsPerEm * 0.7,
-    asc: font.ascender,
-    desc: font.descender,
-    glyphs: font.glyphs.length,
+    base,
+    axes,
   };
+}
+
+/** The fonts that loaded. A version that is there two times shows one time, the first. */
+function loadedFonts(results: PromiseSettledResult<ComparedFont>[]): ComparedFont[] {
+  const loaded = results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : []));
+  return loaded.filter((f, i) => loaded.findIndex((o) => o.key === f.key) === i);
 }
 
 /** Width of an element, kept up to date with a ResizeObserver. */
@@ -66,7 +83,7 @@ function useWidth(ref: RefObject<HTMLElement | null>, active: boolean): number {
 }
 
 /** A message for the fonts that did not load, or null when all loaded. */
-function loadError(results: PromiseSettledResult<ComparedFont>[]): string | null {
+function loadError(results: PromiseSettledResult<unknown>[]): string | null {
   const failed = results.filter((r): r is PromiseRejectedResult => r.status === 'rejected');
   if (failed.length === 0) return null;
   const reason = failed[0].reason;
@@ -112,7 +129,7 @@ export function CompareView() {
     Promise.allSettled(refs.map(loadCompared))
       .then((results) => {
         if (cancelled) return;
-        setFonts(results.flatMap((r) => (r.status === 'fulfilled' ? [r.value] : [])));
+        setFonts(loadedFonts(results));
         setError(loadError(results));
       })
       .finally(() => { if (!cancelled) setLoading(false); });

@@ -1,0 +1,46 @@
+// Metrics and names of the font versions in the Compare tab.
+import type { Font } from 'opentype.js';
+import { readAxes } from './fontAxes';
+import { allAxisValues, round2, type AxisValues } from './fontInstance';
+import { weightLabel } from './fontFamilies';
+import { measureXHeight } from './glyphMeasures';
+
+export interface ComparedMetrics {
+  xh: number;
+  cap: number;
+  asc: number;
+  desc: number;
+  upm: number;
+  glyphs: number;
+}
+
+/** The metrics of a font, or of an instance from `fontAt`, in font units. */
+export function comparedMetrics(instance: Font): ComparedMetrics {
+  const upm = instance.unitsPerEm;
+  const heights = measureXHeight(instance);
+  return {
+    xh: heights?.xHeight ?? upm * 0.5,
+    cap: heights?.capHeight ?? upm * 0.7,
+    asc: instance.ascender,
+    desc: instance.descender,
+    upm,
+    glyphs: instance.glyphs.length,
+  };
+}
+
+/** The axis values that differ from the default: `wght 640 · wdth 90`, or `Default`. */
+export function versionLabel(font: Font, axes?: AxisValues): string {
+  const values = allAxisValues(font, axes);
+  return readAxes(font)
+    .map((a) => ({ tag: a.tag, v: round2(values[a.tag]), def: round2(a.defaultValue) }))
+    .filter(({ v, def }) => v !== def)
+    .map(({ tag, v }) => `${tag} ${v}`)
+    .join(' · ') || 'Default';
+}
+
+/** The style name of a version. `axes` has the form of `canonicalAxes`. */
+export function versionStyle(font: Font, axes: AxisValues | undefined, subfamily: string): string {
+  if (readAxes(font).length === 0) return subfamily;
+  if (axes?.wght === undefined || Object.keys(axes).length > 1) return versionLabel(font, axes);
+  return `${weightLabel(axes.wght)}${/italic|oblique/i.test(subfamily) ? ' Italic' : ''}`;
+}

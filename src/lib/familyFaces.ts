@@ -1,6 +1,7 @@
 // How a family maps to font files, axes and weights for the library tiles.
 import type { StoredFontMeta, VariableAxis } from '../types';
 import { groupByWidth, uniqueSortedWeights, weightLabel, type WidthStyleGroup } from './fontFamilies';
+import type { AxisValues } from './fontInstance';
 
 const isSlanted = (f: StoredFontMeta) => f.style === 'italic' || f.style === 'oblique';
 const SLANT_TAGS = new Set(['ital', 'slnt']);
@@ -93,8 +94,8 @@ export function variationSettings(faces: FamilyFaces, values: Record<string, num
 
 export interface CompareOption {
   fontId: string;
-  /** A weight for a variable file. Static files have no `wght`. */
-  wght?: number;
+  /** Axis values for a variable file. Static files have no `axes`. */
+  axes?: AxisValues;
   weight: number;
   label: string;
 }
@@ -114,7 +115,7 @@ export function compareLabel(family: string, weight: number | null, italic: bool
 function variableOptions(name: string, file: StoredFontMeta, italic: boolean, oblique: boolean): CompareOption[] {
   const axis = file.variableAxes?.find((a) => a.tag === 'wght');
   if (!axis) return [{ fontId: file.id, weight: file.weight, label: compareLabel(name, null, italic, oblique) }];
-  return weightStops(axis).map((w) => ({ fontId: file.id, wght: w, weight: w, label: compareLabel(name, w, italic, oblique) }));
+  return weightStops(axis).map((w) => ({ fontId: file.id, axes: { wght: w }, weight: w, label: compareLabel(name, w, italic, oblique) }));
 }
 
 function staticOptions(name: string, files: StoredFontMeta[], italic: boolean, oblique: boolean): CompareOption[] {

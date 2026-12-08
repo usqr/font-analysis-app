@@ -1,0 +1,21 @@
+{
+  "acceptance": [
+    "Plan Task 1 tests pass, including bad axis parts and the old id@700 form",
+    "npx tsc -b passes"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T13:45:13Z",
+  "deps": [],
+  "id": "T-021",
+  "owner": "axes-model",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-021/receipt.md",
+  "spec": ".sdd/specs/vf-compare-axis-model.md",
+  "status": "done",
+  "tags": [],
+  "title": "Axis values in the Compare model",
+  "updated": "2026-12-03T13:47:01Z"
+}
