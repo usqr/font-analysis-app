@@ -7,6 +7,9 @@ async function openPanel(page: Page, index: number) {
   const tile = tiles(page).nth(index);
   await tile.scrollIntoViewIfNeeded();
   await tile.hover();
+  // Wait until the hover panel does not move. A click on a button that moves makes Playwright scroll the tile
+  // away from the pointer. Then the panel closes and gets no more clicks.
+  await expect(tile.locator('.tile-panel')).toHaveCSS('transform', 'none');
   return tile;
 }
 
@@ -76,6 +79,7 @@ test.describe('Library features', () => {
     }
     await tile.scrollIntoViewIfNeeded();
     await tile.hover();
+    await expect(tile.locator('.tile-panel')).toHaveCSS('transform', 'none');
     const italic = tile.locator('.ital-btn');
     const preview = tile.locator('[data-testid="grid-card-preview"]');
     const before = await preview.evaluate((el) => getComputedStyle(el).fontFamily);

@@ -5,7 +5,11 @@ const tiles = '[data-testid="grid-card"]';
 /** Adds the first style of tile `i` to the tray. A family with several styles opens a menu first. */
 async function addToTray(page: Page, i: number) {
   const before = await page.evaluate(() => JSON.parse(localStorage.getItem('fa:compare') ?? '[]').length as number);
-  await page.locator(tiles).nth(i).hover();
+  const tile = page.locator(tiles).nth(i);
+  await tile.hover();
+  // Wait until the hover panel does not move. A click on a button that moves makes Playwright scroll the tile
+  // away from the pointer. Then the panel closes and gets no more clicks.
+  await expect(tile.locator('.tile-panel')).toHaveCSS('transform', 'none');
   await page.locator(`${tiles} button.cmp-btn`).nth(i).click();
   const menu = page.getByRole('dialog');
   const opened = await menu.waitFor({ timeout: 1000 }).then(() => true, () => false);
