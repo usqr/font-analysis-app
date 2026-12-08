@@ -18,7 +18,7 @@ In the list layout, `.is-list .tile-panel` always has `transform: none`, so the 
 ## Acceptance criteria
 - [x] Both specs pass 20 repeats under load:
   `npx playwright test e2e/library-state.spec.ts e2e/library-features.spec.ts --repeat-each=20 --workers=8`
-  Result: 440 passed, 0 failed, 0 flaky, 18.5 min (`run-20x.log`). The machine has 16 CPUs.
+  Result: 440 passed, 0 failed, 0 flaky, 18.5 min. The run log is not committed (`.gitignore` excludes `.sdd/**/*.log`). The machine has 16 CPUs.
 
 ## Verification run
 - `npx eslint e2e/library-state.spec.ts e2e/library-features.spec.ts`: 1 error, `no-explicit-any` at `library-features.spec.ts:235`. It is one of the 33 old errors. This change does not add it.

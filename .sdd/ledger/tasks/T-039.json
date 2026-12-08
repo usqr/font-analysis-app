@@ -4,7 +4,7 @@
   ],
   "agent": "general-purpose",
   "artifacts": [
-    ".sdd/artifacts/T-039/run-20x.log"
+    ".sdd/artifacts/T-039/receipt.md"
   ],
   "attempts": 1,
   "blocker": null,
