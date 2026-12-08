@@ -88,11 +88,26 @@ test.describe('Static (GitHub Pages) build', () => {
     expect(errors).toEqual([]);
   });
 
+  test('the worker of the Axes tab runs', async ({ page }) => {
+    const apiCalls = failOnApiCalls(page);
+    await page.goto('/#/analyze');
+    await page.locator('input[type="file"]').setInputFiles('test/fixtures/Akshar-VF.ttf');
+    await page.getByRole('tab', { name: 'Axes' }).click({ timeout: 30_000 });
+    const view = page.getByTestId('axes-view');
+    await expect(view).toHaveAttribute('aria-busy', 'false', { timeout: 40_000 });
+    await expect(view.getByRole('alert')).toHaveCount(0);
+    await expect(view.getByRole('img').first().locator('circle')).toHaveCount(11);
+    expect(apiCalls).toEqual([]);
+  });
+
   test('compare shows two weights of a variable font from the tray', async ({ page }) => {
     await page.goto('/');
     await page.getByRole('radio', { name: 'Variable' }).check({ force: true });
     const card = page.locator('[data-testid="grid-card"]').first();
     await card.hover();
+    // Wait until the hover panel does not move. A click on a button that moves makes Playwright scroll the tile
+    // away from the pointer. Then the panel closes and gets no more clicks.
+    await expect(card.locator('.tile-panel')).toHaveCSS('transform', 'none');
     await card.getByRole('button', { name: /^Add .* to compare$/ }).click();
     const menu = page.getByRole('dialog', { name: 'Add styles to compare' });
     const boxes = menu.locator('input[type="checkbox"]');
@@ -100,8 +115,12 @@ test.describe('Static (GitHub Pages) build', () => {
     await boxes.last().check();
     await page.keyboard.press('Escape');
     await page.getByRole('region', { name: 'Compare tray' }).getByRole('button', { name: 'Compare 2' }).click();
-    await expect(page).toHaveURL(/#\/compare\?ids=[^,]+@\d+,[^,]+@\d+$/);
+    await expect(page).toHaveURL(/#\/compare\?ids=[^,]+@wght:\d+,[^,]+@wght:\d+$/);
     await expect(page.getByRole('heading', { name: 'Comparing 2 fonts' })).toBeVisible();
     await expect(page.locator('svg.stage text')).toHaveCount(2 + 5, { timeout: 30_000 });
+    // An edit of the list goes to the hash route.
+    await page.getByRole('button', { name: /^Duplicate / }).first().click();
+    await expect(page).toHaveURL(/#\/compare\?ids=[^,]+@[^,]+,[^,]+@[^,]+,[^,]+@[^,]+$/);
+    await expect(page.locator('svg.stage text')).toHaveCount(3 + 5);
   });
 });

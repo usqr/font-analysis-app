@@ -49,11 +49,20 @@ The app keeps this state in `localStorage`. `src/lib/storage.ts` reads and write
 
 - `fa:filters`: the last Library filters, including the search text. `restoreFilters` (`libraryFilters.ts`) changes each value that is not valid to its default value. The stored filters migrate to the category tree (see "Library filters" below).
 - `fa:compare`: the Compare tray. `restoreEntries` (`compareEntries.ts`) removes bad items and duplicates. The Library removes entries of deleted fonts when it loads.
+- A Compare version is a font id plus axis values: `id@CTRS:50;wght:700` (`entryKey`, sorted tags). The old form `id@700` is still an input. Bad axis items are dropped. Stored entries have `axes`, and old entries with only a `wght` still load.
+- `CompareView` parses each file one time. It measures and draws each version at its own axis values (`comparedMetrics`, `fontAt`). After the load, `canonicalAxes` gives one key for each version, so a version shows one time only.
+- Analyze has "Add to Compare" for a library font (`AddToCompare.tsx`, `addState`, `versionEntry`). It adds the version at the current axis values to the tray. The button says "In Compare" if the tray has the version. If the tray has 5 entries, the button is disabled and shows the reason.
+- The Compare table (`MetricsTable.tsx`, `compareMetrics.ts`) also shows contrast, weight, o-width and spacing. `useCompareAnalysis` measures them after the first paint and keeps them by entry key. A baseline shows the differences. Rows in font units show a difference only if the UPM is the same. Test: `test/compareMetrics.test.ts`.
+- In the Compare panel, each variable font has "Edit axes" and "Duplicate" (`compare/FontList.tsx`, `VersionEditor.tsx`, `replaceRef`, `duplicateRef`). `useCompareRefs.ts` holds the rows. The id of a row stays the same during an edit, and React, `hidden` and the baseline use it. An edit does not load the file again. With `ids`, the URL changes after 80 ms with `replace`. Without `ids`, the tray changes at once, and its entries after the fifth one stay. A link or Back wins over the edits. Equal versions merge on the next load only. With 5 rows (also rows that did not load), "Duplicate" is disabled and shows the reason.
+- Compare measures 80 ms after the last change (`useCompareAnalysis`), thus a slider drag does not measure. `parsedFonts.ts` keeps the parsed files and the versions.
+- The Layout switch selects Overlay (`CompareStage.tsx`) or Stacked (`StackedStage.tsx`: one line for each visible font, with the same scale). The note about replaced glyphs shows one time for each file, in the font list.
 - The Compare tab uses the `ids` URL parameter first. Without `ids`, it shows the tray. A font that does not load gets a note, and the other fonts still show.
+- The Analyze URL holds the axis values of a library font: `?axes=wght:640` (`useAxesUrl.ts`). A change replaces the history entry after 80 ms. No parameter means that all axes are at their defaults. A link to a different font opens its defaults. An uploaded font has no URL state. If the parameter of the same font changes (link, Back), the URL wins. Test: `e2e/analyze-axes.spec.ts`.
+- The Axes tab (variable fonts only) shows five metrics at 11 samples across one axis. `axisSweep.worker.ts` parses `FontData.bytes` again and measures the samples (`axisSweep.ts`). `useAxisSweep.ts` waits 80 ms, and ends the old worker at each new request. The request leaves out the value of the swept axis, so a drag of that axis moves only the markers. If a sample fails, the ready points stay with the error. "Export JSON" is off while its results are for other axis values (also on the Glyphs tab). A `null` value gives a gap in the chart and "–" in the table. A static font that loads on this tab opens the Contrast tab. Tests: `test/axisSweepLib.test.ts`, `e2e/analyze-axes.spec.ts`, and the worker in `e2e-static/static-build.spec.ts`.
 - `fa:tagMode` and `fa:lastAnalyzedFont`: see above.
 - The Advanced filters section is open by default. On the local server, the Library thus calls `computeMetrics()` each time that it opens. The call calculates only the missing metrics.
 - Two browser tabs do not sync. The last write wins.
-- Tests: `test/compareEntries.test.ts`, `test/libraryFilters.test.ts`, `e2e/library-state.spec.ts`.
+- Tests: `test/compareEntries.test.ts`, `test/libraryFilters.test.ts`, `e2e/library-state.spec.ts`. For the versions: `test/comparedFont.test.ts`, `test/fontInstance.test.ts`, `e2e/compare-axes.spec.ts`.
 
 ## Library filters: category tree, include/exclude, dynamic facets (2026-12-01, branch `feat/library-filters`)
 
@@ -143,7 +152,7 @@ The server (scan, DB build) and the browser (local fonts) use the same code in `
 
 - Import opentype.js only from `src/lib/opentype.ts`. In Node, the package main has only a default export. `parse` also flattens `font.names`, which 2.0 groups by platform.
 - Do not use `glyph.getPath` (it drops Z) or `font.getAdvanceWidth` (GSUB throws on some fonts). Use `glyphCommands` (`glyphPath.ts`) and `layoutText` (`textLayout.ts`).
-- `fontAt(font, values)` (`fontInstance.ts`) gives a font at the axis values. The Analyze tabs use it, so the axis sliders change each tab. The Glyphs tab shows the sliders above the grid and uses CSS `font-variation-settings`.
+- `fontAt(font, values)` (`fontInstance.ts`) gives a font at the axis values. The Analyze tabs use it, so the axis sliders change each tab. The Glyphs tab shows the sliders above the grid and uses CSS `font-variation-settings` with a value for each axis (`allAxisValues`). Without them, the browser applies its own `wght` and `opsz`.
 - After a dependency change, Vite can serve an old optimized copy (504 "Outdated Optimize Dep"). Run `touch vite.config.ts` to restart it.
 
 ## Measurement tests
@@ -156,7 +165,7 @@ The server (scan, DB build) and the browser (local fonts) use the same code in `
 
 Branch `fix/measurement-reliability`, PR #8. The user approved a push and a merge after these steps.
 
-- [x] Regenerate the screenshot baselines: `npx playwright test e2e/visual-measurements.spec.ts --update-snapshots`. Run it again without the flag and make sure that 22 tests pass. The last local run took 2 hours with browser launch timeouts, so its images were discarded. Done on Linux (2026-11-29): the new baselines are `*-chromium-linux.png`, and 22 tests pass. Playwright selects the baselines by the platform, so the old `*-darwin.png` files are only for macOS. Make them again on a Mac.
+- [x] Regenerate the screenshot baselines: `npx playwright test e2e/visual-measurements.spec.ts --update-snapshots`. Run it again without the flag and make sure that 22 tests pass. The last local run took 2 hours with browser launch timeouts, so its images were discarded. Done on Linux (2026-11-29): the new baselines are `*-chromium-linux.png`, and 22 tests pass. Playwright selects the baselines by the platform, so the old `*-darwin.png` files are only for macOS. Make them again on a Mac. `axis-wght700-glyphs-chromium-darwin.png` also shows the old axis controls.
 - [x] Examine the new images. Bungee Shade and Rubik Vinyl must show the note and no ratio.
 - [x] Run `npm run test:unit`, `npx eslint .` (33 old errors only), `npm run build:pages` and `npm run test:static`.
 - [x] Commit the baselines, push, and merge PR #8. The merge deploys GitHub Pages. Done (merged 2026-11-29).

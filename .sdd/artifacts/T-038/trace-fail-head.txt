@@ -1,0 +1,63 @@
+{"t":49,"k":"state","top":null,"n":0,"hov":"","side":-1,"act":false,"dt":0}
+{"t":3652,"k":"state","first":"42dot Sans","y":121,"h":195,"top":0,"n":2037,"hov":"","side":0,"act":false,"dt":0}
+{"t":9361,"k":"mousemove","x":101,"y":251,"tgt":"","tr":true}
+{"t":9392,"k":"mousedown","x":101,"y":251,"tgt":"","tr":true}
+{"t":9426,"k":"mouseup","x":101,"y":251,"tgt":"","tr":true}
+{"t":9426,"k":"click","x":101,"y":251,"tgt":"","tr":true}
+{"t":9544,"k":"change","tgt":"","tr":true}
+{"t":9626,"k":"state","first":"42dot Sans","y":161,"h":195,"top":0,"n":590,"hov":"","side":0,"act":true,"dt":0}
+{"t":10941,"k":"MARK checked"}
+{"t":11118,"k":"mousemove","x":398,"y":258,"tgt":"specimen","tr":true}
+{"t":11133,"k":"state","first":"42dot Sans","y":161,"h":195,"top":0,"n":590,"hov":"42dot Sans","side":0,"act":true,"dt":0}
+{"t":11161,"k":"MARK hovered"}
+{"t":11560,"k":"scroll","tgt":"lib-content","top":335}
+{"t":11561,"k":"state","first":"42dot Sans","y":-174,"h":195,"top":335,"n":590,"hov":"Alegreya","side":0,"act":true,"dt":0}
+{"t":11596,"k":"mousemove","x":398,"y":119,"tgt":"specimen","tr":true}
+{"t":11611,"k":"click","x":398,"y":119,"tgt":"specimen","tr":true}
+{"t":11612,"k":"state","first":"42dot Sans","y":-174,"h":195,"top":335,"n":590,"hov":"Agu Display","side":0,"act":true,"dt":0}
+{"t":12905,"k":"scroll","tgt":"lib-content","top":331}
+{"t":12905,"k":"state","first":"42dot Sans","y":-170,"h":195,"top":331,"n":590,"hov":"Agu Display","side":0,"act":true,"dt":0}
+{"t":13493,"k":"scroll","tgt":"lib-content","top":0}
+{"t":13494,"k":"state","first":"42dot Sans","y":161,"h":195,"top":0,"n":590,"hov":"","side":0,"act":true,"dt":0}
+{"t":14107,"k":"scroll","tgt":"lib-content","top":38}
+{"t":14107,"k":"state","first":"42dot Sans","y":123,"h":195,"top":38,"n":590,"hov":"","side":0,"act":true,"dt":0}
+{"t":14712,"k":"scroll","tgt":"lib-content","top":331}
+{"t":14713,"k":"state","first":"42dot Sans","y":-170,"h":195,"top":331,"n":590,"hov":"Agu Display","side":0,"act":true,"dt":0}
+{"t":15865,"k":"scroll","tgt":"lib-content","top":0}
+{"t":15866,"k":"state","first":"42dot Sans","y":161,"h":195,"top":0,"n":590,"hov":"","side":0,"act":true,"dt":0}
+{"t":16519,"k":"scroll","tgt":"lib-content","top":38}
+{"t":16520,"k":"state","first":"42dot Sans","y":123,"h":195,"top":38,"n":590,"hov":"","side":0,"act":true,"dt":0}
+{"t":17116,"k":"scroll","tgt":"lib-content","top":331}
+{"t":17117,"k":"state","first":"42dot Sans","y":-170,"h":195,"top":331,"n":590,"hov":"Agu Display","side":0,"act":true,"dt":0}
+{"t":18265,"k":"scroll","tgt":"lib-content","top":0}
+{"t":18267,"k":"state","first":"42dot Sans","y":161,"h":195,"top":0,"n":590,"hov":"","side":0,"act":true,"dt":0}
+{"t":18872,"k":"scroll","tgt":"lib-content","top":38}
+{"t":18873,"k":"state","first":"42dot Sans","y":123,"h":195,"top":38,"n":590,"hov":"","side":0,"act":true,"dt":0}
+TimeoutError: locator.click: Timeout 8000ms exceeded.
+Call log:
+[2m  - waiting for locator('[data-testid="grid-card"]').first().getByRole('button', { name: /^Add .* to compare$/ })[22m
+[2m    - locator resolved to <button type="button" title="Compare" aria-expanded="false" aria-haspopup="dialog" class="mini-btn cmp-btn" aria-label="Add 42dot Sans to compare">…</button>[22m
+[2m  - attempting click action[22m
+[2m    2 × waiting for element to be visible, enabled and stable[22m
+[2m      - element is not stable[22m
+[2m    - retrying click action[22m
+[2m    - waiting 20ms[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is not stable[22m
+[2m  - retrying click action[22m
+[2m    - waiting 100ms[22m
+[2m    - waiting for element to be visible, enabled and stable[22m
+[2m    - element is visible, enabled and stable[22m
+[2m    - scrolling into view if needed[22m
+[2m    - done scrolling[22m
+[2m    - performing click action[22m
+[2m    - <span class="specimen" aria-hidden="true" data-testid="grid-card-preview">Aa</span> from <article class="tile" data-testid="grid-card">…</article> subtree intercepts pointer events[22m
+[2m  - retrying click action[22m
+[2m    - waiting 100ms[22m
+[2m    11 × waiting for element to be visible, enabled and stable[22m
+[2m       - element is visible, enabled and stable[22m
+[2m       - scrolling into view if needed[22m
+[2m       - done scrolling[22m
+[2m       - <span class="specimen" aria-hidden="true" data-testid="grid-card-preview">Aa</span> from <article class="tile" data-testid="grid-card">…</article> subtree intercepts pointer events[22m
+[2m     - retrying click action[22m
+[2m       - waiting 500ms[22m

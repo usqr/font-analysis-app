@@ -29,6 +29,7 @@ async function parseFont(buffer: ArrayBuffer, fileName: string): Promise<FontDat
     ascender: font.ascender,
     descender: font.descender,
     glyphCount: font.glyphs.length,
+    bytes: data,
   };
 }
 

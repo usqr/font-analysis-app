@@ -6,7 +6,7 @@ import { analyzeProportions } from '../../analysis/proportions';
 import { analyzeSpacing } from '../../analysis/spacing';
 import { extractOTFFeatures } from '../../lib/otfFeatures';
 import { extractRawMetadata } from '../../lib/rawMetadata';
-import { axisValuesKey, fontAt, parseAxisValuesKey, type AxisValues } from '../../lib/fontInstance';
+import { axisValuesKey, canonicalAxes, fontAt, parseAxisValuesKey, type AxisValues } from '../../lib/fontInstance';
 
 type Cache = Partial<FullAnalysis>;
 
@@ -23,7 +23,7 @@ const TAB_ANALYSIS: Partial<Record<AnalysisTab, { done: (c: Cache) => boolean; r
 };
 
 /** The wait before a computation for new axis values starts, so that a slider drag computes once. */
-const AXIS_DEBOUNCE_MS = 80;
+export const AXIS_DEBOUNCE_MS = 80;
 /** The number of axis-value sets that keep their results. */
 const MAX_INSTANCES = 30;
 
@@ -115,15 +115,15 @@ export function useFontAnalysis(activeTab: AnalysisTab) {
     };
   }, [activeTab, fontData, key, instances]);
 
-  /** Shows `data` at its default axis values. A stored analysis from the library replaces the computation. */
-  const start = useCallback((data: FontData | null, stored?: FullAnalysis) => {
+  /** Shows `data` at `axes`, or at its defaults. A stored analysis from the library replaces the computation of the defaults. */
+  const start = useCallback((data: FontData | null, stored?: FullAnalysis, axes?: AxisValues) => {
     instances.clear(data?.font, stored);
     shownRef.current = null;
     setShown(null);
-    setAxisValues({});
+    setAxisValues((data && axes && canonicalAxes(data.font, axes)) ?? {});
     setFontData(data);
   }, [instances]);
-  const load = useCallback((data: FontData, stored?: FullAnalysis) => start(data, stored), [start]);
+  const load = useCallback((data: FontData, stored?: FullAnalysis, axes?: AxisValues) => start(data, stored, axes), [start]);
   const reset = useCallback(() => start(null), [start]);
 
   const setAxisValue = useCallback((tag: string, value: number) => setAxisValues((v) => ({ ...v, [tag]: value })), []);
@@ -132,10 +132,12 @@ export function useFontAnalysis(activeTab: AnalysisTab) {
   const features = useMemo(() => (fontData ? extractOTFFeatures(fontData.font) : []), [fontData]);
   const rawMeta = useMemo(() => (fontData ? extractRawMetadata(fontData.font) : []), [fontData]);
 
+  // A tab without an analysis does not measure new axis values, so the shown results can be for old ones.
+  const stale = !TAB_ANALYSIS[activeTab] && shown?.key !== key;
   const analysis = useMemo(() => (shown ? toFull(shown.cache) : null), [shown]);
 
   return {
-    fontData, analysis, shownFont: shown?.font ?? null, analyzing, features, rawMeta,
-    axisValues, setAxisValue, resetAxes, load, reset,
+    fontData, analysis, shownFont: shown?.font ?? null, analyzing, stale, features, rawMeta,
+    axisValues, setAxisValue, setAxisValues, resetAxes, load, reset,
   };
 }

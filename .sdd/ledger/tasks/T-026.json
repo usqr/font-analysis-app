@@ -1,0 +1,23 @@
+{
+  "acceptance": [
+    "e2e/analyze-axes.spec.ts passes: open, reload, reset, other font",
+    "The four PR checks pass; AGENTS.md is updated"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-025"
+  ],
+  "id": "T-026",
+  "owner": "analyze-url",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-026/receipt.md",
+  "spec": ".sdd/specs/vf-analyze-url.md",
+  "status": "done",
+  "tags": [],
+  "title": "Axis values in the Analyze URL",
+  "updated": "2026-12-03T14:49:10Z"
+}

@@ -1,0 +1,24 @@
+{
+  "acceptance": [
+    "axisInput and analyzeHelpers unit tests pass",
+    "e2e/analyze-axes.spec.ts passes: 640, 9000, Light, x"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-024",
+    "T-035"
+  ],
+  "id": "T-025",
+  "owner": "axis-controls",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-025/receipt.md",
+  "spec": ".sdd/specs/vf-axis-controls.md",
+  "status": "done",
+  "tags": [],
+  "title": "Shared axis controls and named instances",
+  "updated": "2026-12-03T14:36:46Z"
+}

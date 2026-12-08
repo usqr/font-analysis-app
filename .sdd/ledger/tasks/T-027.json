@@ -1,0 +1,25 @@
+{
+  "acceptance": [
+    "review.md covers the full branch diff and has 0 blocking findings",
+    "The PR checks were run again, with real results in the receipt"
+  ],
+  "agent": "code-reviewer",
+  "artifacts": [
+    ".sdd/artifacts/T-027/review-2.md"
+  ],
+  "attempts": 2,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-026"
+  ],
+  "id": "T-027",
+  "owner": "review-pr2b",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-027/receipt.md",
+  "spec": ".sdd/specs/vf-review-pr2.md",
+  "status": "done",
+  "tags": [],
+  "title": "Review PR 2 (feat/axis-controls)",
+  "updated": "2026-12-03T15:48:49Z"
+}

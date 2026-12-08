@@ -1,0 +1,25 @@
+{
+  "acceptance": [
+    "review.md covers the full branch diff and has 0 blocking findings",
+    "The PR checks were run again, with real results in the receipt"
+  ],
+  "agent": "code-reviewer",
+  "artifacts": [
+    ".sdd/artifacts/T-030/review.md"
+  ],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-029"
+  ],
+  "id": "T-030",
+  "owner": "review-pr3",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-030/receipt.md",
+  "spec": ".sdd/specs/vf-review-pr3.md",
+  "status": "done",
+  "tags": [],
+  "title": "Review PR 3 (feat/axis-sweep)",
+  "updated": "2026-12-03T16:33:52Z"
+}

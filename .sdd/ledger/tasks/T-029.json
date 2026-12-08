@@ -1,0 +1,23 @@
+{
+  "acceptance": [
+    "e2e/analyze-axes.spec.ts passes: tab, charts, axis change, marker",
+    "The four PR checks pass with the worker; AGENTS.md is updated"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-028"
+  ],
+  "id": "T-029",
+  "owner": "axes-tab",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-029/receipt.md",
+  "spec": ".sdd/specs/vf-axes-tab.md",
+  "status": "done",
+  "tags": [],
+  "title": "Sweep worker and Axes tab",
+  "updated": "2026-12-03T16:21:33Z"
+}

@@ -1,0 +1,24 @@
+{
+  "acceptance": [
+    "test/axisSweepLib.test.ts passes; null values give gaps",
+    "npx tsc -b passes"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-027",
+    "T-038"
+  ],
+  "id": "T-028",
+  "owner": "sweep-lib",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-028/receipt.md",
+  "spec": ".sdd/specs/vf-sweep-functions.md",
+  "status": "done",
+  "tags": [],
+  "title": "Axis sweep functions",
+  "updated": "2026-12-03T16:11:58Z"
+}

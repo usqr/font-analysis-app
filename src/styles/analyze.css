@@ -103,11 +103,6 @@
     border: 1px solid var(--border-strong); border-radius: var(--r-sm);
     font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text);
   }
-  .axis-ctl { display: grid; gap: 2px; }
-  .axis-head { display: flex; justify-content: space-between; gap: var(--sp-2); font-size: var(--fs-xs); color: var(--text-muted); }
-  .axis-head b { font-weight: 400; color: var(--text); }
-  .axis-head output { font-family: var(--font-mono); color: var(--text); }
-  .axis-reset { align-self: flex-start; }
   .with-note { display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%; }
   .measure-note {
     margin: var(--sp-3) var(--sp-3) 0; padding: var(--sp-2) var(--sp-3);
@@ -119,14 +114,44 @@
     padding: var(--sp-3) var(--sp-4); border-bottom: 1px solid var(--border);
   }
   .axis-bar .axis-ctl { flex: 0 1 220px; }
+  .axis-bar .axis-inst { flex: 0 1 160px; }
+  .axes-view { display: flex; flex-direction: column; gap: var(--sp-4); height: 100%; overflow: auto; padding: var(--sp-4); }
+  .axes-view:focus-visible { outline-offset: -2px; }
+  .axes-head { display: flex; flex-wrap: wrap; align-items: end; gap: var(--sp-3); }
+  .axes-status { margin: 0; font-size: var(--fs-xs); color: var(--text-muted); }
+  .axes-view .start-error { align-self: start; }
+  .sweeps { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: var(--sp-4); }
+  .sweep { margin: 0; }
+  .sweep figcaption { margin-bottom: var(--sp-1); font-size: var(--fs-xs); color: var(--text-muted); }
+  .sweep svg { display: block; width: 100%; height: auto; }
+  .sweep-plot { fill: none; stroke: var(--border); }
+  .sweep-line { fill: none; stroke: var(--font-1); stroke-width: 2; stroke-linejoin: round; }
+  .sweep-dot { fill: var(--font-1); }
+  .sweep-marker { stroke: var(--accent); stroke-width: 1.5; stroke-dasharray: 3 3; }
+  .sweep text { font: 11px var(--font-mono); fill: var(--text-muted); }
+  .sweep .sweep-now { fill: var(--accent); }
+  .sweep-table { width: 100%; max-width: 560px; border-collapse: collapse; }
+  .sweep-table th, .sweep-table td { padding: 6px 0 6px var(--sp-2); border-bottom: 1px solid var(--border); text-align: right; }
+  .sweep-table th { color: var(--text-muted); font-weight: 400; }
+  .sweep-table th:first-child { padding-left: 0; text-align: left; }
+  .sweep-table td { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
+  .action-note { align-self: center; font-size: var(--fs-xs); color: var(--text-muted); }
+  .action-note.is-error { color: var(--danger); }
   .action-error { align-self: center; font-size: var(--fs-xs); color: var(--danger); }
-  .axis-preview {
-    margin: var(--sp-2) 0 0; padding: var(--sp-3); overflow: hidden;
-    border: 1px solid var(--border); border-radius: var(--r-md); background: var(--surface-1);
-    font-size: 24px; line-height: 1.3; overflow-wrap: anywhere;
-  }
   .details > summary { cursor: pointer; list-style: none; }
   .details > summary::-webkit-details-marker { display: none; }
+
+  /* The notes are below the buttons, so that they do not make the header wider. */
+  @media (min-width: 901px) {
+    .head-actions { position: relative; }
+    .action-note { position: absolute; top: 100%; right: 0; white-space: nowrap; }
+  }
+  /* The actions and the family controls must stay on one line at 1280 px. */
+  @media (max-width: 1400px) {
+    .font-head { column-gap: var(--sp-3); }
+    .head-actions { gap: var(--sp-1); }
+    .head-actions .btn { height: 28px; padding: 0 var(--sp-2); font-size: var(--fs-xs); }
+  }
 
   @media (max-width: 900px) {
     &:has(.loaded) { overflow-y: auto; }

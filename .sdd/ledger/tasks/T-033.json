@@ -1,0 +1,23 @@
+{
+  "acceptance": [
+    "e2e/compare-axes.spec.ts passes: duplicate, edit, reload, focus, Stacked",
+    "The four PR checks pass; AGENTS.md is updated"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-032"
+  ],
+  "id": "T-033",
+  "owner": "compare-edit",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-033/receipt.md",
+  "spec": ".sdd/specs/vf-edit-versions.md",
+  "status": "done",
+  "tags": [],
+  "title": "Edit, duplicate and stacked layout in Compare",
+  "updated": "2026-12-03T17:16:06Z"
+}

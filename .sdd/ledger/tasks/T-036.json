@@ -1,0 +1,22 @@
+{
+  "acceptance": [
+    "B1 and B2 fixed with regression tests"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T14:55:35Z",
+  "deps": [
+    "T-026"
+  ],
+  "id": "T-036",
+  "owner": "pr2-fixes",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-036/receipt.md",
+  "spec": ".sdd/specs/vf-pr2-fixes.md",
+  "status": "done",
+  "tags": [],
+  "title": "Fix PR 2 review findings (B1 glyph axes, B2 Back navigation)",
+  "updated": "2026-12-03T15:09:15Z"
+}

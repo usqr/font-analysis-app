@@ -1,0 +1,23 @@
+{
+  "acceptance": [
+    "test/compareMetrics.test.ts passes, including different UPMs and null",
+    "npx tsc -b passes"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 1,
+  "blocker": null,
+  "created": "2026-12-03T13:45:14Z",
+  "deps": [
+    "T-031"
+  ],
+  "id": "T-032",
+  "owner": "compare-metrics",
+  "priority": 3,
+  "receipt": ".sdd/artifacts/T-032/receipt.md",
+  "spec": ".sdd/specs/vf-compare-metrics.md",
+  "status": "done",
+  "tags": [],
+  "title": "Compare metrics, baseline and differences",
+  "updated": "2026-12-03T17:03:04Z"
+}
