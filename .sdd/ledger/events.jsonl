@@ -156,3 +156,5 @@
 {"ts": "2026-12-03T17:40:26Z", "kind": "done", "task": "T-034", "by": "review-pr4b", "detail": ""}
 {"ts": "2026-12-04T14:22:03Z", "kind": "claim", "task": "T-042", "by": "woff2", "detail": ""}
 {"ts": "2026-12-04T14:30:40Z", "kind": "done", "task": "T-042", "by": "woff2", "detail": ""}
+{"ts": "2026-12-08T15:51:16Z", "kind": "claim", "task": "T-039", "by": "claude", "detail": ""}
+{"ts": "2026-12-08T15:51:16Z", "kind": "done", "task": "T-039", "by": "claude", "detail": ""}
