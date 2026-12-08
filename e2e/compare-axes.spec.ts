@@ -56,6 +56,8 @@ test.describe('Compare axes', () => {
     requests = 0;
     await page.getByRole('link', { name: 'Library', exact: true }).click();
     await expect(page).not.toHaveURL(/compare/);
+    // The URL changes before React renders the Library. If the test goes back earlier, Compare stays mounted and does not load again.
+    await expect(page.locator('.compare-page')).toHaveCount(0);
     await page.goBack();
     await expect(page.locator('.page-title')).toHaveText('Comparing 2 fonts', { timeout: 20000 });
     await expect(xHeights(page)).toHaveText(['520', '500']);

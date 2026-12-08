@@ -1,0 +1,20 @@
+{
+  "acceptance": [
+    "Both specs pass 20 repeats under load"
+  ],
+  "agent": "general-purpose",
+  "artifacts": [],
+  "attempts": 0,
+  "blocker": null,
+  "created": "2026-12-03T16:10:03Z",
+  "deps": [],
+  "id": "T-039",
+  "owner": null,
+  "priority": 3,
+  "receipt": null,
+  "spec": null,
+  "status": "todo",
+  "tags": [],
+  "title": "Wait for the open hover panel in library-state and library-features e2e",
+  "updated": "2026-12-03T16:10:03Z"
+}

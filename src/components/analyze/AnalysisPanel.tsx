@@ -1,6 +1,6 @@
 import type { ReactNode, RefObject } from 'react';
 import type { AnalysisTab, FontData, FullAnalysis } from '../../types';
-import { variationSettings, type AxisValues } from '../../lib/fontInstance';
+import { allAxisValues, variationSettings, type AxisValues } from '../../lib/fontInstance';
 import { contrastNote } from '../../lib/unreliableContrast';
 import { ContrastView } from '../ContrastView';
 import { XHeightView } from '../XHeightView';
@@ -33,7 +33,7 @@ function AnalysisPanel({ tab, fontData, fontId, analysis, canvasRef, axisValues 
     case 'spacing':
       return <SpacingView fontData={fontData} result={analysis?.spacing ?? null} canvasRef={canvasRef} />;
     case 'glyphs':
-      return fontId ? <GlyphsView fontData={fontData} fontId={fontId} variation={variationSettings(axisValues)} /> : null;
+      return fontId ? <GlyphsView fontData={fontData} fontId={fontId} variation={variationSettings(allAxisValues(fontData.font, axisValues))} /> : null;
   }
 }
 

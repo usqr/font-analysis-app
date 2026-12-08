@@ -1,0 +1,27 @@
+import { test, expect } from '@playwright/test';
+test('inst', async ({ page }, info) => {
+  await page.addInitScript(() => {
+    const L: any[] = (window as any).__L = []; const t = () => Math.round(performance.now());
+    const add = (k: string, o: any = {}) => L.length < 600 && L.push({ t: t(), k, ...o });
+    const snap = () => { const c = document.querySelector('[data-testid="grid-card"]'); const sc = document.querySelector('.lib-content'); const r = c?.getBoundingClientRect();
+      const h = [...document.querySelectorAll('.tile:hover')].map(e => e.querySelector('.tile-name')?.textContent);
+      return { first: c?.querySelector('.tile-name')?.textContent, y: r && Math.round(r.y), h: r && Math.round(r.height), top: sc && Math.round(sc.scrollTop), n: document.querySelectorAll('.tile').length, hov: h.join('|'), side: Math.round(document.querySelector('.sidebar')?.scrollTop ?? -1), act: !!document.querySelector('.active-bar'), dt: 0 }; };
+    (window as any).__snap = snap; (window as any).__add = add;
+    let prev = ''; const f = () => { const s = snap(); const j = JSON.stringify(s); if (j !== prev) { prev = j; add('state', s); } requestAnimationFrame(f); }; requestAnimationFrame(f);
+    for (const e of ['mousemove','mousedown','mouseup','click','change']) addEventListener(e, (ev: any) => add(e, { x: ev.clientX, y: ev.clientY, tgt: String(ev.target.className).slice(0,30), tr: ev.isTrusted }), true);
+    addEventListener('scroll', (ev: any) => add('scroll', { tgt: ev.target.className, top: ev.target.scrollTop }), true);
+  });
+  const out: any[] = [];
+  const mark = (m: string) => page.evaluate((m) => (window as any).__add('MARK ' + m), m);
+  await page.goto('/');
+  await page.getByRole('radio', { name: 'Variable' }).check({ force: true });
+  await mark('checked');
+  const card = page.locator('[data-testid="grid-card"]').first();
+  await card.hover();
+  await mark('hovered');
+  let ok = true;
+  try { await card.getByRole('button', { name: /^Add .* to compare$/ }).click({ timeout: 8000 }); } catch (e) { ok = false; out.push(String(e)); }
+  const L = await page.evaluate(() => (window as any).__L);
+  (await import('node:fs')).writeFileSync(info.config.rootDir + `/log-${process.env.TAG}-${ok ? 'ok' : 'FAIL'}-${info.repeatEachIndex}.txt`, L.map((x: any) => JSON.stringify(x)).join('\n') + '\n' + out.join('\n'));
+  expect(ok).toBe(true);
+});

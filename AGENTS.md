@@ -52,6 +52,7 @@ The app keeps this state in `localStorage`. `src/lib/storage.ts` reads and write
 - A Compare version is a font id plus axis values: `id@CTRS:50;wght:700` (`entryKey`, sorted tags). The old form `id@700` is still an input. Bad axis items are dropped. Stored entries have `axes`, and old entries with only a `wght` still load.
 - `CompareView` parses each file one time. It measures and draws each version at its own axis values (`comparedMetrics`, `fontAt`). After the load, `canonicalAxes` gives one key for each version, so a version shows one time only.
 - The Compare tab uses the `ids` URL parameter first. Without `ids`, it shows the tray. A font that does not load gets a note, and the other fonts still show.
+- The Analyze URL holds the axis values of a library font: `?axes=wght:640` (`useAxesUrl.ts`). A change replaces the history entry after 80 ms. No parameter means that all axes are at their defaults. A link to a different font opens its defaults. An uploaded font has no URL state. If the parameter of the same font changes (link, Back), the URL wins. Test: `e2e/analyze-axes.spec.ts`.
 - `fa:tagMode` and `fa:lastAnalyzedFont`: see above.
 - The Advanced filters section is open by default. On the local server, the Library thus calls `computeMetrics()` each time that it opens. The call calculates only the missing metrics.
 - Two browser tabs do not sync. The last write wins.
@@ -145,7 +146,7 @@ The server (scan, DB build) and the browser (local fonts) use the same code in `
 
 - Import opentype.js only from `src/lib/opentype.ts`. In Node, the package main has only a default export. `parse` also flattens `font.names`, which 2.0 groups by platform.
 - Do not use `glyph.getPath` (it drops Z) or `font.getAdvanceWidth` (GSUB throws on some fonts). Use `glyphCommands` (`glyphPath.ts`) and `layoutText` (`textLayout.ts`).
-- `fontAt(font, values)` (`fontInstance.ts`) gives a font at the axis values. The Analyze tabs use it, so the axis sliders change each tab. The Glyphs tab shows the sliders above the grid and uses CSS `font-variation-settings`.
+- `fontAt(font, values)` (`fontInstance.ts`) gives a font at the axis values. The Analyze tabs use it, so the axis sliders change each tab. The Glyphs tab shows the sliders above the grid and uses CSS `font-variation-settings` with a value for each axis (`allAxisValues`). Without them, the browser applies its own `wght` and `opsz`.
 - After a dependency change, Vite can serve an old optimized copy (504 "Outdated Optimize Dep"). Run `touch vite.config.ts` to restart it.
 
 ## Measurement tests
@@ -158,7 +159,7 @@ The server (scan, DB build) and the browser (local fonts) use the same code in `
 
 Branch `fix/measurement-reliability`, PR #8. The user approved a push and a merge after these steps.
 
-- [x] Regenerate the screenshot baselines: `npx playwright test e2e/visual-measurements.spec.ts --update-snapshots`. Run it again without the flag and make sure that 22 tests pass. The last local run took 2 hours with browser launch timeouts, so its images were discarded. Done on Linux (2026-11-29): the new baselines are `*-chromium-linux.png`, and 22 tests pass. Playwright selects the baselines by the platform, so the old `*-darwin.png` files are only for macOS. Make them again on a Mac.
+- [x] Regenerate the screenshot baselines: `npx playwright test e2e/visual-measurements.spec.ts --update-snapshots`. Run it again without the flag and make sure that 22 tests pass. The last local run took 2 hours with browser launch timeouts, so its images were discarded. Done on Linux (2026-11-29): the new baselines are `*-chromium-linux.png`, and 22 tests pass. Playwright selects the baselines by the platform, so the old `*-darwin.png` files are only for macOS. Make them again on a Mac. `axis-wght700-glyphs-chromium-darwin.png` also shows the old axis controls.
 - [x] Examine the new images. Bungee Shade and Rubik Vinyl must show the note and no ratio.
 - [x] Run `npm run test:unit`, `npx eslint .` (33 old errors only), `npm run build:pages` and `npm run test:static`.
 - [x] Commit the baselines, push, and merge PR #8. The merge deploys GitHub Pages. Done (merged 2026-11-29).

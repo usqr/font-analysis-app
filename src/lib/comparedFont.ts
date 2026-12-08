@@ -1,7 +1,8 @@
 // Metrics and names of the font versions in the Compare tab.
 import type { Font } from 'opentype.js';
 import { readAxes } from './fontAxes';
-import { allAxisValues, round2, type AxisValues } from './fontInstance';
+import { allAxisValues, type AxisValues } from './fontInstance';
+import { round2 } from './format';
 import { weightLabel } from './fontFamilies';
 import { measureXHeight } from './glyphMeasures';
 

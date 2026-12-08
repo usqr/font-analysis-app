@@ -9,7 +9,8 @@
   "blocker": null,
   "created": "2026-12-03T13:45:14Z",
   "deps": [
-    "T-027"
+    "T-027",
+    "T-038"
   ],
   "id": "T-028",
   "owner": null,
@@ -19,5 +20,5 @@
   "status": "todo",
   "tags": [],
   "title": "Axis sweep functions",
-  "updated": "2026-12-03T13:45:14Z"
+  "updated": "2026-12-03T15:49:01Z"
 }
