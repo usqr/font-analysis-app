@@ -1,19 +1,41 @@
-// Shared look of the Analyze canvases (design/library-redesign/analyze.html).
+// Shared look of the Analyze canvases. The colors come from the Fontgauge
+// tokens in src/styles/tokens.css, so the canvases obey the theme.
+
+let probe: HTMLElement | null = null;
+
+/** Resolves a CSS color expression (for example `var(--text)`) to a value the canvas accepts. */
+export function cssColor(expr: string, fallback = '#808080'): string {
+  if (typeof document === 'undefined') return fallback;
+  if (!probe) {
+    probe = document.createElement('span');
+    probe.setAttribute('aria-hidden', 'true');
+    probe.style.display = 'none';
+    document.documentElement.appendChild(probe);
+  }
+  probe.style.color = '';
+  probe.style.color = expr;
+  return getComputedStyle(probe).color || fallback;
+}
+
+const token = (name: string) => cssColor(`var(${name})`);
 
 export const CANVAS_COLORS = {
-  bg: '#111215',
-  guide: '#31343b',
-  base: '#6c7079',
-  label: '#9b9fa8',
-  text: '#e6e7ea',
+  get bg() { return token('--surface'); },
+  get guide() { return token('--line-strong'); },
+  get base() { return token('--text-3'); },
+  get label() { return token('--text-2'); },
+  get text() { return token('--text'); },
   /** Main accent: thickest stroke, primary measure. */
-  thick: '#8ea2f0',
+  get thick() { return token('--series-1'); },
   /** Second accent: thinnest stroke, secondary measure. */
-  thin: '#c99486',
-  track: '#1b1d22',
+  get thin() { return token('--series-4'); },
+  get track() { return token('--surface-2'); },
 };
 
-export const GLYPH_LOOK = { fill: 'rgba(230, 231, 234, 0.07)', stroke: CANVAS_COLORS.label };
+export const GLYPH_LOOK = {
+  get fill() { return cssColor('color-mix(in srgb, var(--text) 7%, transparent)'); },
+  get stroke() { return CANVAS_COLORS.label; },
+};
 export const UI_FONT = 'Geist, system-ui, sans-serif';
 export const MONO_FONT = '"Geist Mono", ui-monospace, monospace';
 
