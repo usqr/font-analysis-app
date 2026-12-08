@@ -10,12 +10,12 @@ class GlyphsErrorBoundary extends Component<{ children: ReactNode }, { error: Er
   render() {
     if (this.state.error) {
       return (
-        <div className="flex h-full flex-col items-center justify-center gap-3 text-neutral-400">
+        <div className="flex h-full flex-col items-center justify-center gap-3 text-[var(--text-muted)]">
           <p className="text-lg">Failed to render glyphs</p>
-          <p className="max-w-md text-center text-sm text-neutral-500">{this.state.error.message}</p>
+          <p className="max-w-md text-center text-sm text-[var(--text-muted)]">{this.state.error.message}</p>
           <button
             onClick={() => this.setState({ error: null })}
-            className="rounded border border-neutral-700 px-3 py-1 text-sm transition-colors hover:bg-neutral-800"
+            className="rounded border border-[var(--border-strong)] px-3 py-1 text-sm transition-colors hover:bg-[var(--surface-2)]"
           >
             Retry
           </button>
@@ -161,7 +161,7 @@ function GlyphCell({ info, cellSize, fontFamily }: {
 
   return (
     <div
-      className="flex flex-col items-center rounded border border-neutral-800 bg-neutral-900 transition-colors hover:border-neutral-600"
+      className="flex flex-col items-center rounded border border-[var(--border)] bg-[var(--surface-1)] transition-colors hover:border-[var(--line-control)]"
       style={{ width: cellSize, height: cellSize + 28 }}
       title={`${info.name}\n${label}${info.char ? ` "${info.char}"` : ''}`}
     >
@@ -171,7 +171,7 @@ function GlyphCell({ info, cellSize, fontFamily }: {
       >
         {info.char && fontFamily ? (
           <span
-            className="select-none text-neutral-200"
+            className="select-none text-[var(--text)]"
             style={{
               fontFamily: `'${fontFamily}'`,
               fontSize: `${glyphFontSize}px`,
@@ -183,15 +183,15 @@ function GlyphCell({ info, cellSize, fontFamily }: {
             {info.char}
           </span>
         ) : (
-          <span className="text-neutral-600" style={{ fontSize: `${glyphFontSize * 0.5}px` }}>
+          <span className="text-[var(--text-faint)]" style={{ fontSize: `${glyphFontSize * 0.5}px` }}>
             ?
           </span>
         )}
       </div>
-      <div className="w-full truncate px-1 text-center text-[10px] text-neutral-500" title={info.name}>
+      <div className="w-full truncate px-1 text-center text-[10px] text-[var(--text-muted)]" title={info.name}>
         {label}
       </div>
-      <div className="w-full truncate px-1 text-center text-[9px] text-neutral-600" title={info.name}>
+      <div className="w-full truncate px-1 text-center text-[9px] text-[var(--text-faint)]" title={info.name}>
         {info.name.length > 12 ? info.name.slice(0, 11) + '\u2026' : info.name}
       </div>
     </div>
@@ -292,15 +292,15 @@ function GlyphsViewInner({ fontData, fontId, variation }: { fontData: FontData; 
 
   return (
     <div className="flex h-full flex-col" data-testid="glyphs-view">
-      <div className="flex flex-wrap items-center gap-3 border-b border-neutral-800 px-4 py-2">
+      <div className="flex flex-wrap items-center gap-3 border-b border-[var(--border)] px-4 py-2">
         <input
           type="text"
           placeholder="Search glyphs (name, char, U+hex)…"
           value={search}
           onChange={(e) => setSearch(e.target.value)}
-          className="w-56 rounded border border-neutral-700 bg-neutral-800 px-2 py-1 text-xs text-neutral-200 placeholder:text-neutral-500 outline-none focus:border-blue-500"
+          className="w-56 rounded border border-[var(--border-strong)] bg-[var(--surface-2)] px-2 py-1 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] outline-none focus:border-[var(--accent)]"
         />
-        <label className="flex items-center gap-2 text-xs text-neutral-400">
+        <label className="flex items-center gap-2 text-xs text-[var(--text-muted)]">
           Size
           <input
             type="range"
@@ -308,26 +308,26 @@ function GlyphsViewInner({ fontData, fontId, variation }: { fontData: FontData; 
             max={160}
             value={cellSize}
             onChange={(e) => setCellSize(Number(e.target.value))}
-            className="h-1 w-24 accent-blue-500"
+            className="h-1 w-24 accent-[var(--accent)]"
           />
-          <span className="w-8 text-right text-neutral-500">{cellSize}</span>
+          <span className="w-8 text-right text-[var(--text-muted)]">{cellSize}</span>
         </label>
-        <span className="text-xs text-neutral-500">
+        <span className="text-xs text-[var(--text-muted)]">
           {filtered.length} / {allGlyphs.length} glyphs
         </span>
       </div>
 
       {featureTags.length > 0 && (
-        <div className="flex flex-wrap gap-1.5 border-b border-neutral-800 px-4 py-2">
-          <span className="text-xs text-neutral-500 self-center mr-1">OTF Features:</span>
+        <div className="flex flex-wrap gap-1.5 border-b border-[var(--border)] px-4 py-2">
+          <span className="text-xs text-[var(--text-muted)] self-center mr-1">OTF Features:</span>
           {featureTags.map((tag) => (
             <button
               key={tag}
               onClick={() => handleFeatureClick(tag)}
               className={`rounded px-1.5 py-0.5 text-xs transition-colors ${
                 selectedFeature === tag
-                  ? 'bg-blue-600 text-white'
-                  : 'bg-neutral-800 text-neutral-400 hover:bg-neutral-700 hover:text-neutral-200'
+                  ? 'bg-[var(--accent-fill)] text-[var(--on-accent)]'
+                  : 'bg-[var(--surface-2)] text-[var(--text-muted)] hover:bg-[var(--surface-4)] hover:text-[var(--text)]'
               }`}
               title={OTF_FEATURE_NAMES[tag] ?? tag}
             >
@@ -349,28 +349,28 @@ function GlyphsViewInner({ fontData, fontId, variation }: { fontData: FontData; 
           ))}
         </div>
         {filtered.length === 0 && (
-          <div className="flex h-32 items-center justify-center text-sm text-neutral-500">
+          <div className="flex h-32 items-center justify-center text-sm text-[var(--text-muted)]">
             No glyphs match your search
           </div>
         )}
       </div>
 
       {totalPages > 1 && (
-        <div className="flex items-center justify-center gap-2 border-t border-neutral-800 px-4 py-2">
+        <div className="flex items-center justify-center gap-2 border-t border-[var(--border)] px-4 py-2">
           <button
             onClick={() => setPage(Math.max(0, page - 1))}
             disabled={page === 0}
-            className="rounded border border-neutral-700 px-2 py-1 text-xs text-neutral-300 transition-colors hover:bg-neutral-800 disabled:opacity-30"
+            className="rounded border border-[var(--border-strong)] px-2 py-1 text-xs text-[var(--text)] transition-colors hover:bg-[var(--surface-2)] disabled:opacity-30"
           >
             Prev
           </button>
-          <span className="text-xs text-neutral-400">
+          <span className="text-xs text-[var(--text-muted)]">
             Page {page + 1} / {totalPages}
           </span>
           <button
             onClick={() => setPage(Math.min(totalPages - 1, page + 1))}
             disabled={page >= totalPages - 1}
-            className="rounded border border-neutral-700 px-2 py-1 text-xs text-neutral-300 transition-colors hover:bg-neutral-800 disabled:opacity-30"
+            className="rounded border border-[var(--border-strong)] px-2 py-1 text-xs text-[var(--text)] transition-colors hover:bg-[var(--surface-2)] disabled:opacity-30"
           >
             Next
           </button>

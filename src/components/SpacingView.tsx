@@ -2,6 +2,13 @@ import { useEffect, useRef } from 'react';
 import type { FontData, SpacingResult } from '../types';
 import { drawGlyph, drawTextPath } from '../lib/pathUtils';
 import { useCanvasResize } from '../lib/useCanvasResize';
+import {
+  CANVAS_COLORS as C,
+  MONO_FONT,
+  UI_FONT,
+  drawEmptyMessage,
+  prepareCanvas,
+} from '../lib/analyzeCanvasStyle';
 
 interface Props {
   fontData: FontData;
@@ -20,21 +27,10 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
     const ctx = canvas.getContext('2d');
     if (!ctx) return;
 
-    const dpr = window.devicePixelRatio || 1;
-    const w = canvas.clientWidth;
-    const h = canvas.clientHeight;
-    canvas.width = w * dpr;
-    canvas.height = h * dpr;
-    ctx.scale(dpr, dpr);
-
-    ctx.fillStyle = '#141414';
-    ctx.fillRect(0, 0, w, h);
+    const { w, h } = prepareCanvas(canvas, ctx);
 
     if (!result) {
-      ctx.fillStyle = '#666';
-      ctx.font = '14px system-ui';
-      ctx.textAlign = 'center';
-      ctx.fillText('Spacing analysis unavailable', w / 2, h / 2);
+      drawEmptyMessage(ctx, w, h, 'Spacing analysis unavailable');
       return;
     }
 
@@ -58,7 +54,7 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
       if (!charGlyph) continue;
       const charAdvance = (charGlyph.advanceWidth ?? 0) * scale;
 
-      ctx.strokeStyle = '#444';
+      ctx.strokeStyle = C.guide;
       ctx.lineWidth = 1;
       ctx.setLineDash([2, 2]);
       ctx.beginPath();
@@ -70,7 +66,7 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
       cursorX += charAdvance;
     }
 
-    ctx.strokeStyle = '#444';
+    ctx.strokeStyle = C.guide;
     ctx.lineWidth = 1;
     ctx.setLineDash([2, 2]);
     ctx.beginPath();
@@ -80,7 +76,7 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
     ctx.setLineDash([]);
 
     const bracketY = baselineY + 30;
-    ctx.strokeStyle = '#3b82f6';
+    ctx.strokeStyle = C.thick;
     ctx.lineWidth = 1.5;
     ctx.setLineDash([]);
     ctx.beginPath();
@@ -97,8 +93,8 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
     ctx.lineTo(startX + stringWidth, bracketY + 5);
     ctx.stroke();
 
-    ctx.fillStyle = '#3b82f6';
-    ctx.font = '11px system-ui';
+    ctx.fillStyle = C.thick;
+    ctx.font = `11px ${MONO_FONT}`;
     ctx.textAlign = 'center';
     ctx.fillText(
       `Total: ${result.totalAdvanceWidth.toFixed(0)}u`,
@@ -114,7 +110,7 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
       const mDrawX = w / 2 - mWidth / 2;
       drawGlyph(ctx, mGlyph, mDrawX, mY, fontSize);
 
-      ctx.strokeStyle = '#22c55e';
+      ctx.strokeStyle = C.thin;
       ctx.lineWidth = 1.5;
       const mBracketY = mY + 15;
       ctx.beginPath();
@@ -130,13 +126,13 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
       ctx.lineTo(mDrawX + mWidth, mBracketY + 5);
       ctx.stroke();
 
-      ctx.fillStyle = '#22c55e';
-      ctx.font = '11px system-ui';
+      ctx.fillStyle = C.thin;
+      ctx.font = `11px ${MONO_FONT}`;
       ctx.fillText(`M width: ${result.mAdvanceWidth.toFixed(0)}u`, w / 2, mBracketY + 18);
     }
 
-    ctx.fillStyle = '#e5e5e5';
-    ctx.font = 'bold 14px system-ui';
+    ctx.fillStyle = C.text;
+    ctx.font = `600 14px ${UI_FONT}`;
     ctx.textAlign = 'center';
     ctx.fillText(
       `String / M ratio: ${result.ratio.toFixed(2)}`,
@@ -144,8 +140,8 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
       h - 40,
     );
 
-    ctx.fillStyle = '#aaa';
-    ctx.font = '11px system-ui';
+    ctx.fillStyle = C.label;
+    ctx.font = `11px ${MONO_FONT}`;
     ctx.fillText(
       `Avg char width: ${result.avgCharWidth.toFixed(0)}u  ·  ${result.charCount} characters`,
       w / 2,

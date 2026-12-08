@@ -25,7 +25,12 @@ button { cursor: pointer; }
   height: var(--nav-h); padding: 0 var(--sp-5);
   border-bottom: 1px solid var(--border); background: var(--bg);
 }
-.brand { font-weight: 600; font-size: var(--fs-md); letter-spacing: -0.01em; }
+.brand { display: block; height: 24px; width: auto; flex: none; }
+.brand-ink { fill: var(--text); }
+.brand-accent { fill: var(--accent); }
+.brand-stroke { stroke: var(--text); }
+.brand-accent-stroke { stroke: var(--accent); }
+.theme-switch { margin-left: auto; }
 .tabs { display: flex; gap: var(--sp-1); }
 .tab {
   display: flex; align-items: center; height: 30px; padding: 0 var(--sp-3);
@@ -44,7 +49,7 @@ button { cursor: pointer; }
 .error-banner {
   display: flex; align-items: center; justify-content: space-between; gap: var(--sp-3);
   padding: var(--sp-2) var(--sp-5); border-bottom: 1px solid var(--border);
-  background: rgba(229, 132, 122, 0.08); color: var(--danger); font-size: var(--fs-md);
+  background: color-mix(in srgb, var(--danger) 8%, transparent); color: var(--danger); font-size: var(--fs-md);
 }
 
 /* ───────────── Buttons ───────────── */

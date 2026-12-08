@@ -177,6 +177,22 @@ Branch `fix/measurement-reliability`, PR #8. The user approved a push and a merg
 - [ ] Remove the 33 old `no-explicit-any` lint errors (`server/`, `GlyphsView.tsx`, `lib/api.ts`, `lib/otfFeatures.ts`, `types/opentype.d.ts`, e2e specs).
 - [ ] `e2e/contrast-debug.spec.ts` and `e2e/stroke-diagnosis.spec.ts` open `localhost:5175`, so they fail. Use the `baseURL` (5173) of the Playwright config.
 
+## Design system: Fontgauge (2026-12-08, branch `feat/fontgauge-design-system`)
+
+The app name is Fontgauge. The design system is in CSS only. It has no new dependencies.
+
+- `src/styles/tokens.css` holds all the tokens:
+  - The neutral palette is `--n-0` to `--n-950`. The brand accent palette is `--vermilion-*`.
+  - The roles (`--bg`, `--surface`, `--surface-2`, `--line*`, `--text`, `--text-2`, `--text-3`, `--series-1` to `--series-6`) use `light-dark()`.
+  - `:root` sets `color-scheme: light dark`. The old names (`--border`, `--text-muted`, `--font-1`, …) point to the roles.
+- The theme switch is in `Layout.tsx`. It is CSS only: three radios with `name="theme"` and the ids `theme-system`, `theme-light` and `theme-dark`.
+  - `tokens.css` reads the selected radio with `:root:has(#theme-light:checked)` and `:root:has(#theme-dark:checked)`.
+  - The value goes into localStorage `fa:theme`.
+- The canvases cannot read `light-dark()` through `getPropertyValue`. `cssColor()` in `src/lib/analyzeCanvasStyle.ts` puts the expression on a hidden probe element and reads the computed color.
+  - `CANVAS_COLORS` and `GLYPH_LOOK` use getters, so each draw gets the colors of the current theme.
+  - `useCanvasResize.ts` draws the canvases again when the theme radio or `prefers-color-scheme` changes.
+- The logo is the `Lockup` SVG in `Layout.tsx`. The favicon is `public/favicon.svg`. The `.brand-*` classes in `ui.css` fill the logo with `--text` and `--accent`.
+
 ## Conventions
 
 Conventional commits (`feat:`, `fix:`, `chore:`, …).

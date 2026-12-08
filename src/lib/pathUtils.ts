@@ -1,8 +1,8 @@
 import type { Font, Glyph, PathCommand } from 'opentype.js';
 import { glyphCommands } from './glyphPath';
 import { layoutText } from './textLayout';
+import { CANVAS_COLORS } from './analyzeCanvasStyle';
 
-const GLYPH_FILL = '#ffffff';
 const GLYPH_ALPHA = 0.65;
 
 function tracePath(ctx: CanvasRenderingContext2D, commands: PathCommand[]) {
@@ -40,7 +40,7 @@ export function drawGlyph(
     ctx.stroke();
   } else {
     ctx.globalAlpha = GLYPH_ALPHA;
-    ctx.fillStyle = GLYPH_FILL;
+    ctx.fillStyle = CANVAS_COLORS.text;
     ctx.fill();
   }
   ctx.restore();
@@ -57,7 +57,7 @@ export function drawTextPath(
   const scale = fontSize / font.unitsPerEm;
   ctx.save();
   ctx.globalAlpha = GLYPH_ALPHA;
-  ctx.fillStyle = GLYPH_FILL;
+  ctx.fillStyle = CANVAS_COLORS.text;
   for (const { glyph, x: gx } of layoutText(font, text).glyphs) {
     tracePath(ctx, glyphCommands(glyph, x + gx * scale, y, fontSize));
     ctx.fill();

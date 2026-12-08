@@ -1,47 +1,87 @@
-/* Design tokens from the OpenDesign mocks (design/library-redesign). */
+/* Fontgauge design system tokens.
+   The roles use light-dark(): the theme follows color-scheme on :root.
+   The theme switch in the top bar (ui.css, .seg) sets color-scheme. */
 :root {
-  color-scheme: dark;
+  color-scheme: light dark;
 
-  /* surfaces: neutral near-black, no hue cast */
-  --bg: #0b0c0e;
-  --surface-1: #111215;
-  --surface-2: #17181c;
-  --surface-3: #1e2025;
-  --surface-4: #2a2d34;
-  --border: #22242a;
-  --border-strong: #31343b;
+  /* palette: neutral */
+  --n-0: #ffffff;
+  --n-50: #f6f7f8;
+  --n-100: #edeff1;
+  --n-200: #dde1e5;
+  --n-300: #c3c9cf;
+  --n-400: #98a1aa;
+  --n-500: #67707a;
+  --n-600: #545c66;
+  --n-700: #3d444c;
+  --n-800: #272c32;
+  --n-900: #171a1e;
+  --n-950: #0e1013;
 
-  /* text */
-  --text: #e6e7ea;
-  --text-muted: #9b9fa8;
-  --text-faint: #6c7079; /* decorative ticks only: below 4.5:1 */
+  /* palette: vermilion (the brand accent) */
+  --vermilion-50: #fbe9e4;
+  --vermilion-300: #ff8466;
+  --vermilion-400: #ff6a45;
+  --vermilion-600: #c8381a;
+  --vermilion-700: #a92d12;
+  --vermilion-950: #3a1e17;
 
-  /* one restrained accent: interactive state only */
-  --accent: #8ea2f0;
-  --accent-line: rgba(142, 162, 240, 0.45);
-  --accent-soft: rgba(142, 162, 240, 0.14);
-  --accent-fill: #3f58c8;
-  --accent-fill-hover: #4a64d6;
-  --on-accent: #ffffff;
-  --danger: #e5847a;
+  /* roles: surfaces and lines */
+  --bg: light-dark(var(--n-50), var(--n-950));
+  --surface: light-dark(var(--n-0), var(--n-900));
+  --surface-2: light-dark(var(--n-100), var(--n-800));
+  --line: light-dark(var(--n-200), var(--n-800));
+  --line-strong: light-dark(var(--n-300), var(--n-700));
+  --line-control: var(--n-500);
 
-  --star: #e3b955;
+  /* roles: text */
+  --text: light-dark(var(--n-900), var(--n-50));
+  --text-2: light-dark(var(--n-600), var(--n-300));
+  --text-3: light-dark(var(--n-500), var(--n-400));
 
-  /* category hues: muted, used only as small dots */
-  --cat-sans: #7fae93;
-  --cat-serif: #c99486;
-  --cat-display: #a993cc;
-  --cat-script: #c9ac6e;
-  --cat-mono: #6fadb3;
-  --cat-slab: #a7a58a;
-  --cat-none: #4a4d55;
+  /* roles: accent (interactive state only) */
+  --accent: light-dark(var(--vermilion-600), var(--vermilion-400));
+  --accent-hover: light-dark(var(--vermilion-700), var(--vermilion-300));
+  --accent-ink: light-dark(var(--n-0), var(--n-950));
+  --accent-soft: light-dark(var(--vermilion-50), var(--vermilion-950));
+  --focus: var(--accent);
+  --danger: light-dark(#b4231b, #f08a80);
+  --star: light-dark(#a86b00, #e3b955);
 
-  /* one color for each compared font (max 5), each above 6:1 on --bg */
-  --font-1: #7fae93;
-  --font-2: #d09a8b;
-  --font-3: #a993cc;
-  --font-4: #c9ac6e;
-  --font-5: #6fadb3;
+  /* roles: data series (one for each compared font, max 6) */
+  --series-1: light-dark(#2463d6, #6ea1ff);
+  --series-2: light-dark(#0f8a7e, #3fc7b6);
+  --series-3: light-dark(#b26b00, #f0a93b);
+  --series-4: light-dark(#b5368f, #f07ac9);
+  --series-5: light-dark(#6a4fd3, #a898ff);
+  --series-6: light-dark(#5b7f12, #a8cf4e);
+
+  /* aliases: the names that the app used before the design system */
+  --surface-1: var(--surface);
+  --surface-3: var(--surface-2);
+  --surface-4: var(--line-strong);
+  --border: var(--line);
+  --border-strong: var(--line-strong);
+  --text-muted: var(--text-2);
+  --text-faint: var(--text-3);
+  --accent-line: color-mix(in srgb, var(--accent) 45%, transparent);
+  --accent-fill: var(--accent);
+  --accent-fill-hover: var(--accent-hover);
+  --on-accent: var(--accent-ink);
+  --font-1: var(--series-1);
+  --font-2: var(--series-2);
+  --font-3: var(--series-3);
+  --font-4: var(--series-4);
+  --font-5: var(--series-5);
+
+  /* category hues: used only as small dots */
+  --cat-sans: var(--series-2);
+  --cat-serif: var(--series-4);
+  --cat-display: var(--series-5);
+  --cat-script: var(--series-3);
+  --cat-mono: var(--series-1);
+  --cat-slab: var(--series-6);
+  --cat-none: var(--line-strong);
 
   /* type */
   --font-ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
@@ -61,13 +101,21 @@
   --sp-8: 32px;
 
   /* shape */
-  --r-sm: 4px;
-  --r-md: 6px;
+  --r-1: 2px;
+  --r-2: 4px;
+  --r-3: 6px;
+  --r-sm: var(--r-2);
+  --r-md: var(--r-3);
   --r-lg: 8px;
   --r-pill: 999px;
-  --shadow-pop: 0 8px 24px rgba(0, 0, 0, 0.5);
+  --h-sm: 28px;
+  --h-md: 32px;
+  --shadow-pop: 0 8px 24px light-dark(rgb(14 16 19 / 0.14), rgb(0 0 0 / 0.5));
+  --shadow-lift: 0 20px 32px -12px light-dark(rgb(14 16 19 / 0.22), rgb(0 0 0 / 0.7));
+  --shadow-sheet: 0 -4px 24px light-dark(rgb(14 16 19 / 0.1), rgb(0 0 0 / 0.35));
 
   /* motion */
+  --dur: 120ms;
   --dur-in: 200ms;
   --dur-out: 140ms;
   --ease-out: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -83,3 +131,7 @@
   --panel-w: 320px;       /* compare settings panel */
   --rail-w: 44px;
 }
+
+/* the theme switch: System follows the OS, Light and Dark override it */
+:root:has(#theme-light:checked) { color-scheme: light; }
+:root:has(#theme-dark:checked) { color-scheme: dark; }
