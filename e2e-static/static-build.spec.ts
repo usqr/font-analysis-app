@@ -1,4 +1,6 @@
+import { readFileSync } from 'node:fs';
 import { test, expect, type Page } from '@playwright/test';
+import { compress as woff2Compress } from 'wawoff2';
 
 function failOnApiCalls(page: Page) {
   const apiCalls: string[] = [];
@@ -73,6 +75,17 @@ test.describe('Static (GitHub Pages) build', () => {
     await expect(page.getByRole('heading', { level: 1, name: 'Lato' })).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('tab', { name: 'Glyphs' })).toHaveCount(0);
     expect(apiCalls).toEqual([]);
+  });
+
+  test('analyze loads an uploaded WOFF2 file', async ({ page }) => {
+    const errors: string[] = [];
+    page.on('pageerror', (e) => errors.push(e.message));
+    const woff2 = Buffer.from(await woff2Compress(readFileSync('test/fixtures/Akshar-VF.ttf')));
+    await page.goto('/#/analyze');
+    await page.locator('input[type="file"]').setInputFiles({ name: 'Akshar.woff2', mimeType: 'font/woff2', buffer: woff2 });
+    await expect(page.getByRole('heading', { level: 1, name: 'Akshar Light' })).toBeVisible({ timeout: 30_000 });
+    await expect(page.getByRole('alert')).toHaveCount(0);
+    expect(errors).toEqual([]);
   });
 
   test('the worker of the Axes tab runs', async ({ page }) => {
