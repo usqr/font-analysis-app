@@ -88,7 +88,7 @@
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   /* brand type scale: size / line height pairs */
   --fs-12: 12px; --lh-12: 16px;  /* label (mono 500) */
-  --fs-13: 13px; --lh-13: 20px;  /* control (500) */
+  --fs-13: 13px; --lh-13: 20px;  /* dense control (500) */
   --fs-14: 14px; --lh-14: 20px;  /* body */
   --lh-body: calc(20 / 14);      /* unitless body ratio (14/20), so each element scales its own line */
   --fs-16: 16px; --lh-16: 24px;  /* body-lg */
