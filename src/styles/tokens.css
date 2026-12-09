@@ -90,6 +90,7 @@
   --fs-12: 12px; --lh-12: 16px;  /* label (mono 500) */
   --fs-13: 13px; --lh-13: 20px;  /* control (500) */
   --fs-14: 14px; --lh-14: 20px;  /* body */
+  --lh-body: calc(20 / 14);      /* unitless body ratio (14/20), so each element scales its own line */
   --fs-16: 16px; --lh-16: 24px;  /* body-lg */
   --fs-20: 20px; --lh-20: 28px;  /* h3 (600) */
   --fs-24: 24px; --lh-24: 32px;  /* h2 (600), metric (mono 500) */
@@ -137,7 +138,7 @@
   --sidebar-w: 288px;
   --tile-min: 172px;
   --ctl-h: 24px;
-  --meta-h: 18px;         /* tile meta line: 12px × 1.5 */
+  --meta-h: 18px;         /* tile meta line, a fixed height for the hover panel */
   --panel-reserve: 192px; /* room below the last grid row for the hover panel */
   --panel-w: 320px;       /* compare settings panel */
   --rail-w: 44px;

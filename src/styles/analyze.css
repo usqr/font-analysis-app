@@ -20,7 +20,7 @@
   .drop:focus-within { outline: 2px solid var(--focus); outline-offset: 2px; }
   .drop.is-over { border-style: solid; border-color: var(--accent-line); background: var(--accent-soft); }
   .drop .od-icon { --od-icon-size: 28px; color: var(--text-muted); }
-  .drop-main { font-size: var(--fs-lg); }
+  .drop-main { font-size: var(--fs-16); line-height: var(--lh-16); }
   .drop-link { color: var(--accent); text-decoration: underline; text-underline-offset: 3px; }
   .drop-hint { font-size: var(--fs-xs); color: var(--text-muted); }
   .samples { display: flex; flex-direction: column; gap: var(--sp-2); }
@@ -55,7 +55,7 @@
   .cat-pill { width: auto; height: 24px; padding: 0 var(--sp-2); gap: 6px; font-size: var(--fs-xs); font-weight: 400; }
   .cat-pill .od-icon { --od-icon-size: 12px; color: var(--text-muted); }
   .family-nav { display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2); }
-  .family-nav .select { height: 28px; font-family: var(--font-ui); font-size: var(--fs-xs); }
+  .family-nav .select { height: var(--h-sm); font-family: var(--font-ui); font-size: var(--fs-xs); }
   .head-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
 
   .subtabs { display: flex; gap: var(--sp-5); padding: 0 var(--sp-5); border-bottom: 1px solid var(--border); overflow-x: auto; scrollbar-width: none; }
@@ -150,7 +150,7 @@
   @media (max-width: 1400px) {
     .font-head { column-gap: var(--sp-3); }
     .head-actions { gap: var(--sp-1); }
-    .head-actions .btn { height: 28px; padding: 0 var(--sp-2); font-size: var(--fs-xs); }
+    .head-actions .btn { height: var(--h-sm); padding: 0 var(--sp-2); font-size: var(--fs-xs); }
   }
 
   @media (max-width: 900px) {
