@@ -4,6 +4,14 @@ import assert from 'node:assert/strict';
 import {
   BRAND_COLORS, BRAND_FILES, CROSSBAR, MARK_PATH, brandFileName, brandParts, brandSvg,
 } from '../src/lib/brand.ts';
+import { WORDMARK_PATHS } from '../src/lib/brandPaths.ts';
+
+/** The pad on the left and on the right of the ink, in u, rounded to 2 decimals. */
+function pads(viewBox: string, inkLeft: number, inkRight: number): [number, number] {
+  const [x, , w] = viewBox.split(' ').map(Number);
+  const r = (n: number) => Math.round(n * 100) / 100;
+  return [r(inkLeft - x), r(x + w - inkRight)];
+}
 
 test('brandParts gives the mark a 32 by 32 box with the crossbar', () => {
   const mark = brandParts('mark');
@@ -26,8 +34,16 @@ test('brandParts puts the mark, the word and the crossbar in the lockup', () => 
   assert.equal(lockup.ink[0], MARK_PATH);
   assert.equal(lockup.ink.length, 3);
   assert.equal(lockup.accent, CROSSBAR);
-  assert.match(lockup.viewBox, /^8 0 \d+ 36$/);
+  assert.match(lockup.viewBox, /^8 0 [\d.]+ 36$/);
   assert.ok(lockup.width > brandParts('wordmark', 'lg').width);
+});
+
+test('brandParts pads the two sides of the wordmark and the lockup by exactly 2 u', () => {
+  for (const size of ['sm', 'lg'] as const) {
+    const word = WORDMARK_PATHS[size];
+    assert.deepEqual(pads(brandParts('wordmark', size).viewBox, word.left, word.right), [2, 2], `wordmark ${size}`);
+    assert.deepEqual(pads(brandParts('lockup', size).viewBox, CROSSBAR.x, word.right), [2, 2], `lockup ${size}`);
+  }
 });
 
 test('brandSvg uses the theme colors and the crossbar rect', () => {

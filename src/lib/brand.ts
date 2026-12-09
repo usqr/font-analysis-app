@@ -17,6 +17,8 @@ export const BRAND_COLORS = {
 } as const;
 
 const HEIGHT = 36;
+/** The space between the ink and the edge of the box, in u. */
+const PAD = 2;
 
 interface BrandParts {
   viewBox: string;
@@ -30,17 +32,17 @@ function viewBox(x: number, y: number, w: number, h: number): Pick<BrandParts, '
   return { viewBox: `${x} ${y} ${w} ${h}`, width: w, height: h };
 }
 
+/** Round to 2 decimals, to keep the float noise out of the SVG text. */
+const round2 = (n: number) => Math.round(n * 100) / 100;
+
 export function brandParts(variant: BrandVariant, size: BrandSize = 'sm'): BrandParts {
   if (variant === 'mark') return { ...viewBox(1, 0, 32, 32), ink: [MARK_PATH], accent: CROSSBAR };
   const word = WORDMARK_PATHS[size];
-  if (variant === 'wordmark') {
-    const left = Math.floor(word.left) - 2;
-    const width = Math.ceil(word.right) + 2 - left;
-    return { ...viewBox(left, 0, width, HEIGHT), ink: [word.font, word.gauge], accent: null };
-  }
-  // Pad the two sides by 2 u, as in the wordmark: the ink starts at the crossbar.
-  const left = CROSSBAR.x - 2;
-  return { ...viewBox(left, 0, Math.ceil(word.right) + 2 - left, HEIGHT), ink: [MARK_PATH, word.font, word.gauge], accent: CROSSBAR };
+  // The two sides get the same pad. In the lockup, the ink starts at the crossbar.
+  const left = variant === 'wordmark' ? round2(word.left - PAD) : CROSSBAR.x - PAD;
+  const box = viewBox(left, 0, round2(word.right + PAD - left), HEIGHT);
+  if (variant === 'wordmark') return { ...box, ink: [word.font, word.gauge], accent: null };
+  return { ...box, ink: [MARK_PATH, word.font, word.gauge], accent: CROSSBAR };
 }
 
 /** The file name of a logo in public/brand/. The suffix -lg marks the opsz 144 outlines. */
@@ -63,11 +65,11 @@ export function brandSvg(variant: BrandVariant, theme: BrandTheme, size: BrandSi
   const parts = brandParts(variant, size);
   const colors = BRAND_COLORS[theme];
   const paths = parts.ink.map((d) => `<path d="${d}"/>`).join('');
-  const bar = parts.accent
-    ? `<rect fill="${colors.accent}" x="${parts.accent.x}" y="${parts.accent.y}" width="${parts.accent.width}" height="${parts.accent.height}"/>`
-    : '';
+  const a = parts.accent;
+  const bar = a ? `<rect fill="${colors.accent}" x="${a.x}" y="${a.y}" width="${a.width}" height="${a.height}"/>` : '';
+  const dims = `viewBox="${parts.viewBox}" width="${parts.width}" height="${parts.height}"`;
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${parts.viewBox}" width="${parts.width}" height="${parts.height}" role="img" aria-label="Fontgauge"><title>Fontgauge</title>` +
-    `<g fill="${colors.ink}">${paths}</g>${bar}</svg>\n`
+    `<svg xmlns="http://www.w3.org/2000/svg" ${dims} role="img" aria-label="Fontgauge">` +
+    `<title>Fontgauge</title><g fill="${colors.ink}">${paths}</g>${bar}</svg>\n`
   );
 }
