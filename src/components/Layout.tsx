@@ -22,9 +22,8 @@ function Lockup() {
     <svg className="brand" viewBox="0 0 140 36" role="img" aria-label="Fontgauge">
       <g className="brand-ink">
         <path d="M13 27V11a6 6 0 0 1 6-6h5v4h-5a2 2 0 0 0-2 2v16z" />
-        <rect x="9" y="13" width="13" height="3" />
       </g>
-      <path className="brand-accent" d="M10 18.5h3V20h-3zM8 22h5v1.5H8zM10 25.5h3V27h-3z" />
+      <rect className="brand-accent" x="10" y="13" width="12" height="3" />
       <g transform="translate(40 7)" fill="none" strokeWidth="2.4">
         <g className="brand-stroke">
           <path d="M3.2 20V7.7a3.5 3.5 0 0 1 3.5-3.5h2" />
