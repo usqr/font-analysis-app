@@ -126,7 +126,8 @@
   }
   .ds-move[data-kind="dur"] { transition-duration: var(--ds-motion); }
   .ds-move[data-kind="ease"] { transition-duration: 600ms; transition-timing-function: var(--ds-motion); }
-  .ds-tokens li:is(:hover, :focus-within) .ds-move { transform: translateX(96px); }
+  .ds-tokens li:hover .ds-move,
+  .ds-move[aria-pressed="true"] { transform: translateX(96px); }
 
   @media (max-width: 768px) {
     .ds-tokens li { grid-template-columns: 96px 1fr; }
