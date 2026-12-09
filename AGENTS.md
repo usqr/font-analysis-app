@@ -200,6 +200,10 @@ The app name is Fontgauge. The design system is in CSS only. It has no new depen
   - Controls: use `--h-md` (32px) for buttons, tabs, inputs and menu items. Use `--h-sm` (28px) for small buttons.
   - Focus rings use `--focus`. Motion uses `--dur-in` (200ms) with `--ease-out` to show, and `--dur-out` (140ms) with `--ease-in` to hide.
   - Vermilion (`--accent`) goes only on the primary action, the measured point, focus and the baseline. Give each chart series a dash pattern.
+  - On the Analyze canvases, `CANVAS_COLORS.baseline` is the only vermilion. Use it for the baseline and for the measured points, for example the endpoint dots in `ContrastView`.
+  - Draw each series with its `DASH` pattern from `analyzeCanvasStyle.ts`. Series 1 (`C.thick`) is solid. Series 4 (`C.thin`) uses `[10,3,2,3]`.
+  - Draw guides with `C.guide` and `DASH.guide`. Draw boxes and advance lines with `DASH.box`.
+  - Write canvas labels in `C.text`. Put a 16x2 key from `drawKey()` next to a label to show its series. Do not color the label text with a series color.
   - The tagline is "Measure every letter." The wordmark is lowercase `fontgauge`.
 
 ## Conventions

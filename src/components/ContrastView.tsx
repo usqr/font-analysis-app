@@ -5,10 +5,12 @@ import { useCanvasResize } from '../lib/useCanvasResize';
 import { measureXHeight, realGlyph } from '../lib/glyphMeasures';
 import {
   CANVAS_COLORS as C,
+  DASH,
   GLYPH_LOOK,
   MONO_FONT,
   UI_FONT,
   drawEmptyMessage,
+  drawKey,
   prepareCanvas,
 } from '../lib/analyzeCanvasStyle';
 
@@ -65,9 +67,9 @@ export function ContrastView({
     const glyphAreaW = W - leftMargin - padding;
 
     const drawGuide = (y: number, label: string, value: string, base = false) => {
-      ctx.strokeStyle = base ? C.base : C.guide;
+      ctx.strokeStyle = base ? C.baseline : C.guide;
       ctx.lineWidth = 1;
-      ctx.setLineDash(base ? [] : [4, 4]);
+      ctx.setLineDash(base ? [] : DASH.guide);
       ctx.beginPath();
       ctx.moveTo(leftMargin - 5, y);
       ctx.lineTo(W - padding, y);
@@ -127,7 +129,7 @@ export function ContrastView({
 
       const glyphX = leftMargin + glyphAreaW * (i === 0 ? 0.25 : 0.6);
 
-      // Thickest stroke: solid accent line
+      // Thickest stroke: series 1, solid
       const t = result.thickestSample;
       const tx1 = t.outerPoint.x * scale + glyphX;
       const ty1 = t.outerPoint.y * scale + baselineY;
@@ -136,13 +138,14 @@ export function ContrastView({
 
       ctx.strokeStyle = C.thick;
       ctx.lineWidth = 2;
-      ctx.setLineDash([]);
+      ctx.setLineDash(DASH.thick);
       ctx.beginPath();
       ctx.moveTo(tx1, ty1);
       ctx.lineTo(tx2, ty2);
       ctx.stroke();
 
-      ctx.fillStyle = C.thick;
+      // Measured points: vermilion
+      ctx.fillStyle = C.baseline;
       ctx.beginPath();
       ctx.arc(tx1, ty1, 5, 0, Math.PI * 2);
       ctx.fill();
@@ -150,7 +153,7 @@ export function ContrastView({
       ctx.arc(tx2, ty2, 5, 0, Math.PI * 2);
       ctx.fill();
 
-      // Thinnest stroke: dashed warm line
+      // Thinnest stroke: series 4, dash-dot
       const s = result.thinnestSample;
       const sx1 = s.outerPoint.x * scale + glyphX;
       const sy1 = s.outerPoint.y * scale + baselineY;
@@ -159,14 +162,14 @@ export function ContrastView({
 
       ctx.strokeStyle = C.thin;
       ctx.lineWidth = 2;
-      ctx.setLineDash([3, 2]);
+      ctx.setLineDash(DASH.thin);
       ctx.beginPath();
       ctx.moveTo(sx1, sy1);
       ctx.lineTo(sx2, sy2);
       ctx.stroke();
       ctx.setLineDash([]);
 
-      ctx.fillStyle = C.thin;
+      ctx.fillStyle = C.baseline;
       ctx.beginPath();
       ctx.arc(sx1, sy1, 5, 0, Math.PI * 2);
       ctx.fill();
@@ -183,25 +186,29 @@ export function ContrastView({
       ctx.fillText(`"${label}" — ${result.contrastRatio.toFixed(2)}:1`, cx, padding - 15);
 
       ctx.font = `500 12px ${MONO_FONT}`;
-      ctx.fillStyle = C.thick;
       ctx.textAlign = 'left';
-      ctx.fillText(`${result.maxWidth.toFixed(1)}u`, (tx1 + tx2) / 2 + 10, (ty1 + ty2) / 2 - 6);
-      ctx.fillStyle = C.thin;
-      ctx.fillText(`${result.minWidth.toFixed(1)}u`, (sx1 + sx2) / 2 + 10, (sy1 + sy2) / 2 - 6);
+      const tlx = (tx1 + tx2) / 2 + 10;
+      const tly = (ty1 + ty2) / 2 - 6;
+      drawKey(ctx, tlx, tly - 4, C.thick, DASH.thick);
+      ctx.fillStyle = C.text;
+      ctx.fillText(`${result.maxWidth.toFixed(1)}u`, tlx + 20, tly);
+      const slx = (sx1 + sx2) / 2 + 10;
+      const sly = (sy1 + sy2) / 2 - 6;
+      drawKey(ctx, slx, sly - 4, C.thin, DASH.thin);
+      ctx.fillStyle = C.text;
+      ctx.fillText(`${result.minWidth.toFixed(1)}u`, slx + 20, sly);
     }
 
     // Legend
     const ly = H - 28;
     ctx.font = `12px ${UI_FONT}`;
     ctx.textAlign = 'left';
-    ctx.fillStyle = C.thick;
-    ctx.fillRect(leftMargin, ly - 5, 20, 2);
-    ctx.fillStyle = C.label;
-    ctx.fillText('Thickest stroke (solid)', leftMargin + 28, ly);
-    ctx.fillStyle = C.thin;
-    for (let x = 0; x < 20; x += 5) ctx.fillRect(leftMargin + 200 + x, ly - 5, 3, 2);
-    ctx.fillStyle = C.label;
-    ctx.fillText('Thinnest stroke (dashed)', leftMargin + 228, ly);
+    drawKey(ctx, leftMargin, ly - 4, C.thick, DASH.thick);
+    ctx.fillStyle = C.text;
+    ctx.fillText('Thickest stroke', leftMargin + 24, ly);
+    drawKey(ctx, leftMargin + 200, ly - 4, C.thin, DASH.thin);
+    ctx.fillStyle = C.text;
+    ctx.fillText('Thinnest stroke', leftMargin + 224, ly);
   }, [fontData, contrastLower, contrastUpper, precomputedXHeight, ref, resizeCount, note]);
 
   const canvas = <canvas ref={ref} className="h-full w-full rounded-lg" style={{ minHeight: 400 }} />;

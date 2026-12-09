@@ -5,6 +5,7 @@ import { useCanvasResize } from '../lib/useCanvasResize';
 import { realGlyph } from '../lib/glyphMeasures';
 import {
   CANVAS_COLORS as C,
+  DASH,
   GLYPH_LOOK,
   MONO_FONT,
   UI_FONT,
@@ -28,20 +29,21 @@ interface Guide {
   label: string;
   value: string;
   color?: string;
+  dash?: number[];
   base?: boolean;
 }
 
 function drawGuide(ctx: CanvasRenderingContext2D, w: number, g: Guide) {
-  ctx.strokeStyle = g.color ?? (g.base ? C.base : C.guide);
+  ctx.strokeStyle = g.color ?? (g.base ? C.baseline : C.guide);
   ctx.lineWidth = g.color ? 1.5 : 1;
-  ctx.setLineDash(g.base || g.color ? [] : [4, 4]);
+  ctx.setLineDash(g.dash ?? (g.base ? [] : DASH.guide));
   ctx.beginPath();
   ctx.moveTo(LEFT_MARGIN - 5, g.y);
   ctx.lineTo(w - PADDING, g.y);
   ctx.stroke();
   ctx.setLineDash([]);
 
-  ctx.fillStyle = g.color ?? C.label;
+  ctx.fillStyle = g.color ? C.text : C.label;
   ctx.font = `12px ${UI_FONT}`;
   ctx.textAlign = 'right';
   ctx.fillText(g.label, LEFT_MARGIN - 12, g.y + 4);
@@ -95,8 +97,8 @@ function drawXHeight(ctx: CanvasRenderingContext2D, w: number, h: number, font: 
 
   const guides: Guide[] = [
     { y: at(font.ascender), label: 'Ascender', value: `${font.ascender}u` },
-    { y: at(result.capHeight), label: 'Cap height', value: `${result.capHeight}u`, color: C.thin },
-    { y: at(result.xHeight), label: 'x-height', value: `${result.xHeight}u`, color: C.thick },
+    { y: at(result.capHeight), label: 'Cap height', value: `${result.capHeight}u`, color: C.thin, dash: DASH.thin },
+    { y: at(result.xHeight), label: 'x-height', value: `${result.xHeight}u`, color: C.thick, dash: DASH.thick },
     { y: baselineY, label: 'Baseline', value: '0', base: true },
     { y: at(font.descender), label: 'Descender', value: `${font.descender}u` },
   ];
