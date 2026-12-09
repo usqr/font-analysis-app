@@ -99,7 +99,10 @@
   --fs-xs: var(--fs-12);
   --fs-md: var(--fs-14);
   --fs-lg: var(--fs-16);
-  --fs-specimen: 56px;
+  /* specimen sizes: glyphs that show a font, not UI text, so they are outside the scale above */
+  --fs-specimen: 56px;     /* library tile */
+  --fs-specimen-md: 40px; --lh-specimen-md: 56px;  /* Analyze sample card "Aa" */
+  --fs-specimen-sm: 36px;  /* library list row */
 
   /* spacing: 4px grid */
   --sp-1: 4px;

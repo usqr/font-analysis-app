@@ -194,6 +194,7 @@ The app name is Fontgauge. The design system is in CSS only. It has no new depen
 - The logo is the `Lockup` SVG in `Layout.tsx`. The favicon is `public/favicon.svg`. The `.brand-*` classes in `ui.css` fill the logo with `--text` and `--accent`.
 - The brand guide (2026-12-09) sets these rules. Use the tokens and do not write raw values:
   - Type: use the `--fs-12` to `--fs-48` sizes with the `--lh-*` pair of the same number. The roles are display 48, h1 32, h2 24, h3 20, body-lg 16, body 14, control 14 (`--fs-md`) and label 12 (mono). `--fs-13` is reserved for dense controls. `--fs-xs/md/lg` are aliases.
+  - Specimen glyphs show a font. They are not UI text, so they are outside the type scale. Use only the specimen tokens for them: `--fs-specimen` (56px, library tile), `--fs-specimen-md` with `--lh-specimen-md` (40/56, Analyze sample "Aa") and `--fs-specimen-sm` (36px, library list row). Do not put a specimen size on UI text.
   - Write values in Geist Mono with a unit.
   - Spacing: use the 4px grid steps `--sp-1` to `--sp-6`, `--sp-8`, `--sp-12` and `--sp-16`.
   - Radius: `--r-1` for chips and swatches, `--r-2` for controls, `--r-3` for cards, panels and bars, and `--r-pill` only for filter pills and toggles. `--r-lg` is a legacy alias of `--r-3`.
