@@ -136,6 +136,15 @@ export function ContrastView({
       const tx2 = t.innerPoint.x * scale + glyphX;
       const ty2 = t.innerPoint.y * scale + baselineY;
 
+      // Measured points: vermilion
+      ctx.fillStyle = C.baseline;
+      ctx.beginPath();
+      ctx.arc(tx1, ty1, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(tx2, ty2, 3, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.strokeStyle = C.thick;
       ctx.lineWidth = 2;
       ctx.setLineDash(DASH.thick);
@@ -144,21 +153,20 @@ export function ContrastView({
       ctx.lineTo(tx2, ty2);
       ctx.stroke();
 
-      // Measured points: vermilion
-      ctx.fillStyle = C.baseline;
-      ctx.beginPath();
-      ctx.arc(tx1, ty1, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(tx2, ty2, 5, 0, Math.PI * 2);
-      ctx.fill();
-
       // Thinnest stroke: series 4, dash-dot
       const s = result.thinnestSample;
       const sx1 = s.outerPoint.x * scale + glyphX;
       const sy1 = s.outerPoint.y * scale + baselineY;
       const sx2 = s.innerPoint.x * scale + glyphX;
       const sy2 = s.innerPoint.y * scale + baselineY;
+
+      ctx.fillStyle = C.baseline;
+      ctx.beginPath();
+      ctx.arc(sx1, sy1, 3, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.beginPath();
+      ctx.arc(sx2, sy2, 3, 0, Math.PI * 2);
+      ctx.fill();
 
       ctx.strokeStyle = C.thin;
       ctx.lineWidth = 2;
@@ -168,14 +176,6 @@ export function ContrastView({
       ctx.lineTo(sx2, sy2);
       ctx.stroke();
       ctx.setLineDash([]);
-
-      ctx.fillStyle = C.baseline;
-      ctx.beginPath();
-      ctx.arc(sx1, sy1, 5, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(sx2, sy2, 5, 0, Math.PI * 2);
-      ctx.fill();
 
       // Per-glyph label
       const advW = (glyph.advanceWidth ?? 0) * scale;

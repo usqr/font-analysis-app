@@ -22,7 +22,6 @@ const token = (name: string) => cssColor(`var(${name})`);
 export const CANVAS_COLORS = {
   get bg() { return token('--surface'); },
   get guide() { return token('--line-strong'); },
-  get base() { return token('--text-3'); },
   /** Vermilion. Use it only for the baseline and the measured point. */
   get baseline() { return token('--accent'); },
   get label() { return token('--text-2'); },

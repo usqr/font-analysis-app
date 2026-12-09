@@ -199,13 +199,13 @@ The app name is Fontgauge. The design system is in CSS only. It has no new depen
   - Spacing: use the 4px grid steps `--sp-1` to `--sp-6`, `--sp-8`, `--sp-12` and `--sp-16`.
   - Radius: `--r-1` for chips and swatches, `--r-2` for controls, `--r-3` for cards, panels and bars, and `--r-pill` only for filter pills and toggles. `--r-lg` is a legacy alias of `--r-3`.
   - Controls: use `--h-md` (32px) for buttons, tabs, inputs and menu items. Use `--h-sm` (28px) for small buttons.
-  - Do not make a control lower than `--h-sm`. `.chip-sm`, `.slider`, `.select`, `.axis-head .num` and `.axis-head .icon-btn` are 28px high. `--ctl-h` is an alias of `--h-sm`. The slider track stays 2px and the thumb stays 12px.
+  - Do not make a control lower than `--h-sm`. `.chip-sm`, `.slider`, `.select`, `.axis-head .num` and `.axis-head .icon-btn` are 28px high. `--ctl-h` is an alias of `--h-sm`. The slider track stays 2px and the thumb stays 12px. Some older controls are still lower: `.info-btn`, `.seg`, `.fchip`, `.tchip .icon-btn`, `.facet-x`, `.cat-pill` and `.range2`. When you change one of these controls, make it `--h-sm` high.
   - Focus rings use `--focus`. Motion uses `--dur-in` (200ms) with `--ease-out` to show, and `--dur-out` (140ms) with `--ease-in` to hide.
   - Vermilion (`--accent`) goes only on the primary action, the measured point, focus and the baseline. Give each chart series a dash pattern.
   - On the Analyze canvases, `CANVAS_COLORS.baseline` is the only vermilion. Use it for the baseline and for the measured points, for example the endpoint dots in `ContrastView`.
   - Draw each series with its `DASH` pattern from `analyzeCanvasStyle.ts`. Series 1 (`C.thick`) is solid. Series 4 (`C.thin`) uses `[10,3,2,3]`.
   - Draw guides with `C.guide` and `DASH.guide`. Draw boxes and advance lines with `DASH.box`.
-  - Write canvas labels in `C.text`. Put a 16x2 key from `drawKey()` next to a label to show its series. Do not color the label text with a series color.
+  - Write canvas labels in `C.text`. Put a 16x2 key from `drawKey()` next to a label to show its series. If a series guide line is next to its label, the guide line is the key, for example in `XHeightView`. Do not color the label text with a series color.
   - The tagline is "Measure every letter." The wordmark is lowercase `fontgauge`.
 
 ## Conventions
