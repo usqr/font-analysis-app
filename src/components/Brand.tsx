@@ -14,8 +14,9 @@ export function Brand({ variant, size = 'sm', theme, className, decorative = fal
   const parts = brandParts(variant, size);
   const colors = theme ? BRAND_COLORS[theme] : null;
   const bar = parts.accent;
+  const a11y = decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': 'Fontgauge' };
   return (
-    <svg className={className} viewBox={parts.viewBox} {...(decorative ? { 'aria-hidden': true } : { role: 'img', 'aria-label': 'Fontgauge' })}>
+    <svg className={className} viewBox={parts.viewBox} {...a11y}>
       <g className={colors ? undefined : 'brand-ink'} fill={colors?.ink}>
         {parts.ink.map((d, i) => <path key={i} d={d} />)}
       </g>
