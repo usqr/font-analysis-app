@@ -5,6 +5,7 @@ import { useCanvasResize } from '../lib/useCanvasResize';
 import { realGlyph } from '../lib/glyphMeasures';
 import {
   CANVAS_COLORS as C,
+  DASH,
   GLYPH_LOOK,
   MONO_FONT,
   UI_FONT,
@@ -37,9 +38,9 @@ function drawO(ctx: CanvasRenderingContext2D, fontData: FontData, w: number, h: 
   const drawY = cy + (bb.y1 + glyphH / 2) * scale;
   drawGlyph(ctx, glyph, drawX, drawY, fontData.font.unitsPerEm * scale, GLYPH_LOOK);
 
-  ctx.strokeStyle = C.base;
+  ctx.strokeStyle = C.guide;
   ctx.lineWidth = 1;
-  ctx.setLineDash([4, 4]);
+  ctx.setLineDash(DASH.box);
   ctx.strokeRect(cx - (glyphW * scale) / 2, cy - (glyphH * scale) / 2, glyphW * scale, glyphH * scale);
   ctx.setLineDash([]);
 }
@@ -62,6 +63,7 @@ function drawFillBar(ctx: CanvasRenderingContext2D, w: number, h: number, result
   ctx.roundRect(barX, barY, BAR_W * result.fillRatio, BAR_H, BAR_H / 2);
   ctx.fill();
 
+  ctx.fillStyle = C.text;
   ctx.font = `500 13px ${MONO_FONT}`;
   ctx.textAlign = 'center';
   ctx.fillText(`${result.fillPercentage.toFixed(1)}%`, cx, barY - 10);

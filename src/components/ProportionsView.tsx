@@ -5,6 +5,7 @@ import { useCanvasResize } from '../lib/useCanvasResize';
 import { realGlyph } from '../lib/glyphMeasures';
 import {
   CANVAS_COLORS as C,
+  DASH,
   GLYPH_LOOK,
   MONO_FONT,
   UI_FONT,
@@ -49,9 +50,9 @@ function drawCenteredO(ctx: CanvasRenderingContext2D, fontData: FontData, w: num
 }
 
 function drawOverlays(ctx: CanvasRenderingContext2D, box: Box, result: ProportionsResult) {
-  ctx.strokeStyle = C.base;
+  ctx.strokeStyle = C.guide;
   ctx.lineWidth = 1;
-  ctx.setLineDash([4, 4]);
+  ctx.setLineDash(DASH.box);
   ctx.strokeRect(box.x, box.y, box.w, box.h);
   ctx.setLineDash([]);
 
@@ -61,7 +62,7 @@ function drawOverlays(ctx: CanvasRenderingContext2D, box: Box, result: Proportio
   ctx.arc(box.cx, box.cy, Math.min(box.w, box.h) / 2, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.fillStyle = C.thin;
+  ctx.fillStyle = C.text;
   ctx.font = `500 12px ${MONO_FONT}`;
   ctx.textAlign = 'center';
   ctx.fillText(`${result.glyphWidth.toFixed(0)}u`, box.cx, box.y - 8);

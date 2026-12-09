@@ -22,15 +22,84 @@ const token = (name: string) => cssColor(`var(${name})`);
 export const CANVAS_COLORS = {
   get bg() { return token('--surface'); },
   get guide() { return token('--line-strong'); },
-  get base() { return token('--text-3'); },
+  /** Vermilion. Use it only for the baseline and the measured point. */
+  get baseline() { return token('--accent'); },
   get label() { return token('--text-2'); },
   get text() { return token('--text'); },
-  /** Main accent: thickest stroke, primary measure. */
+  /** Series 1: thickest stroke, primary measure. Draw it with DASH.thick. */
   get thick() { return token('--series-1'); },
-  /** Second accent: thinnest stroke, secondary measure. */
+  /** Series 4: thinnest stroke, secondary measure. Draw it with DASH.thin. */
   get thin() { return token('--series-4'); },
   get track() { return token('--surface-2'); },
 };
+
+/**
+ * Dash patterns from the brand guide. Each series has its own pattern, so
+ * the chart does not depend on color only. Guides are neutral lines.
+ */
+export const DASH = {
+  thick: [] as number[],
+  thin: [10, 3, 2, 3],
+  guide: [6, 4],
+  box: [1, 3],
+};
+
+/** Draws a 16 x 2 line sample: the key for a series label. */
+export function drawKey(ctx: CanvasRenderingContext2D, x: number, y: number, color: string, dash: number[]) {
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.moveTo(x, y);
+  ctx.lineTo(x + 16, y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+}
+
+/** Space from the start of a key to the start of its label text. */
+export const KEY_GAP = 24;
+
+type Point = { x: number; y: number };
+export type StrokeSample = { outerPoint: Point; innerPoint: Point };
+/** Maps font units to canvas pixels: x + u * scale, y + u * scale. */
+export type GlyphOrigin = { x: number; y: number; scale: number };
+
+function drawDot(ctx: CanvasRenderingContext2D, p: Point) {
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/**
+ * Draws one measured stroke: the two vermilion points, the series line
+ * between them, and the key with the value next to the line.
+ * The caller sets the label font before the call.
+ */
+export function drawSample(
+  ctx: CanvasRenderingContext2D, sample: StrokeSample, o: GlyphOrigin,
+  color: string, dash: number[], valueText: string,
+) {
+  const a = { x: sample.outerPoint.x * o.scale + o.x, y: sample.outerPoint.y * o.scale + o.y };
+  const b = { x: sample.innerPoint.x * o.scale + o.x, y: sample.innerPoint.y * o.scale + o.y };
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  // Draw the measured points after the line, so that the line does not cover them.
+  ctx.fillStyle = CANVAS_COLORS.baseline;
+  drawDot(ctx, a);
+  drawDot(ctx, b);
+  const lx = (a.x + b.x) / 2 + 10;
+  const ly = (a.y + b.y) / 2 - 6;
+  drawKey(ctx, lx, ly - 4, color, dash);
+  ctx.fillStyle = CANVAS_COLORS.text;
+  ctx.textAlign = 'left';
+  ctx.fillText(valueText, lx + KEY_GAP, ly);
+}
 
 export const GLYPH_LOOK = {
   get fill() { return cssColor('color-mix(in srgb, var(--text) 7%, transparent)'); },

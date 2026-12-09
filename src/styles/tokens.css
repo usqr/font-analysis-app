@@ -99,7 +99,10 @@
   --fs-xs: var(--fs-12);
   --fs-md: var(--fs-14);
   --fs-lg: var(--fs-16);
-  --fs-specimen: 56px;
+  /* specimen sizes: glyphs that show a font, not UI text, so they are outside the scale above */
+  --fs-specimen: 56px;     /* library tile */
+  --fs-specimen-md: 40px; --lh-specimen-md: 56px;  /* Analyze sample card "Aa" */
+  --fs-specimen-sm: 36px;  /* library list row */
 
   /* spacing: 4px grid */
   --sp-1: 4px;
@@ -137,7 +140,7 @@
   --nav-h: 48px;
   --sidebar-w: 288px;
   --tile-min: 172px;
-  --ctl-h: 24px;
+  --ctl-h: var(--h-sm);   /* slider and select: the small-control minimum */
   --meta-h: 18px;         /* tile meta line, a fixed height for the hover panel */
   --panel-reserve: 192px; /* room below the last grid row for the hover panel */
   --panel-w: 320px;       /* compare settings panel */

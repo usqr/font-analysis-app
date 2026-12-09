@@ -194,12 +194,18 @@ The app name is Fontgauge. The design system is in CSS only. It has no new depen
 - The logo is the `Lockup` SVG in `Layout.tsx`. The favicon is `public/favicon.svg`. The `.brand-*` classes in `ui.css` fill the logo with `--text` and `--accent`.
 - The brand guide (2026-12-09) sets these rules. Use the tokens and do not write raw values:
   - Type: use the `--fs-12` to `--fs-48` sizes with the `--lh-*` pair of the same number. The roles are display 48, h1 32, h2 24, h3 20, body-lg 16, body 14, control 14 (`--fs-md`) and label 12 (mono). `--fs-13` is reserved for dense controls. `--fs-xs/md/lg` are aliases.
+  - Specimen glyphs show a font. They are not UI text, so they are outside the type scale. Use only the specimen tokens for them: `--fs-specimen` (56px, library tile), `--fs-specimen-md` with `--lh-specimen-md` (40/56, Analyze sample "Aa") and `--fs-specimen-sm` (36px, library list row). Do not put a specimen size on UI text.
   - Write values in Geist Mono with a unit.
   - Spacing: use the 4px grid steps `--sp-1` to `--sp-6`, `--sp-8`, `--sp-12` and `--sp-16`.
   - Radius: `--r-1` for chips and swatches, `--r-2` for controls, `--r-3` for cards, panels and bars, and `--r-pill` only for filter pills and toggles. `--r-lg` is a legacy alias of `--r-3`.
   - Controls: use `--h-md` (32px) for buttons, tabs, inputs and menu items. Use `--h-sm` (28px) for small buttons.
+  - Do not make a control lower than `--h-sm`. `.chip-sm`, `.slider`, `.select`, `.axis-head .num` and `.axis-head .icon-btn` are 28px high. `--ctl-h` is an alias of `--h-sm`. The slider track stays 2px and the thumb stays 12px. Some older controls are still lower: `.info-btn`, `.seg`, `.fchip`, `.tchip .icon-btn`, `.facet-x`, `.cat-pill`, `.range2`, `.tree-twisty` (18px), `.switch` (18px) and `.bulk-check` (16px). When you change one of these controls, make it `--h-sm` high. A `.check` checkbox is 16px, but its full label row is the hit target.
   - Focus rings use `--focus`. Motion uses `--dur-in` (200ms) with `--ease-out` to show, and `--dur-out` (140ms) with `--ease-in` to hide.
   - Vermilion (`--accent`) goes only on the primary action, the measured point, focus and the baseline. Give each chart series a dash pattern.
+  - On the Analyze canvases, `CANVAS_COLORS.baseline` is the only vermilion. Use it for the baseline and for the measured points, for example the endpoint dots in `ContrastView`.
+  - Draw each series with its `DASH` pattern from `analyzeCanvasStyle.ts`. Series 1 (`C.thick`) is solid. Series 4 (`C.thin`) uses `[10,3,2,3]`.
+  - Draw guides with `C.guide` and `DASH.guide`. Draw boxes and advance lines with `DASH.box`.
+  - Write canvas labels in `C.text`. Put a 16x2 key from `drawKey()` next to a label to show its series. If a series guide line is next to its label, the guide line is the key, for example in `XHeightView`. Do not color the label text with a series color.
   - The tagline is "Measure every letter." The wordmark is lowercase `fontgauge`.
 
 ## Conventions

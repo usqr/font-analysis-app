@@ -4,6 +4,7 @@ import { drawGlyph, drawTextPath } from '../lib/pathUtils';
 import { useCanvasResize } from '../lib/useCanvasResize';
 import {
   CANVAS_COLORS as C,
+  DASH,
   MONO_FONT,
   UI_FONT,
   drawEmptyMessage,
@@ -56,7 +57,7 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
 
       ctx.strokeStyle = C.guide;
       ctx.lineWidth = 1;
-      ctx.setLineDash([2, 2]);
+      ctx.setLineDash(DASH.box);
       ctx.beginPath();
       ctx.moveTo(cursorX, baselineY - 40);
       ctx.lineTo(cursorX, baselineY + 10);
@@ -68,7 +69,7 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
 
     ctx.strokeStyle = C.guide;
     ctx.lineWidth = 1;
-    ctx.setLineDash([2, 2]);
+    ctx.setLineDash(DASH.box);
     ctx.beginPath();
     ctx.moveTo(cursorX, baselineY - 40);
     ctx.lineTo(cursorX, baselineY + 10);
@@ -78,7 +79,7 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
     const bracketY = baselineY + 30;
     ctx.strokeStyle = C.thick;
     ctx.lineWidth = 1.5;
-    ctx.setLineDash([]);
+    ctx.setLineDash(DASH.thick);
     ctx.beginPath();
     ctx.moveTo(startX, bracketY);
     ctx.lineTo(startX + stringWidth, bracketY);
@@ -93,7 +94,7 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
     ctx.lineTo(startX + stringWidth, bracketY + 5);
     ctx.stroke();
 
-    ctx.fillStyle = C.thick;
+    ctx.fillStyle = C.text;
     ctx.font = `11px ${MONO_FONT}`;
     ctx.textAlign = 'center';
     ctx.fillText(
@@ -113,10 +114,12 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
       ctx.strokeStyle = C.thin;
       ctx.lineWidth = 1.5;
       const mBracketY = mY + 15;
+      ctx.setLineDash(DASH.thin);
       ctx.beginPath();
       ctx.moveTo(mDrawX, mBracketY);
       ctx.lineTo(mDrawX + mWidth, mBracketY);
       ctx.stroke();
+      ctx.setLineDash([]);
       ctx.beginPath();
       ctx.moveTo(mDrawX, mBracketY - 5);
       ctx.lineTo(mDrawX, mBracketY + 5);
@@ -126,7 +129,7 @@ export function SpacingView({ fontData, result, canvasRef: externalRef }: Props)
       ctx.lineTo(mDrawX + mWidth, mBracketY + 5);
       ctx.stroke();
 
-      ctx.fillStyle = C.thin;
+      ctx.fillStyle = C.text;
       ctx.font = `11px ${MONO_FONT}`;
       ctx.fillText(`M width: ${result.mAdvanceWidth.toFixed(0)}u`, w / 2, mBracketY + 18);
     }

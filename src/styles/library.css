@@ -238,7 +238,7 @@
   .is-list .tile-top { height: auto; padding: 0 0 0 var(--sp-1); }
   .is-list .tile-top .grow, .is-list .tile-top .src { display: none; }
   .is-list .tile-open { flex-direction: row; justify-content: flex-start; gap: var(--sp-4); padding: var(--sp-1) var(--sp-3); }
-  .is-list .specimen { height: 52px; width: 88px; font-size: 36px; }
+  .is-list .specimen { height: 52px; width: 88px; font-size: var(--fs-specimen-sm); }
   .is-list .tile-text { justify-items: start; }
   .is-list .tile-meta { justify-content: flex-start; }
   .is-list .tile-panel {

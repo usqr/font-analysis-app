@@ -34,7 +34,7 @@
   }
   .sample:hover { border-color: var(--border-strong); background: var(--surface-2); }
   .sample:disabled { opacity: 0.5; cursor: progress; }
-  .sample-aa { font-size: 40px; line-height: 56px; color: var(--text); }
+  .sample-aa { font-size: var(--fs-specimen-md); line-height: var(--lh-specimen-md); color: var(--text); }
   .sample-name { font-weight: 500; }
   .sample-cat { display: flex; align-items: center; gap: 6px; font-size: var(--fs-xs); color: var(--text-muted); }
 
