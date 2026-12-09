@@ -45,7 +45,7 @@ export function Layout() {
     <div className="app">
       <header className="topnav">
         <Link to="/" className="brand-link" aria-label="Fontgauge home">
-          <Brand variant="lockup" size="sm" className="brand" />
+          <Brand variant="lockup" size="sm" className="brand" decorative />
         </Link>
         <nav className="tabs" aria-label="Primary">
           {NAV_ITEMS.map((item) => (

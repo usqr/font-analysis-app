@@ -38,7 +38,7 @@ function Section({ id, title, children }: { id: string; title: string; children:
 function LogoTile({ variant, size, theme }: { variant: BrandVariant; size: BrandSize; theme: BrandTheme }) {
   return (
     <figure className={`ds-logo is-${theme}`}>
-      <Brand variant={variant} size={size} theme={theme} className={`ds-logo-svg is-${size}`} />
+      <Brand variant={variant} size={size} theme={theme} className={`ds-logo-svg is-${size}`} decorative />
       <figcaption className="mono">{brandFileName(variant, theme, size)}</figcaption>
     </figure>
   );
