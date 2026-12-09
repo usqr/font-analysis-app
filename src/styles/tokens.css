@@ -137,7 +137,7 @@
   --nav-h: 48px;
   --sidebar-w: 288px;
   --tile-min: 172px;
-  --ctl-h: 24px;
+  --ctl-h: var(--h-sm);   /* slider and select: the small-control minimum */
   --meta-h: 18px;         /* tile meta line, a fixed height for the hover panel */
   --panel-reserve: 192px; /* room below the last grid row for the hover panel */
   --panel-w: 320px;       /* compare settings panel */

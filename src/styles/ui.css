@@ -109,7 +109,7 @@ button { cursor: pointer; }
   border: 1px solid var(--border-strong); border-radius: var(--r-pill);
   color: var(--text-muted); font-size: var(--fs-md); white-space: nowrap;
 }
-.chip-sm input + span { height: 24px; padding: 0 10px; font-size: var(--fs-xs); }
+.chip-sm input + span { height: var(--h-sm); padding: 0 10px; font-size: var(--fs-xs); }
 .chip input + span:hover { color: var(--text); border-color: var(--surface-4); }
 .chip input:checked + span { background: var(--accent-soft); border-color: var(--accent-line); color: var(--text); }
 .chip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
@@ -121,8 +121,8 @@ button { cursor: pointer; }
 .axis-head { display: flex; align-items: center; gap: var(--sp-1); font-size: var(--fs-xs); color: var(--text-muted); }
 .axis-head > :first-child { flex: 1; min-width: 0; overflow-wrap: anywhere; }
 .axis-head b { font-weight: 400; color: var(--text); }
-.axis-head .num { flex: none; width: 64px; height: 24px; padding: 0 6px; font-size: var(--fs-xs); text-align: right; }
-.axis-head .icon-btn { flex: none; width: 24px; height: 24px; }
+.axis-head .num { flex: none; width: 64px; height: var(--h-sm); padding: 0 6px; font-size: var(--fs-xs); text-align: right; }
+.axis-head .icon-btn { flex: none; }
 .axis-head .icon-btn .od-icon { --od-icon-size: 14px; }
 .axis-head .icon-btn:disabled { opacity: 0.35; cursor: default; background: transparent; }
 /* The mark at the default value. It is as wide as the thumb, so `--d` puts its center where the thumb center is. */

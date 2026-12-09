@@ -198,6 +198,7 @@ The app name is Fontgauge. The design system is in CSS only. It has no new depen
   - Spacing: use the 4px grid steps `--sp-1` to `--sp-6`, `--sp-8`, `--sp-12` and `--sp-16`.
   - Radius: `--r-1` for chips and swatches, `--r-2` for controls, `--r-3` for cards, panels and bars, and `--r-pill` only for filter pills and toggles. `--r-lg` is a legacy alias of `--r-3`.
   - Controls: use `--h-md` (32px) for buttons, tabs, inputs and menu items. Use `--h-sm` (28px) for small buttons.
+  - Do not make a control lower than `--h-sm`. `.chip-sm`, `.slider`, `.select`, `.axis-head .num` and `.axis-head .icon-btn` are 28px high. `--ctl-h` is an alias of `--h-sm`. The slider track stays 2px and the thumb stays 12px.
   - Focus rings use `--focus`. Motion uses `--dur-in` (200ms) with `--ease-out` to show, and `--dur-out` (140ms) with `--ease-in` to hide.
   - Vermilion (`--accent`) goes only on the primary action, the measured point, focus and the baseline. Give each chart series a dash pattern.
   - On the Analyze canvases, `CANVAS_COLORS.baseline` is the only vermilion. Use it for the baseline and for the measured points, for example the endpoint dots in `ContrastView`.
