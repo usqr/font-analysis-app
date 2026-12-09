@@ -1,10 +1,11 @@
-import { useState, type CSSProperties, type ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import { BRAND_FILES, brandFileName, type BrandSize, type BrandTheme, type BrandVariant } from '../lib/brand';
 import {
   BRAND_TOKENS, FONTS, HEIGHTS, MOTION, NEUTRALS, RADII, ROLE_GROUPS, SHADOWS, SPACING, TYPE_SCALE, VERMILION,
   type Token,
 } from '../lib/designTokens';
 import { Brand } from './Brand';
+import { MotionSample } from './MotionSample';
 
 const THEMES: BrandTheme[] = ['light', 'dark'];
 const BRAND_URL = `${import.meta.env.BASE_URL}brand/`;
@@ -209,29 +210,13 @@ function ShapeSection() {
   );
 }
 
-/** A dot that moves with a motion token. A push toggles it, so the sample also works without a pointer. */
-function MotionSample({ token }: { token: Token }) {
-  const [moved, setMoved] = useState(false);
-  return (
-    <button
-      type="button"
-      className="ds-move"
-      aria-label={`Play ${token.name}`}
-      aria-pressed={moved}
-      onClick={() => setMoved((m) => !m)}
-      style={{ '--ds-motion': `var(--${token.name})` } as CSSProperties}
-      data-kind={token.name.startsWith('dur') ? 'dur' : 'ease'}
-    />
-  );
-}
-
 function DepthSection() {
   return (
     <Section id="depth" title="Shadows and motion">
       <h3 className="ds-h3">Shadows</h3>
       <TokenRows tokens={SHADOWS} sample={(t) => <span className="ds-box is-card" style={{ boxShadow: `var(--${t.name})` }} />} />
       <h3 className="ds-h3">Motion</h3>
-      <p className="ds-lede">Hover a row, or push the dot, to play the transition.</p>
+      <p className="ds-lede">Push a dot to play the transition. Push it again to move it back.</p>
       <TokenRows tokens={MOTION} sample={(t) => <MotionSample token={t} />} />
       <h3 className="ds-h3">Brand sizes</h3>
       <TokenRows tokens={BRAND_TOKENS} sample={() => <Brand variant="mark" className="ds-token-mark" decorative />} />
