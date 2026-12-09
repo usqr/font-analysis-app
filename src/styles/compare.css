@@ -7,7 +7,7 @@
     min-height: 56px; padding: var(--sp-3) var(--sp-5);
     border-bottom: 1px solid var(--border);
   }
-  .page-title { margin: 0; font-size: var(--fs-lg); font-weight: 600; letter-spacing: -0.01em; }
+  .page-title { margin: 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: 600; letter-spacing: -0.01em; }
   .page-head .grow { flex: 1; }
   .page-error { margin: 0; color: var(--danger); font-size: var(--fs-md); }
 
@@ -90,7 +90,7 @@
   /* ───────────── Empty state ───────────── */
   .empty-state { display: grid; place-content: center; justify-items: center; gap: var(--sp-2); padding: 64px var(--sp-5); text-align: center; }
   .empty-ico { --od-icon-size: 40px; color: var(--text-faint); margin-bottom: var(--sp-2); }
-  .empty-state h2 { margin: 0; font-size: var(--fs-lg); font-weight: 500; }
+  .empty-state h2 { margin: 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: 500; }
   .empty-state p { margin: 0; max-width: 40ch; color: var(--text-muted); }
   .empty-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); margin-top: var(--sp-3); }
 

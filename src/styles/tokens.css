@@ -86,9 +86,19 @@
   /* type */
   --font-ui: "Geist", system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-mono: "Geist Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  --fs-xs: 12px;
-  --fs-md: 14px;
-  --fs-lg: 16px;
+  /* brand type scale: size / line height pairs */
+  --fs-12: 12px; --lh-12: 16px;  /* label (mono 500) */
+  --fs-13: 13px; --lh-13: 20px;  /* dense control (500) */
+  --fs-14: 14px; --lh-14: 20px;  /* body */
+  --lh-body: calc(20 / 14);      /* unitless body ratio (14/20), so each element scales its own line */
+  --fs-16: 16px; --lh-16: 24px;  /* body-lg */
+  --fs-20: 20px; --lh-20: 28px;  /* h3 (600) */
+  --fs-24: 24px; --lh-24: 32px;  /* h2 (600), metric (mono 500) */
+  --fs-32: 32px; --lh-32: 40px;  /* h1 (600) */
+  --fs-48: 48px; --lh-48: 52px;  /* display (600) */
+  --fs-xs: var(--fs-12);
+  --fs-md: var(--fs-14);
+  --fs-lg: var(--fs-16);
   --fs-specimen: 56px;
 
   /* spacing: 4px grid */
@@ -99,6 +109,8 @@
   --sp-5: 20px;
   --sp-6: 24px;
   --sp-8: 32px;
+  --sp-12: 48px;
+  --sp-16: 64px;
 
   /* shape */
   --r-1: 2px;
@@ -106,7 +118,7 @@
   --r-3: 6px;
   --r-sm: var(--r-2);
   --r-md: var(--r-3);
-  --r-lg: 8px;
+  --r-lg: var(--r-3);  /* legacy: the brand has no 8px radius */
   --r-pill: 999px;
   --h-sm: 28px;
   --h-md: 32px;
@@ -126,7 +138,7 @@
   --sidebar-w: 288px;
   --tile-min: 172px;
   --ctl-h: 24px;
-  --meta-h: 18px;         /* tile meta line: 12px × 1.5 */
+  --meta-h: 18px;         /* tile meta line, a fixed height for the hover panel */
   --panel-reserve: 192px; /* room below the last grid row for the hover panel */
   --panel-w: 320px;       /* compare settings panel */
   --rail-w: 44px;
