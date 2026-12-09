@@ -191,7 +191,7 @@ The app name is Fontgauge. The design system is in CSS only. It has no new depen
 - The canvases cannot read `light-dark()` through `getPropertyValue`. `cssColor()` in `src/lib/analyzeCanvasStyle.ts` puts the expression on a hidden probe element and reads the computed color.
   - `CANVAS_COLORS` and `GLYPH_LOOK` use getters, so each draw gets the colors of the current theme.
   - `useCanvasResize.ts` draws the canvases again when the theme radio or `prefers-color-scheme` changes.
-- The logo is the `Lockup` SVG in `Layout.tsx`. The favicon is `public/favicon.svg`. The `.brand-*` classes in `ui.css` fill the logo with `--text` and `--accent`.
+- The logo is the `Lockup` SVG in `Layout.tsx`. The favicon is `public/favicon.svg`: the 16 px "f" master from the brand doc, with one vermilion tick (the long middle tick) in place of the three-tick scale. The `.brand-*` classes in `ui.css` fill the logo with `--text` and `--accent`.
 - The brand guide (2026-12-09) sets these rules. Use the tokens and do not write raw values:
   - Type: use the `--fs-12` to `--fs-48` sizes with the `--lh-*` pair of the same number. The roles are display 48, h1 32, h2 24, h3 20, body-lg 16, body 14, control 14 (`--fs-md`) and label 12 (mono). `--fs-13` is reserved for dense controls. `--fs-xs/md/lg` are aliases.
   - Specimen glyphs show a font. They are not UI text, so they are outside the type scale. Use only the specimen tokens for them: `--fs-specimen` (56px, library tile), `--fs-specimen-md` with `--lh-specimen-md` (40/56, Analyze sample "Aa") and `--fs-specimen-sm` (36px, library list row). Do not put a specimen size on UI text.
