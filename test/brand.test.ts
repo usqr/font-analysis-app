@@ -1,0 +1,55 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import {
+  BRAND_COLORS, BRAND_FILES, CROSSBAR, MARK_PATH, brandFileName, brandParts, brandSvg,
+} from '../src/lib/brand.ts';
+
+test('brandParts gives the mark a 32 by 32 box with the crossbar', () => {
+  const mark = brandParts('mark');
+  assert.equal(mark.viewBox, '1 0 32 32');
+  assert.deepEqual(mark.ink, [MARK_PATH]);
+  assert.equal(mark.accent, CROSSBAR);
+});
+
+test('brandParts gives the wordmark two ink paths and no accent', () => {
+  for (const size of ['sm', 'lg'] as const) {
+    const word = brandParts('wordmark', size);
+    assert.equal(word.ink.length, 2);
+    assert.equal(word.accent, null);
+    assert.equal(word.height, 36);
+  }
+});
+
+test('brandParts puts the mark, the word and the crossbar in the lockup', () => {
+  const lockup = brandParts('lockup', 'lg');
+  assert.equal(lockup.ink[0], MARK_PATH);
+  assert.equal(lockup.ink.length, 3);
+  assert.equal(lockup.accent, CROSSBAR);
+  assert.match(lockup.viewBox, /^0 0 \d+ 36$/);
+  assert.ok(lockup.width > brandParts('wordmark', 'lg').width);
+});
+
+test('brandSvg uses the theme colors and the crossbar rect', () => {
+  const light = brandSvg('lockup', 'light');
+  assert.ok(light.includes(`fill="${BRAND_COLORS.light.ink}"`));
+  assert.ok(light.includes(`<rect fill="${BRAND_COLORS.light.accent}" x="10" y="13" width="12" height="3"/>`));
+  assert.ok(light.includes(`<path d="${MARK_PATH}"/>`));
+  const dark = brandSvg('mark', 'dark');
+  assert.ok(dark.includes(`fill="${BRAND_COLORS.dark.ink}"`));
+  assert.ok(dark.includes(`fill="${BRAND_COLORS.dark.accent}"`));
+});
+
+test('brandSvg writes no rect for the wordmark', () => {
+  assert.ok(!brandSvg('wordmark', 'light').includes('<rect'));
+});
+
+test('brandFileName adds -lg only for the large outlines', () => {
+  assert.equal(brandFileName('mark', 'light'), 'fontgauge-mark-light.svg');
+  assert.equal(brandFileName('lockup', 'dark', 'lg'), 'fontgauge-lockup-lg-dark.svg');
+});
+
+test('BRAND_FILES gives 10 unique file names in the two themes', () => {
+  const names = BRAND_FILES.flatMap(([variant, size]) =>
+    (['light', 'dark'] as const).map((theme) => brandFileName(variant, theme, size)));
+  assert.equal(new Set(names).size, 10);
+});
