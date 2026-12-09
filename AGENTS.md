@@ -191,7 +191,22 @@ The app name is Fontgauge. The design system is in CSS only. It has no new depen
 - The canvases cannot read `light-dark()` through `getPropertyValue`. `cssColor()` in `src/lib/analyzeCanvasStyle.ts` puts the expression on a hidden probe element and reads the computed color.
   - `CANVAS_COLORS` and `GLYPH_LOOK` use getters, so each draw gets the colors of the current theme.
   - `useCanvasResize.ts` draws the canvases again when the theme radio or `prefers-color-scheme` changes.
-- The logo is the `Lockup` SVG in `Layout.tsx`. The favicon is `public/favicon.svg`: the 16 px "f" master from the brand guide. In the logo and in the favicon, the vermilion crossbar of the "f" is the only accent, as in the wordmark. There are no gauge ticks. The `.brand-*` classes in `ui.css` fill the logo with `--text` and `--accent`.
+- The logo (2026-12-09, design G) has three variants: the mark, the wordmark and the lockup.
+  - The mark is the "f" path `MARK_PATH`. Its crossbar (`CROSSBAR`, x 10, y 13, 12 by 3) is the only vermilion. There are no gauge ticks.
+  - The wordmark is lowercase `fontgauge`: "font" in Fraunces Italic (wght 500, SOFT 100, WONK 1, tracking -0.01em) and "gauge" in JetBrains Mono 400 (calt 0).
+  - The letters are outlined paths, so the app loads no brand fonts. Do not put the brand fonts in `public/fonts`.
+  - There are two outline sizes: `sm` (Fraunces opsz 24) below 48px and `lg` (opsz 144) at 48px and more.
+- The logo files:
+  - `src/lib/brand.ts` holds the logo data: `brandParts`, `brandSvg`, `brandFileName`, `BRAND_FILES` and `BRAND_COLORS`.
+  - `src/lib/brandPaths.ts` holds the outlines. Copy them from the `design/brand/outline.py` output. Do not change the values in another way.
+  - `src/components/Brand.tsx` renders a variant. Without `theme`, it fills with `--text` and `--accent` (the `.brand-*` classes in `ui.css`). With `theme`, it uses the fixed colors.
+  - `npm run build:brand` (`server/buildBrandAssets.ts`) writes the 10 SVG files in `public/brand/`, in light and dark. `design/brand/README.md` tells how.
+  - The favicon is `public/favicon.svg`: the 16 px "f" master.
+- The logo rules:
+  - The clear space is 14 units around the 36-unit logo height.
+  - The lockup is at least `--brand-min-lockup` (20px) high. The mark is at least `--brand-min-mark` (16px). Below 16px, use `favicon.svg`. The top bar lockup is `--brand-h` (24px).
+- The page `/design-system` (`DesignSystemView.tsx`, `ds.css`) shows the logo, the clear space, the rules, the downloads, the palette, the roles, the type and the tokens.
+  - It reads `src/lib/designTokens.ts`. When you change a token in `tokens.css`, change it in `designTokens.ts` too. `test/designTokens.test.ts` compares the two files.
 - The brand guide (2026-12-09) sets these rules. Use the tokens and do not write raw values:
   - Type: use the `--fs-12` to `--fs-48` sizes with the `--lh-*` pair of the same number. The roles are display 48, h1 32, h2 24, h3 20, body-lg 16, body 14, control 14 (`--fs-md`) and label 12 (mono). `--fs-13` is reserved for dense controls. `--fs-xs/md/lg` are aliases.
   - Specimen glyphs show a font. They are not UI text, so they are outside the type scale. Use only the specimen tokens for them: `--fs-specimen` (56px, library tile), `--fs-specimen-md` with `--lh-specimen-md` (40/56, Analyze sample "Aa") and `--fs-specimen-sm` (36px, library list row). Do not put a specimen size on UI text.

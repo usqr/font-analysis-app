@@ -8,6 +8,7 @@
     "dev:client": "vite",
     "dev:server": "tsx watch server/index.ts",
     "build": "tsc -b && vite build",
+    "build:brand": "tsx server/buildBrandAssets.ts",
     "build:google-db": "tsx server/buildGoogleFontsDb.ts",
     "enrich:google-db": "tsx server/enrichGoogleDb.ts",
     "lint": "eslint .",
