@@ -7,10 +7,12 @@ import {
   CANVAS_COLORS as C,
   DASH,
   GLYPH_LOOK,
+  KEY_GAP,
   MONO_FONT,
   UI_FONT,
   drawEmptyMessage,
   drawKey,
+  drawSample,
   prepareCanvas,
 } from '../lib/analyzeCanvasStyle';
 
@@ -129,53 +131,11 @@ export function ContrastView({
 
       const glyphX = leftMargin + glyphAreaW * (i === 0 ? 0.25 : 0.6);
 
-      // Thickest stroke: series 1, solid
-      const t = result.thickestSample;
-      const tx1 = t.outerPoint.x * scale + glyphX;
-      const ty1 = t.outerPoint.y * scale + baselineY;
-      const tx2 = t.innerPoint.x * scale + glyphX;
-      const ty2 = t.innerPoint.y * scale + baselineY;
-
-      // Measured points: vermilion
-      ctx.fillStyle = C.baseline;
-      ctx.beginPath();
-      ctx.arc(tx1, ty1, 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(tx2, ty2, 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = C.thick;
-      ctx.lineWidth = 2;
-      ctx.setLineDash(DASH.thick);
-      ctx.beginPath();
-      ctx.moveTo(tx1, ty1);
-      ctx.lineTo(tx2, ty2);
-      ctx.stroke();
-
-      // Thinnest stroke: series 4, dash-dot
-      const s = result.thinnestSample;
-      const sx1 = s.outerPoint.x * scale + glyphX;
-      const sy1 = s.outerPoint.y * scale + baselineY;
-      const sx2 = s.innerPoint.x * scale + glyphX;
-      const sy2 = s.innerPoint.y * scale + baselineY;
-
-      ctx.fillStyle = C.baseline;
-      ctx.beginPath();
-      ctx.arc(sx1, sy1, 3, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.beginPath();
-      ctx.arc(sx2, sy2, 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.strokeStyle = C.thin;
-      ctx.lineWidth = 2;
-      ctx.setLineDash(DASH.thin);
-      ctx.beginPath();
-      ctx.moveTo(sx1, sy1);
-      ctx.lineTo(sx2, sy2);
-      ctx.stroke();
-      ctx.setLineDash([]);
+      const origin = { x: glyphX, y: baselineY, scale };
+      ctx.font = `500 12px ${MONO_FONT}`;
+      // Thickest stroke: series 1, solid. Thinnest stroke: series 4, dash-dot.
+      drawSample(ctx, result.thickestSample, origin, C.thick, DASH.thick, `${result.maxWidth.toFixed(1)}u`);
+      drawSample(ctx, result.thinnestSample, origin, C.thin, DASH.thin, `${result.minWidth.toFixed(1)}u`);
 
       // Per-glyph label
       const advW = (glyph.advanceWidth ?? 0) * scale;
@@ -184,19 +144,6 @@ export function ContrastView({
       ctx.font = `500 13px ${UI_FONT}`;
       ctx.textAlign = 'center';
       ctx.fillText(`"${label}" — ${result.contrastRatio.toFixed(2)}:1`, cx, padding - 15);
-
-      ctx.font = `500 12px ${MONO_FONT}`;
-      ctx.textAlign = 'left';
-      const tlx = (tx1 + tx2) / 2 + 10;
-      const tly = (ty1 + ty2) / 2 - 6;
-      drawKey(ctx, tlx, tly - 4, C.thick, DASH.thick);
-      ctx.fillStyle = C.text;
-      ctx.fillText(`${result.maxWidth.toFixed(1)}u`, tlx + 20, tly);
-      const slx = (sx1 + sx2) / 2 + 10;
-      const sly = (sy1 + sy2) / 2 - 6;
-      drawKey(ctx, slx, sly - 4, C.thin, DASH.thin);
-      ctx.fillStyle = C.text;
-      ctx.fillText(`${result.minWidth.toFixed(1)}u`, slx + 20, sly);
     }
 
     // Legend
@@ -205,10 +152,10 @@ export function ContrastView({
     ctx.textAlign = 'left';
     drawKey(ctx, leftMargin, ly - 4, C.thick, DASH.thick);
     ctx.fillStyle = C.text;
-    ctx.fillText('Thickest stroke', leftMargin + 24, ly);
+    ctx.fillText('Thickest stroke', leftMargin + KEY_GAP, ly);
     drawKey(ctx, leftMargin + 200, ly - 4, C.thin, DASH.thin);
     ctx.fillStyle = C.text;
-    ctx.fillText('Thinnest stroke', leftMargin + 224, ly);
+    ctx.fillText('Thinnest stroke', leftMargin + 200 + KEY_GAP, ly);
   }, [fontData, contrastLower, contrastUpper, precomputedXHeight, ref, resizeCount, note]);
 
   const canvas = <canvas ref={ref} className="h-full w-full rounded-lg" style={{ minHeight: 400 }} />;

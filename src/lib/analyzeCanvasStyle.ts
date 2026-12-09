@@ -56,6 +56,50 @@ export function drawKey(ctx: CanvasRenderingContext2D, x: number, y: number, col
   ctx.setLineDash([]);
 }
 
+/** Space from the start of a key to the start of its label text. */
+export const KEY_GAP = 24;
+
+type Point = { x: number; y: number };
+export type StrokeSample = { outerPoint: Point; innerPoint: Point };
+/** Maps font units to canvas pixels: x + u * scale, y + u * scale. */
+export type GlyphOrigin = { x: number; y: number; scale: number };
+
+function drawDot(ctx: CanvasRenderingContext2D, p: Point) {
+  ctx.beginPath();
+  ctx.arc(p.x, p.y, 3, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+/**
+ * Draws one measured stroke: the two vermilion points, the series line
+ * between them, and the key with the value next to the line.
+ * The caller sets the label font before the call.
+ */
+export function drawSample(
+  ctx: CanvasRenderingContext2D, sample: StrokeSample, o: GlyphOrigin,
+  color: string, dash: number[], valueText: string,
+) {
+  const a = { x: sample.outerPoint.x * o.scale + o.x, y: sample.outerPoint.y * o.scale + o.y };
+  const b = { x: sample.innerPoint.x * o.scale + o.x, y: sample.innerPoint.y * o.scale + o.y };
+  ctx.fillStyle = CANVAS_COLORS.baseline;
+  drawDot(ctx, a);
+  drawDot(ctx, b);
+  ctx.strokeStyle = color;
+  ctx.lineWidth = 2;
+  ctx.setLineDash(dash);
+  ctx.beginPath();
+  ctx.moveTo(a.x, a.y);
+  ctx.lineTo(b.x, b.y);
+  ctx.stroke();
+  ctx.setLineDash([]);
+  const lx = (a.x + b.x) / 2 + 10;
+  const ly = (a.y + b.y) / 2 - 6;
+  drawKey(ctx, lx, ly - 4, color, dash);
+  ctx.fillStyle = CANVAS_COLORS.text;
+  ctx.textAlign = 'left';
+  ctx.fillText(valueText, lx + KEY_GAP, ly);
+}
+
 export const GLYPH_LOOK = {
   get fill() { return cssColor('color-mix(in srgb, var(--text) 7%, transparent)'); },
   get stroke() { return CANVAS_COLORS.label; },
