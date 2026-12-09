@@ -193,12 +193,12 @@ The app name is Fontgauge. The design system is in CSS only. It has no new depen
   - `useCanvasResize.ts` draws the canvases again when the theme radio or `prefers-color-scheme` changes.
 - The logo is the `Lockup` SVG in `Layout.tsx`. The favicon is `public/favicon.svg`. The `.brand-*` classes in `ui.css` fill the logo with `--text` and `--accent`.
 - The brand guide (2026-12-09) sets these rules. Use the tokens and do not write raw values:
-  - Type: use the `--fs-12` to `--fs-48` sizes with the `--lh-*` pair of the same number. The roles are display 48, h1 32, h2 24, h3 20, body-lg 16, body 14, control 13 and label 12 (mono). `--fs-xs/md/lg` are aliases.
+  - Type: use the `--fs-12` to `--fs-48` sizes with the `--lh-*` pair of the same number. The roles are display 48, h1 32, h2 24, h3 20, body-lg 16, body 14, control 14 (`--fs-md`) and label 12 (mono). `--fs-13` is reserved for dense controls. `--fs-xs/md/lg` are aliases.
   - Write values in Geist Mono with a unit.
   - Spacing: use the 4px grid steps `--sp-1` to `--sp-6`, `--sp-8`, `--sp-12` and `--sp-16`.
   - Radius: `--r-1` for chips and swatches, `--r-2` for controls, `--r-3` for cards, panels and bars, and `--r-pill` only for filter pills and toggles. `--r-lg` is a legacy alias of `--r-3`.
   - Controls: use `--h-md` (32px) for buttons, tabs, inputs and menu items. Use `--h-sm` (28px) for small buttons.
-  - Focus rings use `--focus`. Motion uses `--dur` (120ms).
+  - Focus rings use `--focus`. Motion uses `--dur-in` (200ms) with `--ease-out` to show, and `--dur-out` (140ms) with `--ease-in` to hide.
   - Vermilion (`--accent`) goes only on the primary action, the measured point, focus and the baseline. Give each chart series a dash pattern.
   - The tagline is "Measure every letter." The wordmark is lowercase `fontgauge`.
 
