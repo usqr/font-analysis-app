@@ -6,12 +6,12 @@ body {
   margin: 0;
   background: var(--bg);
   color: var(--text);
-  font: var(--fs-md)/1.5 var(--font-ui);
+  font: var(--fs-14)/var(--lh-14) var(--font-ui);
   -webkit-font-smoothing: antialiased;
 }
 button, input, select { font: inherit; color: inherit; }
 button { cursor: pointer; }
-:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+:focus-visible { outline: 2px solid var(--focus); outline-offset: 2px; }
 .sr { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
 .mono { font-family: var(--font-mono); font-variant-numeric: tabular-nums; }
 .od-icon { display: inline-block; inline-size: var(--od-icon-size, 1em); block-size: var(--od-icon-size, 1em); flex: none; }
@@ -33,7 +33,7 @@ button { cursor: pointer; }
 .theme-switch { margin-left: auto; }
 .tabs { display: flex; gap: var(--sp-1); }
 .tab {
-  display: flex; align-items: center; height: 30px; padding: 0 var(--sp-3);
+  display: flex; align-items: center; height: var(--h-md); padding: 0 var(--sp-3);
   border-radius: var(--r-sm); color: var(--text-muted); text-decoration: none; font-size: var(--fs-md);
 }
 .tab:hover { color: var(--text); background: var(--surface-2); }
@@ -98,7 +98,7 @@ button { cursor: pointer; }
 .seg button { padding: 0 var(--sp-2); }
 .seg span:hover, .seg button:hover { color: var(--text); }
 .seg input:checked + span, .seg button[aria-pressed="true"] { background: var(--surface-4); color: var(--text); }
-.seg input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.seg input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
 
 /* ───────────── Filter chips (checkbox-based) ───────────── */
 .chips { display: flex; flex-wrap: wrap; gap: 6px; }
@@ -112,7 +112,7 @@ button { cursor: pointer; }
 .chip-sm input + span { height: 24px; padding: 0 10px; font-size: var(--fs-xs); }
 .chip input + span:hover { color: var(--text); border-color: var(--surface-4); }
 .chip input:checked + span { background: var(--accent-soft); border-color: var(--accent-line); color: var(--text); }
-.chip input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 2px; }
+.chip input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 2px; }
 
 /* ───────────── Axis controls ───────────── */
 .axis-inst { display: grid; gap: 2px; font-size: var(--fs-xs); color: var(--text-muted); }
@@ -163,7 +163,7 @@ button { cursor: pointer; }
   font-family: var(--font-mono);
 }
 .num {
-  width: 100%; height: 30px; padding: 0 var(--sp-2);
+  width: 100%; height: var(--h-md); padding: 0 var(--sp-2);
   border: 1px solid var(--border-strong); border-radius: var(--r-sm);
   background: var(--surface-1); color: var(--text); font-family: var(--font-mono); font-size: var(--fs-md);
 }
@@ -208,7 +208,7 @@ button { cursor: pointer; }
 .menu-sub { margin: 0; padding: 0 8px 6px; font-size: var(--fs-xs); color: var(--text-muted); }
 .menu-item {
   display: flex; align-items: center; gap: var(--sp-2); width: 100%;
-  height: 30px; padding: 0 var(--sp-2); border: 0; border-radius: var(--r-sm);
+  height: var(--h-md); padding: 0 var(--sp-2); border: 0; border-radius: var(--r-sm);
   background: transparent; color: var(--text); text-align: left; font-size: var(--fs-md);
 }
 .menu-item:hover, .menu-item:focus-visible { background: var(--surface-3); outline: none; }
@@ -225,7 +225,7 @@ button { cursor: pointer; }
   font-family: var(--font-mono); font-size: var(--fs-xs); color: var(--text-muted);
 }
 .wchk input:checked + span { background: var(--accent-soft); border-color: var(--accent-line); color: var(--text); }
-.wchk input:focus-visible + span { outline: 2px solid var(--accent); outline-offset: 1px; }
+.wchk input:focus-visible + span { outline: 2px solid var(--focus); outline-offset: 1px; }
 .pop-foot { display: flex; justify-content: space-between; padding: 4px 4px 2px; border-top: 1px solid var(--border); margin-top: 2px; }
 
 /* ───────────── Toast ───────────── */
