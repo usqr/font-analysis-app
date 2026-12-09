@@ -18,7 +18,7 @@ export const BRAND_COLORS = {
 
 const HEIGHT = 36;
 
-export interface BrandParts {
+interface BrandParts {
   viewBox: string;
   width: number;
   height: number;
@@ -38,7 +38,9 @@ export function brandParts(variant: BrandVariant, size: BrandSize = 'sm'): Brand
     const width = Math.ceil(word.right) + 2 - left;
     return { ...viewBox(left, 0, width, HEIGHT), ink: [word.font, word.gauge], accent: null };
   }
-  return { ...viewBox(0, 0, Math.ceil(word.right + 1), HEIGHT), ink: [MARK_PATH, word.font, word.gauge], accent: CROSSBAR };
+  // Pad the two sides by 2 u, as in the wordmark: the ink starts at the crossbar.
+  const left = CROSSBAR.x - 2;
+  return { ...viewBox(left, 0, Math.ceil(word.right) + 2 - left, HEIGHT), ink: [MARK_PATH, word.font, word.gauge], accent: CROSSBAR };
 }
 
 /** The file name of a logo in public/brand/. The suffix -lg marks the opsz 144 outlines. */
@@ -65,7 +67,7 @@ export function brandSvg(variant: BrandVariant, theme: BrandTheme, size: BrandSi
     ? `<rect fill="${colors.accent}" x="${parts.accent.x}" y="${parts.accent.y}" width="${parts.accent.width}" height="${parts.accent.height}"/>`
     : '';
   return (
-    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${parts.viewBox}" width="${parts.width}" height="${parts.height}" role="img" aria-label="fontgauge">` +
+    `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${parts.viewBox}" width="${parts.width}" height="${parts.height}" role="img" aria-label="Fontgauge"><title>Fontgauge</title>` +
     `<g fill="${colors.ink}">${paths}</g>${bar}</svg>\n`
   );
 }

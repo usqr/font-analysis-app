@@ -1,4 +1,5 @@
 import { test } from 'node:test';
+import { readFileSync } from 'node:fs';
 import assert from 'node:assert/strict';
 import {
   BRAND_COLORS, BRAND_FILES, CROSSBAR, MARK_PATH, brandFileName, brandParts, brandSvg,
@@ -25,7 +26,7 @@ test('brandParts puts the mark, the word and the crossbar in the lockup', () => 
   assert.equal(lockup.ink[0], MARK_PATH);
   assert.equal(lockup.ink.length, 3);
   assert.equal(lockup.accent, CROSSBAR);
-  assert.match(lockup.viewBox, /^0 0 \d+ 36$/);
+  assert.match(lockup.viewBox, /^8 0 \d+ 36$/);
   assert.ok(lockup.width > brandParts('wordmark', 'lg').width);
 });
 
@@ -52,4 +53,14 @@ test('BRAND_FILES gives 10 unique file names in the two themes', () => {
   const names = BRAND_FILES.flatMap(([variant, size]) =>
     (['light', 'dark'] as const).map((theme) => brandFileName(variant, theme, size)));
   assert.equal(new Set(names).size, 10);
+});
+
+test('the committed files in public/brand match brandSvg (run npm run build:brand)', () => {
+  for (const [variant, size] of BRAND_FILES) {
+    for (const theme of ['light', 'dark'] as const) {
+      const name = brandFileName(variant, theme, size);
+      const file = readFileSync(new URL(`../public/brand/${name}`, import.meta.url), 'utf8');
+      assert.equal(file, brandSvg(variant, theme, size), name);
+    }
+  }
 });

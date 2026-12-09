@@ -69,9 +69,9 @@ function ClearSpaceSection() {
           <figcaption>Keep 14 u free on all sides. 1 u is 1/36 of the logo height.</figcaption>
         </figure>
         <ul className="ds-mins">
-          <li><Brand variant="mark" className="ds-min-mark" /><span>Mark: 16 px. Below 16 px, use favicon.svg.</span></li>
-          <li><Brand variant="lockup" className="ds-min-lockup" /><span>Lockup: 20 px high.</span></li>
-          <li><Brand variant="lockup" className="brand" /><span>Top bar: 24 px high (--brand-h).</span></li>
+          <li><Brand variant="mark" className="ds-min-mark" decorative /><span>Mark: 16 px. Below 16 px, use favicon.svg.</span></li>
+          <li><Brand variant="lockup" className="ds-min-lockup" decorative /><span>Lockup: 20 px high.</span></li>
+          <li><Brand variant="lockup" className="brand" decorative /><span>Top bar: 24 px high (--brand-h).</span></li>
         </ul>
       </div>
     </Section>
@@ -216,9 +216,9 @@ function DepthSection() {
       <TokenRows tokens={SHADOWS} sample={(t) => <span className="ds-box is-card" style={{ boxShadow: `var(--${t.name})` }} />} />
       <h3 className="ds-h3">Motion</h3>
       <p className="ds-lede">Hover a row to play the transition.</p>
-      <TokenRows tokens={MOTION} sample={(t) => <span className="ds-move" style={{ '--ds-motion': `var(--${t.name})` } as CSSProperties} data-kind={t.name.startsWith('dur') ? 'dur' : 'ease'} />} />
+      <TokenRows tokens={MOTION} sample={(t) => <button type="button" className="ds-move" aria-label={`Play ${t.name}`} style={{ '--ds-motion': `var(--${t.name})` } as CSSProperties} data-kind={t.name.startsWith('dur') ? 'dur' : 'ease'} />} />
       <h3 className="ds-h3">Brand sizes</h3>
-      <TokenRows tokens={BRAND_TOKENS} sample={() => <Brand variant="mark" className="ds-token-mark" />} />
+      <TokenRows tokens={BRAND_TOKENS} sample={() => <Brand variant="mark" className="ds-token-mark" decorative />} />
     </Section>
   );
 }

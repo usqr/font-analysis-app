@@ -34,7 +34,7 @@ export const VERMILION: Token[] = [
 ];
 
 /** The roles change with the theme. The page shows each role in a light tile and in a dark tile. */
-export interface RoleGroup {
+interface RoleGroup {
   title: string;
   roles: { name: string; note: string }[];
 }
@@ -84,7 +84,7 @@ export const ROLE_GROUPS: RoleGroup[] = [
   },
 ];
 
-export interface TypeStep {
+interface TypeStep {
   size: number;
   line: number;
   role: string;

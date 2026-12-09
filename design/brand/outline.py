@@ -40,4 +40,5 @@ jb, jbd = inst(f'{D}/JetBrainsMono.ttf', {'wght': 400})
 p1, x, b1, xh1, u1 = run(fr, frd, 'font', X0, -0.01, {})
 p2, x2, b2, xh2, u2 = run(jb, jbd, 'gauge', x + 0.04 * EM, 0, {'calt': False, 'liga': False})
 print(json.dumps({'font': p1, 'gauge': p2, 'b1': b1, 'b2': b2, 'end': x2,
+  'left': b1[0], 'right': b2[2],
   'xh': [xh1, u1, xh2, u2]}))

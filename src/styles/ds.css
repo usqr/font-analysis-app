@@ -120,12 +120,13 @@
   .ds-box.is-card { background: var(--surface); border-color: var(--line); border-radius: var(--r-2); }
   .ds-token-mark { height: var(--brand-min-mark); width: auto; }
   .ds-move {
-    display: block; width: 12px; height: 12px; border-radius: var(--r-pill); background: var(--accent);
+    display: block; width: 12px; height: 12px; padding: 0; border: 0; cursor: pointer;
+    border-radius: var(--r-pill); background: var(--accent);
     transition-property: transform; transition-duration: var(--dur); transition-timing-function: var(--ease-out);
   }
   .ds-move[data-kind="dur"] { transition-duration: var(--ds-motion); }
   .ds-move[data-kind="ease"] { transition-duration: 600ms; transition-timing-function: var(--ds-motion); }
-  .ds-tokens li:hover .ds-move { transform: translateX(96px); }
+  .ds-tokens li:is(:hover, :focus-within) .ds-move { transform: translateX(96px); }
 
   @media (max-width: 768px) {
     .ds-tokens li { grid-template-columns: 96px 1fr; }

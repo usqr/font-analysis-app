@@ -198,9 +198,9 @@ The app name is Fontgauge. The design system is in CSS only. It has no new depen
   - There are two outline sizes: `sm` (Fraunces opsz 24) below 48px and `lg` (opsz 144) at 48px and more.
 - The logo files:
   - `src/lib/brand.ts` holds the logo data: `brandParts`, `brandSvg`, `brandFileName`, `BRAND_FILES` and `BRAND_COLORS`.
-  - `src/lib/brandPaths.ts` holds the outlines. Do not edit it by hand.
+  - `src/lib/brandPaths.ts` holds the outlines. Copy them from the `design/brand/outline.py` output. Do not change the values in another way.
   - `src/components/Brand.tsx` renders a variant. Without `theme`, it fills with `--text` and `--accent` (the `.brand-*` classes in `ui.css`). With `theme`, it uses the fixed colors.
-  - `npm run build:brand` (`server/buildBrandAssets.ts`) writes `brandPaths.ts` and the 10 SVG files in `public/brand/`, in light and dark. `design/brand/README.md` tells how.
+  - `npm run build:brand` (`server/buildBrandAssets.ts`) writes the 10 SVG files in `public/brand/`, in light and dark. `design/brand/README.md` tells how.
   - The favicon is `public/favicon.svg`: the 16 px "f" master.
 - The logo rules:
   - The clear space is 14 units around the 36-unit logo height.

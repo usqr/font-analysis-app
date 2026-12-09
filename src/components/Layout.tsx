@@ -1,4 +1,4 @@
-import { NavLink, Outlet } from 'react-router-dom';
+import { Link, NavLink, Outlet } from 'react-router-dom';
 import { readJson, writeJson } from '../lib/storage';
 import { Brand } from './Brand';
 
@@ -44,9 +44,9 @@ export function Layout() {
   return (
     <div className="app">
       <header className="topnav">
-        <NavLink to="/" className="brand-link" aria-label="Fontgauge home">
+        <Link to="/" className="brand-link" aria-label="Fontgauge home">
           <Brand variant="lockup" size="sm" className="brand" />
-        </NavLink>
+        </Link>
         <nav className="tabs" aria-label="Primary">
           {NAV_ITEMS.map((item) => (
             <NavLink key={item.to} to={item.to} end={item.to === '/'} className="tab">
