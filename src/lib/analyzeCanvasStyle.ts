@@ -81,9 +81,6 @@ export function drawSample(
 ) {
   const a = { x: sample.outerPoint.x * o.scale + o.x, y: sample.outerPoint.y * o.scale + o.y };
   const b = { x: sample.innerPoint.x * o.scale + o.x, y: sample.innerPoint.y * o.scale + o.y };
-  ctx.fillStyle = CANVAS_COLORS.baseline;
-  drawDot(ctx, a);
-  drawDot(ctx, b);
   ctx.strokeStyle = color;
   ctx.lineWidth = 2;
   ctx.setLineDash(dash);
@@ -92,6 +89,10 @@ export function drawSample(
   ctx.lineTo(b.x, b.y);
   ctx.stroke();
   ctx.setLineDash([]);
+  // Draw the measured points after the line, so that the line does not cover them.
+  ctx.fillStyle = CANVAS_COLORS.baseline;
+  drawDot(ctx, a);
+  drawDot(ctx, b);
   const lx = (a.x + b.x) / 2 + 10;
   const ly = (a.y + b.y) / 2 - 6;
   drawKey(ctx, lx, ly - 4, color, dash);

@@ -73,6 +73,9 @@ test('drawSample draws the points, the series line, the key and the value', () =
   assert.deepEqual(arcs, [['arc', 100, 180, 3], ['arc', 120, 180, 3]]);
   assert.ok(calls.some((c) => c[0] === 'moveTo' && c[1] === 100 && c[2] === 180));
   assert.ok(calls.some((c) => c[0] === 'lineTo' && c[1] === 120 && c[2] === 180));
+  const strokeAt = calls.findIndex((c) => c[0] === 'stroke');
+  const firstArcAt = calls.findIndex((c) => c[0] === 'arc');
+  assert.ok(strokeAt >= 0 && firstArcAt > strokeAt, 'the points are drawn after the line');
   // The label starts at the line middle + 10, the key 4px above the text.
   assert.ok(calls.some((c) => c[0] === 'moveTo' && c[1] === 120 && c[2] === 170));
   assert.deepEqual(calls.at(-1), ['fillText', '5.0u', 120 + KEY_GAP, 174]);
