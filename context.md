@@ -68,7 +68,7 @@ Database: `{ version: 1, fonts: StoredFont[] }` in `fonts-db.json`, atomic write
 
 ## Repository
 
-- **GitHub**: Private repo at `usqr/font-analysis-app` (created 2026-03-16)
+- **GitHub**: Public repo at `usqr/fontgauge` (created 2026-03-16 as `font-analysis-app`, renamed 2026-12-10)
 - **Branch**: `master`
 - **`.gitignore`**: Excludes `node_modules`, `dist`, `fonts-db.json`, `fonts-data/`, `font-overrides.json`, `font-paths.json`, `google-fonts/`, `test-results/`, `.playwright-mcp/`, `.cursor/`, `.DS_Store`
 
