@@ -231,7 +231,7 @@ test.describe('Library features', () => {
       return;
     }
 
-    const withCategory = fonts.filter((f: any) => f.category);
+    const withCategory = fonts.filter((f: { category?: string }) => f.category);
     expect(withCategory.length).toBeGreaterThan(0);
 
     const validCategories = ['serif', 'sans-serif', 'monospace', 'display', 'script'];

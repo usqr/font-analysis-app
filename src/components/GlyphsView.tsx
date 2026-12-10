@@ -1,5 +1,5 @@
 import { useState, useMemo, useCallback, useEffect, Component, type ReactNode, type CSSProperties } from 'react';
-import type { Font, Glyph } from 'opentype.js';
+import type { Coverage, Font, Glyph } from 'opentype.js';
 import type { FontData } from '../types';
 import { OTF_FEATURE_NAMES } from '../lib/otfFeatures';
 import { fontFileUrl } from '../lib/api';
@@ -41,11 +41,11 @@ interface FeatureSubstitution {
 
 function extractFeatureSubstitutions(font: Font): Map<string, FeatureSubstitution[]> {
   const result = new Map<string, FeatureSubstitution[]>();
-  const gsub = (font.tables as any).gsub;
+  const gsub = font.tables.gsub;
   if (!gsub?.features || !gsub?.lookups) return result;
 
   for (const feat of gsub.features) {
-    const tag = feat.tag as string;
+    const tag = feat.tag;
     if (!tag) continue;
     const subs: FeatureSubstitution[] = [];
     const lookupIndexes: number[] = feat.feature?.lookupListIndexes ?? [];
@@ -78,7 +78,7 @@ function extractFeatureSubstitutions(font: Font): Map<string, FeatureSubstitutio
             }
           }
         } else if (lookup.lookupType === 4) {
-          const ligSets: any[] = sub.ligatureSets ?? [];
+          const ligSets = sub.ligatureSets ?? [];
           for (let i = 0; i < coveredGlyphs.length; i++) {
             const ligs = ligSets[i];
             if (!Array.isArray(ligs)) continue;
@@ -101,7 +101,7 @@ function extractFeatureSubstitutions(font: Font): Map<string, FeatureSubstitutio
   return result;
 }
 
-function getCoverageGlyphs(coverage: any): number[] {
+function getCoverageGlyphs(coverage: Coverage | undefined): number[] {
   if (!coverage) return [];
   if (Array.isArray(coverage.glyphs)) return coverage.glyphs;
   if (Array.isArray(coverage.ranges)) {
@@ -224,7 +224,7 @@ function GlyphsViewInner({ fontData, fontId, variation }: { fontData: FontData; 
       for (let i = 0; i < count; i++) {
         const g = font.glyphs.get(i);
         if (!g) continue;
-        const unicode = (g as any).unicode ?? null;
+        const unicode = g.unicode ?? null;
         let char = '';
         try { if (unicode != null) char = String.fromCodePoint(unicode); } catch { /* invalid codepoint */ }
         infos.push({

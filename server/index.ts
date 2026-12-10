@@ -164,8 +164,8 @@ app.post('/api/scan', async (req, res) => {
     applyOverrides(db.fonts);
     writeDatabase(db);
     res.json({ added: results.length, total: db.fonts.length });
-  } catch (e: any) {
-    res.status(400).json({ error: e.message });
+  } catch (e) {
+    res.status(400).json({ error: e instanceof Error ? e.message : String(e) });
   }
 });
 
@@ -250,11 +250,10 @@ app.post('/api/database/compute-metrics', async (_req, res) => {
         if (scripts.length > 0) { font.scriptSupport = scripts; updated++; }
       }
       if (font.isVariable === undefined) {
-        const fvar = (parsed.tables as any).fvar;
-        const isVar = !!fvar?.axes?.length;
-        if (isVar) {
+        const axes = parsed.tables.fvar?.axes ?? [];
+        if (axes.length > 0) {
           font.isVariable = true;
-          font.variableAxes = fvar.axes.map((a: any) => ({
+          font.variableAxes = axes.map((a) => ({
             tag: a.tag,
             minValue: a.minValue,
             defaultValue: a.defaultValue,
@@ -335,8 +334,8 @@ app.get('/api/fonts/:id/data', async (req, res) => {
       format: font.format,
       base64Data: fontBuffer.toString('base64'),
     });
-  } catch (e: any) {
-    res.status(500).json({ error: e.message ?? 'Failed to read font file' });
+  } catch (e) {
+    res.status(500).json({ error: e instanceof Error ? e.message : 'Failed to read font file' });
   }
 });
 

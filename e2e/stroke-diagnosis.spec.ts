@@ -1,5 +1,25 @@
 import { test } from '@playwright/test';
 
+/** The shapes of the debug values that useFontAnalysis puts on `window`. */
+type Pt = { x: number; y: number };
+type Sample = { outerPoint: Pt; innerPoint: Pt; width: number };
+type Contrast = {
+  maxWidth: number; minWidth: number; contrastRatio: number;
+  thickestSample: Sample; thinnestSample: Sample;
+};
+type BBox = { x1: number; y1: number; x2: number; y2: number };
+type FontMeta = { oBBox: BBox; OBBox: BBox };
+type FaWindow = Window & {
+  __FA_ANALYSIS__?: { contrastLower?: Contrast | null; contrastUpper?: Contrast | null };
+  __FA_FONT_DATA__?: FontMeta;
+};
+type Extracted = {
+  maxWidth: number; minWidth: number; contrastRatio: number;
+  thickest: Sample; thinnest: Sample;
+};
+type Bounds = { left: number; right: number; top: number; bottom: number };
+type AnalysisData = { fontMeta: FontMeta; contrastLower: Extracted | null; contrastUpper: Extracted | null };
+
 test('diagnose stroke rendering with debug overlay', async ({ page }) => {
   page.on('console', msg => console.log('BROWSER:', msg.text()));
   page.on('pageerror', err => console.log('PAGE ERROR:', err.message));
@@ -22,7 +42,7 @@ test('diagnose stroke rendering with debug overlay', async ({ page }) => {
   await page.waitForTimeout(2000);
 
   // Check if __FA_ANALYSIS__ is available
-  const hasAnalysis = await page.evaluate(() => !!(window as any).__FA_ANALYSIS__);
+  const hasAnalysis = await page.evaluate(() => !!(window as FaWindow).__FA_ANALYSIS__);
   console.log('Has __FA_ANALYSIS__:', hasAnalysis);
 
   if (!hasAnalysis) {
@@ -31,18 +51,12 @@ test('diagnose stroke rendering with debug overlay', async ({ page }) => {
 
   // Extract analysis data directly by re-running analysis in the browser
   const rawData = await page.evaluate(async () => {
-    // Fetch and parse the font
-    const resp = await fetch('/fonts/Merriweather-Regular.ttf');
-    const buffer = await resp.arrayBuffer();
-
-    // Access opentype via Vite's module graph
-    const opentypeModule = (window as any).__vite_module_opentype__;
-    
     // If the analysis was exposed, use it
-    const analysis = (window as any).__FA_ANALYSIS__;
-    if (analysis) {
-      const fontMeta = (window as any).__FA_FONT_DATA__;
-      const extract = (result: any) => {
+    const w = window as FaWindow;
+    const analysis = w.__FA_ANALYSIS__;
+    const fontMeta = w.__FA_FONT_DATA__;
+    if (analysis && fontMeta) {
+      const extract = (result: Contrast | null | undefined): Extracted | null => {
         if (!result) return null;
         return {
           maxWidth: result.maxWidth,
@@ -60,21 +74,22 @@ test('diagnose stroke rendering with debug overlay', async ({ page }) => {
           },
         };
       };
-      return { fontMeta, contrastLower: extract(analysis.contrastLower), contrastUpper: extract(analysis.contrastUpper) };
+      const data: AnalysisData = { fontMeta, contrastLower: extract(analysis.contrastLower), contrastUpper: extract(analysis.contrastUpper) };
+      return data;
     }
 
     // Otherwise, parse from the sidebar text
     const aside = document.querySelector('aside');
     const sidebarText = aside?.textContent || '';
-    return { sidebarText, noAnalysisData: true };
+    return { sidebarText, noAnalysisData: true as const };
   });
 
   console.log('=== RAW DATA ===');
   console.log(JSON.stringify(rawData, null, 2));
 
   // If we have the analysis data, do coordinate checks
-  if (rawData && !rawData.noAnalysisData) {
-    const coordCheck = await page.evaluate((data: any) => {
+  if (rawData && !('noAnalysisData' in rawData)) {
+    const coordCheck = await page.evaluate((data: AnalysisData) => {
       const canvas = document.querySelector('canvas')!;
       const W = canvas.clientWidth;
       const H = canvas.clientHeight;
@@ -84,13 +99,13 @@ test('diagnose stroke rendering with debug overlay', async ({ page }) => {
       const results = [
         { result: data.contrastLower, label: 'o', bbox: data.fontMeta.oBBox },
         { result: data.contrastUpper, label: 'O', bbox: data.fontMeta.OBBox },
-      ].filter(r => r.result !== null);
+      ].flatMap(r => (r.result ? [{ ...r, result: r.result }] : []));
 
       const gap = results.length > 1 ? 40 : 0;
       const areaW = (W - pad * 2 - gap) / results.length;
       const areaH = H - pad * 2 - 60;
 
-      const checks: any[] = [];
+      const checks: unknown[] = [];
 
       for (let i = 0; i < results.length; i++) {
         const { result, label, bbox } = results[i];
@@ -127,7 +142,7 @@ test('diagnose stroke rendering with debug overlay', async ({ page }) => {
           inner: { x: thin.innerPoint.x * scale + drawX, y: thin.innerPoint.y * scale + drawY },
         };
 
-        const isInBounds = (pt: { x: number; y: number }, bounds: any) => ({
+        const isInBounds = (pt: Pt, bounds: Bounds) => ({
           xOk: pt.x >= bounds.left - 2 && pt.x <= bounds.right + 2,
           yOk: pt.y >= bounds.top - 2 && pt.y <= bounds.bottom + 2,
           xDist: pt.x < bounds.left ? pt.x - bounds.left : pt.x > bounds.right ? pt.x - bounds.right : 0,

@@ -2,6 +2,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { v4 as uuidv4 } from 'uuid';
 import * as opentype from '../src/lib/opentype.js';
+import type { Os2Table } from 'opentype.js';
 import { decompress as woff2Decompress } from 'wawoff2';
 import { detectColorFormats } from './colorTables.js';
 import type { StoredFont, FontMetrics, FontCategory, FontSource, GlyphSvg, FullAnalysis } from './database.js';
@@ -264,7 +265,7 @@ function isMonoByWidths(font: opentype.Font): boolean {
   return widths.size === 1 && widths.size > 0;
 }
 
-function classifyByPanose(os2: any): FontCategory | null {
+function classifyByPanose(os2: Os2Table | undefined): FontCategory | null {
   const panose = os2?.panose;
   if (!panose || !Array.isArray(panose)) return null;
   if (panose.every((b: number) => b === 0)) return null;
@@ -337,7 +338,7 @@ const NAME_CATEGORY_PATTERNS: { pattern: RegExp; category: FontCategory }[] = [
 ];
 
 function getFontNameCandidates(font: opentype.Font): string {
-  const names = font.names as any;
+  const names = font.names;
   return [
     names?.fontFamily?.en,
     names?.preferredFamily?.en,
@@ -366,14 +367,14 @@ function classifyByName(font: opentype.Font): FontCategory | null {
 }
 
 export function classifyFont(font: opentype.Font, metrics?: FontMetrics | null): FontCategory {
-  const post = font.tables.post as any;
+  const post = font.tables.post;
   if (post?.isFixedPitch) return 'monospace';
   if (isMonoByWidths(font)) return 'monospace';
 
   const strongName = classifyByStrongName(font);
   if (strongName) return strongName;
 
-  const os2 = font.tables.os2 as any;
+  const os2 = font.tables.os2;
 
   if (os2 && os2.sFamilyClass != null) {
     const classId = (os2.sFamilyClass >> 8) & 0xFF;
@@ -510,11 +511,11 @@ export async function scanFont(filePath: string, source: FontSource = 'local'): 
     let subfamilyName = font.names.fontSubfamily?.en ?? 'Regular';
     let preferredFamily =
       font.names.preferredFamily?.en ??
-      (font.names as any).typographicFamily?.en ??
+      font.names.typographicFamily?.en ??
       undefined;
     const preferredSubfamily =
-      (font.names as any).preferredSubfamily?.en ??
-      (font.names as any).typographicSubfamily?.en ??
+      font.names.preferredSubfamily?.en ??
+      font.names.typographicSubfamily?.en ??
       undefined;
 
     if (preferredSubfamily && /^(Regular|Normal)$/i.test(subfamilyName)) {
@@ -576,14 +577,14 @@ export async function scanFont(filePath: string, source: FontSource = 'local'): 
     const scriptSupport = detectScriptSupport(font);
     const colorFormats = detectColorFormats(fontBuffer);
 
-    const fvar = (font.tables as any).fvar;
+    const fvar = font.tables.fvar;
     const isVariable = !!fvar?.axes?.length;
-    const variableAxes = fvar?.axes?.map((a: any) => ({
-      tag: a.tag as string,
-      minValue: a.minValue as number,
-      defaultValue: a.defaultValue as number,
-      maxValue: a.maxValue as number,
-      name: typeof a.name === 'object' ? (a.name.en as string | undefined) : (a.name as string | undefined),
+    const variableAxes = fvar?.axes?.map((a) => ({
+      tag: a.tag,
+      minValue: a.minValue,
+      defaultValue: a.defaultValue,
+      maxValue: a.maxValue,
+      name: typeof a.name === 'object' ? a.name.en : a.name,
     })) ?? [];
 
     return {
