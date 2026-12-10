@@ -250,7 +250,12 @@ button { cursor: pointer; }
 .page-head .grow { flex: 1; }
 
 @media (max-width: 600px) {
-  .topnav { padding-inline: var(--sp-4); }
+  /* Narrow screens: keep brand, theme and repo link on row 1, move the tabs to row 2. */
+  .topnav { flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); height: auto; padding: var(--sp-2) var(--sp-4); }
+  .repo-link { margin-left: 0; }
+  .theme-switch span { padding-inline: var(--sp-2); }
+  .tabs { order: 1; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; }
+  .tab { flex: none; padding-inline: var(--sp-2); }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
