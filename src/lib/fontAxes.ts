@@ -4,16 +4,8 @@ import type { VariableAxis } from '../types';
 import type { AxisValues } from './fontInstance.js';
 import { round2 } from './format.js';
 
-interface FvarAxis {
-  tag: string;
-  minValue: number;
-  defaultValue: number;
-  maxValue: number;
-  name?: string | { en?: string };
-}
-
 export function readAxes(font: Font): VariableAxis[] {
-  const axes = (font.tables.fvar as { axes?: FvarAxis[] } | undefined)?.axes ?? [];
+  const axes = font.tables.fvar?.axes ?? [];
   return axes.map((a) => ({
     tag: a.tag,
     minValue: a.minValue,

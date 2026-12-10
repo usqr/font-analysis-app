@@ -1,16 +1,10 @@
 // Raw table values of a font, for the "Raw metadata" section of the Analyze view.
-import type { Font } from 'opentype.js';
+import type { Font, Os2Table, PostTable } from 'opentype.js';
 
 export interface RawMetaEntry { label: string; value: string }
 export interface RawMetaSection { title: string; entries: RawMetaEntry[] }
 
-interface Os2Table {
-  usWeightClass?: number; usWidthClass?: number; sFamilyClass?: number; fsType?: number;
-  panose?: number[] | string; sTypoAscender?: number; sTypoDescender?: number; sTypoLineGap?: number;
-  sxHeight?: number; sCapHeight?: number;
-}
 interface HeadTable { unitsPerEm?: number; created?: number; modified?: number; macStyle?: number; lowestRecPPEM?: number }
-interface PostTable { italicAngle?: number; isFixedPitch?: number; underlinePosition?: number; underlineThickness?: number }
 
 const WIDTH_CLASS_NAMES: Record<number, string> = {
   1: 'Ultra-Condensed', 2: 'Extra-Condensed', 3: 'Condensed',

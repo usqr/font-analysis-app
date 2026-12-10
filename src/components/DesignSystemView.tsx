@@ -5,6 +5,7 @@ import {
   type Token,
 } from '../lib/designTokens';
 import { Brand } from './Brand';
+import { MotionSample } from './MotionSample';
 
 const THEMES: BrandTheme[] = ['light', 'dark'];
 const BRAND_URL = `${import.meta.env.BASE_URL}brand/`;
@@ -215,8 +216,8 @@ function DepthSection() {
       <h3 className="ds-h3">Shadows</h3>
       <TokenRows tokens={SHADOWS} sample={(t) => <span className="ds-box is-card" style={{ boxShadow: `var(--${t.name})` }} />} />
       <h3 className="ds-h3">Motion</h3>
-      <p className="ds-lede">Hover a row to play the transition.</p>
-      <TokenRows tokens={MOTION} sample={(t) => <button type="button" className="ds-move" aria-label={`Play ${t.name}`} style={{ '--ds-motion': `var(--${t.name})` } as CSSProperties} data-kind={t.name.startsWith('dur') ? 'dur' : 'ease'} />} />
+      <p className="ds-lede">Push a dot to play the transition. Push it again to move it back.</p>
+      <TokenRows tokens={MOTION} sample={(t) => <MotionSample token={t} />} />
       <h3 className="ds-h3">Brand sizes</h3>
       <TokenRows tokens={BRAND_TOKENS} sample={() => <Brand variant="mark" className="ds-token-mark" decorative />} />
     </Section>

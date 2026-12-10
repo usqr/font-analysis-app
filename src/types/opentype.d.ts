@@ -13,11 +13,50 @@ declare module 'opentype.js' {
     getPath(text: string, x: number, y: number, fontSize: number, options?: object): Path;
     getAdvanceWidth(text: string, fontSize: number, options?: object): number;
     stringToGlyphs(str: string): Glyph[];
-    tables: Record<string, any>;
+    tables: FontTables;
     getKerningValue(left: Glyph | number, right: Glyph | number): number;
     /** Set for variable fonts (opentype.js 2). */
     variation?: { getTransform(glyph: Glyph, coords: Record<string, number>): Glyph };
   }
+
+  /** The tables that the app reads. Other tables are `unknown`: cast them where they are read. */
+  export interface FontTables {
+    os2?: Os2Table;
+    post?: PostTable;
+    gsub?: LayoutTable;
+    gpos?: LayoutTable;
+    fvar?: { axes?: FvarAxis[] };
+    [tag: string]: unknown;
+  }
+
+  export interface Os2Table {
+    usWeightClass?: number; usWidthClass?: number; sFamilyClass?: number; fsType?: number;
+    panose?: number[] | string; sTypoAscender?: number; sTypoDescender?: number; sTypoLineGap?: number;
+    sxHeight?: number; sCapHeight?: number;
+  }
+
+  export interface PostTable { italicAngle?: number; isFixedPitch?: number; underlinePosition?: number; underlineThickness?: number }
+
+  /** A GSUB or GPOS table. */
+  export interface LayoutTable {
+    features?: { tag: string; feature?: { lookupListIndexes?: number[] } }[];
+    lookups?: LayoutLookup[];
+    variations?: unknown[];
+  }
+
+  export interface LayoutLookup { lookupType: number; subtables?: LayoutSubtable[] }
+
+  export interface LayoutSubtable {
+    coverage?: Coverage;
+    substitute?: number[];
+    deltaGlyphId?: number;
+    alternateSets?: number[][];
+    ligatureSets?: { ligGlyph?: number }[][];
+  }
+
+  export interface FvarAxis { tag: string; minValue: number; defaultValue: number; maxValue: number; name?: string | { en?: string } }
+
+  export interface Coverage { glyphs?: number[]; ranges?: { start: number; end: number }[] }
 
   export interface Glyph {
     name: string;

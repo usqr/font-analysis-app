@@ -7,7 +7,7 @@ const BASE = '/api';
 async function json<T>(res: Response): Promise<T> {
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error((body as any).error ?? `Request failed: ${res.status}`);
+    throw new Error((body as { error?: string }).error ?? `Request failed: ${res.status}`);
   }
   return res.json() as Promise<T>;
 }
@@ -75,7 +75,7 @@ export async function scanFolderStream(
   );
   if (!res.ok) {
     const body = await res.json().catch(() => ({}));
-    throw new Error((body as any).error ?? `Request failed: ${res.status}`);
+    throw new Error((body as { error?: string }).error ?? `Request failed: ${res.status}`);
   }
   const reader = res.body!.getReader();
   const decoder = new TextDecoder();
