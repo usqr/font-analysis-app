@@ -249,8 +249,9 @@ button { cursor: pointer; }
 .page-title { margin: 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: 600; letter-spacing: -0.01em; }
 .page-head .grow { flex: 1; }
 
-@media (max-width: 600px) {
-  /* Narrow screens: the tabs move to row 2. From 360px, brand, theme and repo link share row 1. */
+@media (max-width: 760px) {
+  /* Narrow screens: the tabs move to row 2. From 360px, brand, theme and repo link share row 1.
+     The one-row bar needs about 730px, so the breakpoint keeps a margin of 30px. */
   .topnav { flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); height: auto; padding: var(--sp-2) var(--sp-4); }
   .repo-link { margin-left: 0; }
   .theme-switch span { padding-inline: var(--sp-2); }
@@ -258,7 +259,8 @@ button { cursor: pointer; }
   .tab { flex: none; padding-inline: var(--sp-2); }
   /* The tab row clips overflow, so draw the focus ring inside the tab. */
   .tab:focus-visible { outline-offset: -2px; }
-  /* The bar is taller than --nav-h here (up to 3 rows at 320px). */
+  /* The bar is taller than --nav-h here: 125px with 3 rows at 320px, 89px with 2 rows from 357px.
+     140px is the tallest bar plus a gap of 15px, so the toast never covers the bar. */
   .toast { top: 140px; }
 }
 @media (prefers-reduced-motion: reduce) {
