@@ -6,7 +6,7 @@ const GITHUB_MARK =
 
 export function RepoLink() {
   return (
-    <a className="icon-btn repo-link" href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="Fontgauge on GitHub" title="Fontgauge on GitHub">
+    <a className="icon-btn repo-link" href={REPO_URL} target="_blank" rel="noopener noreferrer" aria-label="Fontgauge on GitHub (opens in a new tab)" title="Fontgauge on GitHub">
       <svg viewBox="0 0 16 16" width="18" height="18" fill="currentColor" aria-hidden="true" focusable="false">
         <path d={GITHUB_MARK} />
       </svg>
