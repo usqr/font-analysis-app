@@ -250,12 +250,16 @@ button { cursor: pointer; }
 .page-head .grow { flex: 1; }
 
 @media (max-width: 600px) {
-  /* Narrow screens: keep brand, theme and repo link on row 1, move the tabs to row 2. */
+  /* Narrow screens: the tabs move to row 2. From 360px, brand, theme and repo link share row 1. */
   .topnav { flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); height: auto; padding: var(--sp-2) var(--sp-4); }
   .repo-link { margin-left: 0; }
   .theme-switch span { padding-inline: var(--sp-2); }
   .tabs { order: 1; flex-basis: 100%; overflow-x: auto; scrollbar-width: none; }
   .tab { flex: none; padding-inline: var(--sp-2); }
+  /* The tab row clips overflow, so draw the focus ring inside the tab. */
+  .tab:focus-visible { outline-offset: -2px; }
+  /* The bar is taller than --nav-h here (up to 3 rows at 320px). */
+  .toast { top: 140px; }
 }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { transition-duration: 0s !important; animation: none !important; }
