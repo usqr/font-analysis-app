@@ -30,6 +30,8 @@ button { cursor: pointer; }
 .brand-ink { fill: var(--text); }
 .brand-accent { fill: var(--accent); }
 .theme-switch { margin-left: auto; }
+/* Sits next to the theme switch: pull it in from the wide topnav gap. */
+.repo-link { flex: none; margin-left: calc(var(--sp-3) - var(--sp-6)); }
 .tabs { display: flex; gap: var(--sp-1); }
 .tab {
   display: flex; align-items: center; height: var(--h-md); padding: 0 var(--sp-3);
