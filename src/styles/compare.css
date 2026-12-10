@@ -2,13 +2,6 @@
 .compare-page {
   display: grid; grid-template-rows: auto minmax(0, 1fr); height: 100%;
 
-  .page-head {
-    display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3);
-    min-height: 56px; padding: var(--sp-3) var(--sp-5);
-    border-bottom: 1px solid var(--border);
-  }
-  .page-title { margin: 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: 600; letter-spacing: -0.01em; }
-  .page-head .grow { flex: 1; }
   .page-error { margin: 0; color: var(--danger); font-size: var(--fs-md); }
 
   /* ───────────── Loaded layout ───────────── */
