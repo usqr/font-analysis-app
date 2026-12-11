@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fitScales, fittedSize, fontScales, spreadLabels } from '../src/lib/compareLayout.ts';
+import { MIN_FIT_SIZE, STAGE_EDGE, STAGE_END, fitScales, fittedSize, fontScales, spreadLabels, stageScales } from '../src/lib/compareLayout.ts';
 import { binValues, histogramPath } from '../src/lib/histogram.ts';
 
 test('fontScales gives pixels for each unit, and can match x-heights', () => {
@@ -12,13 +12,14 @@ test('fontScales gives pixels for each unit, and can match x-heights', () => {
   assert.deepEqual(fontScales([], 100, true), []);
 });
 
-test('fitScales makes the widest text fit the room, with the same ratio for each font', () => {
-  // Two fonts at 120px with 1172px and 1095px of text, in 1000px of room.
-  const ks = [120 / 2048, 120 / 2048];
-  const fitted = fitScales(ks, [20000, 18688], 1000);
-  const widths = fitted.map((k, i) => k * [20000, 18688][i]);
+test('fitScales makes the widest text fit the room, and keeps the ratio of unequal scales', () => {
+  // Two fonts with different UPMs: 120/2048 and 120/1000 pixels for each unit.
+  const ks = [120 / 2048, 120 / 1000];
+  const advances = [20000, 8000];
+  const fitted = fitScales(ks, advances, 1000);
+  const widths = fitted.map((k, i) => k * advances[i]);
   assert.ok(Math.abs(Math.max(...widths) - 1000) < 1e-9);
-  assert.ok(Math.abs(fitted[1] / fitted[0] - 1) < 1e-12);
+  assert.ok(Math.abs(fitted[1] / fitted[0] - ks[1] / ks[0]) < 1e-12);
 });
 
 test('fitScales does not change text that fits, or a room that is not known', () => {
@@ -29,9 +30,42 @@ test('fitScales does not change text that fits, or a room that is not known', ()
   assert.deepEqual(fitScales([], [], 100), []);
 });
 
+test('fitScales counts a missing advance as 0', () => {
+  const fitted = fitScales([0.1, 0.1], [20000], 1000);
+  assert.deepEqual(fitted.map((k) => Math.round(k * 1e6)), [50000, 50000]);
+});
+
+test('fitScales stops at minFit when the room is very small', () => {
+  const ks = [0.1, 0.2];
+  assert.deepEqual(fitScales(ks, [20000, 10000], 10, 0.2), [0.1 * 0.2, 0.2 * 0.2]);
+  assert.equal(fitScales(ks, [20000, 10000], 10, 1), ks);
+});
+
+test('stageScales keeps the size at MIN_FIT_SIZE or more, and the stage then becomes wider than the canvas', () => {
+  const list = [{ upm: 1000, xHeight: 500, advance: 8000 }];
+  const { ks0, ks, textW, stageW } = stageScales(list, 120, false, 375, 136);
+  assert.equal(ks[0] * 1000, MIN_FIT_SIZE);
+  assert.equal(fittedSize(120, ks0[0], ks[0]), `${MIN_FIT_SIZE}px (fitted from 120px)`);
+  assert.equal(stageW, Math.ceil(136 + textW + STAGE_END));
+  assert.ok(stageW > 375 - STAGE_EDGE);
+});
+
+test('stageScales fits the text in the canvas when the room is large enough', () => {
+  const list = [{ upm: 2048, xHeight: 1100, advance: 20000 }, { upm: 2048, xHeight: 1082, advance: 18688 }];
+  const { ks, textW, stageW } = stageScales(list, 120, false, 1100, 136);
+  assert.ok(Math.abs(textW - (1100 - STAGE_EDGE - 136 - STAGE_END)) < 1e-9);
+  assert.equal(stageW, 1100 - STAGE_EDGE);
+  assert.equal(ks[0], ks[1]);
+});
+
 test('fittedSize names the size after the fit', () => {
   assert.equal(fittedSize(120, 0.1, 0.1), '120px');
   assert.equal(fittedSize(120, 0.1, 0.075), '90px (fitted from 120px)');
+  // A factor that rounds to the same size is not a fit.
+  assert.equal(fittedSize(120, 0.1, 0.0999), '120px');
+  assert.equal(fittedSize(120, 0, 0.05), '120px');
+  assert.equal(fittedSize(120, Number.NaN, 0.05), '120px');
+  assert.equal(fittedSize(120, 0.1, Number.NaN), '120px');
 });
 
 test('spreadLabels keeps a minimum gap and sorts from top to bottom', () => {
