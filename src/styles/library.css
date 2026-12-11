@@ -304,7 +304,7 @@
     --tile-min: 148px;
     .toolbar, .intro { padding-inline: var(--sp-4); }
     /* The close button stays in the top corner, not on a row of its own. */
-    .intro { position: relative; padding-right: calc(var(--sp-4) + 36px); }
+    .intro { position: relative; padding-right: calc(var(--sp-3) + var(--h-sm) + var(--sp-2)); }
     .intro-close { position: absolute; top: var(--sp-3); right: var(--sp-3); }
     .grid-scroll, .active-bar { padding-inline: var(--sp-4); }
     .dock { padding-inline: var(--sp-3); }

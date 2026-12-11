@@ -229,7 +229,8 @@ Conventional commits (`feat:`, `fix:`, `chore:`, …).
 
 ## First visit and feedback (2026-12-11)
 
-- `library/Intro.tsx`: the Library banner with the value proposition, example links and "Give feedback". The close state is in `localStorage` (`fa:intro`).
+- `library/Intro.tsx`: the Library banner with the value proposition, example links and "Give feedback". It shows on the Pages build only (`IS_STATIC`). The close state is in `localStorage` (`fa:intro`). If storage is blocked, the intro shows again on each load.
+- The "Report a wrong category" link sends the text that the tile shows (`tileCategoryText`), for example "Slab" or "Untagged", not the file category.
 - `src/lib/examples.ts` finds the example font ids by family name at runtime, because `build:google-db` gives new ids. A missing family gives no link.
 - Feedback goes to the GitHub issue forms in `.github/ISSUE_TEMPLATE/` (`src/lib/feedback.ts`). The category menu of a tile links to `classification.yml` with the `family` and `shown` fields filled from the URL.
 - The top bar has no "Design system" tab. The route `/design-system` still works.

@@ -12,6 +12,11 @@ test('uprightId prefers the upright file, also when the italic comes first', () 
   assert.equal(uprightId(ALL, 'Fraunces'), 'fr');
 });
 
+test('uprightId prefers Regular to other upright weights of static files', () => {
+  const files = [font('t', 'S', 'Thin'), font('i', 'S', 'Italic'), font('r', 'S', 'Regular'), font('b', 'S', 'Black')];
+  assert.equal(uprightId(files, 'S'), 'r');
+});
+
 test('uprightId takes the only file of an italic-only family, and gives undefined for a missing family', () => {
   assert.equal(uprightId([font('x-i', 'X', 'Italic')], 'X'), 'x-i');
   assert.equal(uprightId(ALL, 'Nope'), undefined);

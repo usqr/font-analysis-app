@@ -21,10 +21,13 @@ p { margin: 0; font-size: 44px; line-height: 1.25; font-weight: 500; letter-spac
 <p>Measure every letter. Analyze and compare contrast, x-height, weight and width of 3,500+ fonts.</p>`;
 
 const browser = await chromium.launch();
-const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
-await page.setContent(html);
-// A string, because the server tsconfig has no DOM types.
-await page.evaluate('document.fonts.ready');
-await page.screenshot({ path: join(ROOT, 'public/og.png') });
-await browser.close();
+try {
+  const page = await browser.newPage({ viewport: { width: 1200, height: 630 } });
+  await page.setContent(html);
+  // A string, because the server tsconfig has no DOM types.
+  await page.evaluate('document.fonts.ready');
+  await page.screenshot({ path: join(ROOT, 'public/og.png') });
+} finally {
+  await browser.close();
+}
 console.log('wrote public/og.png');

@@ -215,7 +215,7 @@ button { cursor: pointer; }
 }
 .menu-item:hover, .menu-item:focus-visible { background: var(--surface-3); outline: none; }
 .menu-item .od-icon { --od-icon-size: 14px; margin-left: auto; color: var(--accent); }
-.menu-link { margin-top: 4px; border-top: 1px solid var(--line); border-radius: 0; color: var(--text-muted); text-decoration: none; font-size: var(--fs-xs); }
+.menu-link { margin-top: var(--sp-1); color: var(--text-muted); text-decoration: none; font-size: var(--fs-xs); }
 
 .wset { margin: 0; padding: 4px 8px 8px; border: 0; }
 .wset legend { padding: 0; margin-bottom: 6px; font-size: var(--fs-xs); color: var(--text-muted); }
@@ -253,7 +253,8 @@ button { cursor: pointer; }
 
 @media (max-width: 760px) {
   /* Narrow screens: brand and theme share row 1. The tabs and the outbound links go to row 2:
-     the 60% basis of the tabs is wider than the space that row 1 has left, so the tabs always wrap. */
+     the 60% basis of the tabs is wider than the space that row 1 has left (brand and theme use about 45%).
+     If the brand or the theme switch gets narrower, do this check again: e2e/topnav-mobile.spec.ts. */
   .topnav { flex-wrap: wrap; gap: var(--sp-2) var(--sp-3); height: auto; padding: var(--sp-2) var(--sp-4); }
   .feedback-link, .repo-link { order: 2; }
   .feedback-link, .repo-link, .feedback-link + .repo-link { margin-left: 0; }

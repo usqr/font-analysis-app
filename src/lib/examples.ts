@@ -10,10 +10,14 @@ export interface ExampleLink {
 
 type FontRef = Pick<StoredFontMeta, 'id' | 'familyName' | 'subfamilyName'>;
 
-/** The id of the upright file of a family, or undefined if the library does not have the family. */
+/**
+ * The id of the Regular file of a family, else of an upright file, else of any file.
+ * Undefined if the library does not have the family.
+ */
 export function uprightId(fonts: FontRef[], family: string): string | undefined {
   const files = fonts.filter((f) => f.familyName === family);
-  return (files.find((f) => !/italic|oblique/i.test(f.subfamilyName)) ?? files[0])?.id;
+  const regular = files.find((f) => /^(regular|roman|book)$/i.test(f.subfamilyName));
+  return (regular ?? files.find((f) => !/italic|oblique/i.test(f.subfamilyName)) ?? files[0])?.id;
 }
 
 /** The example links whose families are in the library. A missing family gives no link. */

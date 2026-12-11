@@ -36,8 +36,12 @@ test.describe('Library intro (static build)', () => {
 
   test('a closed intro stays closed after reload', async ({ page }) => {
     await page.goto('/');
-    await page.getByRole('button', { name: 'Close the introduction' }).click();
+    const close = page.getByRole('button', { name: 'Close the introduction' });
+    await close.focus();
+    await page.keyboard.press('Enter');
     await expect(intro(page)).toHaveCount(0);
+    // The focus goes to the search box, not to the page.
+    await expect(page.getByRole('searchbox', { name: 'Search families' })).toBeFocused();
     await page.reload();
     await expect(page.locator('[data-testid="grid-card"]').first()).toBeVisible();
     await expect(intro(page)).toHaveCount(0);
@@ -64,6 +68,16 @@ test.describe('Feedback and navigation (static build)', () => {
     expect(href.pathname).toBe('/usqr/fontgauge/issues/new');
     expect(href.searchParams.get('template')).toBe('classification.yml');
     expect(href.searchParams.get('family')).toBe('Roboto Slab');
-    expect(href.searchParams.get('shown')).toMatch(/\w/);
+    // The text that the tile shows, not the file category ("Serif").
+    expect(href.searchParams.get('shown')).toBe('Slab');
+  });
+
+  test('the bulk category menu has no report link', async ({ page }) => {
+    await page.goto('/');
+    await page.getByRole('button', { name: 'Bulk Edit' }).click();
+    await page.locator('[data-testid="grid-card"]').first().click();
+    await page.getByRole('button', { name: 'Set category…' }).click();
+    await expect(page.getByRole('menu', { name: 'Set category' })).toBeVisible();
+    await expect(page.getByRole('menuitem', { name: /Report a wrong category/ })).toHaveCount(0);
   });
 });

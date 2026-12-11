@@ -17,12 +17,14 @@ export function Intro({ fonts }: { fonts: StoredFontMeta[] }) {
   const close = () => {
     writeJson(INTRO_KEY, 'closed');
     setOpen(false);
+    // The close button goes away, so give the focus to the search box, not to the page.
+    document.querySelector<HTMLInputElement>('.lib-page .search input')?.focus();
   };
 
   return (
     <section className="intro" aria-labelledby="intro-title">
       <div className="intro-text">
-        <h1 className="intro-title" id="intro-title">Measure every letter.</h1>
+        <h2 className="intro-title" id="intro-title">Measure every letter.</h2>
         <p className="intro-sub">
           Analyze and compare contrast, x-height, weight and width of {fonts.length.toLocaleString('en-US')} fonts, or of your own font files.
         </p>

@@ -1,7 +1,8 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { readJson, writeJson } from '../lib/storage';
 import { Brand } from './Brand';
-import { FeedbackLink, RepoLink } from './RepoLink';
+import { FeedbackLink } from './FeedbackLink';
+import { RepoLink } from './RepoLink';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Library' },

@@ -1,6 +1,6 @@
 name: Wrong category or metric
 description: Fontgauge shows a wrong category (serif, sans, slab, …) or a wrong measurement for a font.
-title: "Wrong category: "
+title: "Wrong category or metric: "
 labels: [classification]
 body:
   - type: input

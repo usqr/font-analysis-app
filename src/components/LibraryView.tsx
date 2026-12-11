@@ -5,7 +5,7 @@ import { computeMetrics } from '../lib/api';
 import { IS_STATIC } from '../lib/env';
 import { categoryReportUrl } from '../lib/feedback';
 import { useToast } from '../lib/useToast';
-import { CAT_LABELS, clearChip, type ActiveChip } from '../lib/libraryFilters';
+import { CAT_LABELS, clearChip, tileCategoryText, type ActiveChip } from '../lib/libraryFilters';
 import { nodeCategory, tileNode } from '../lib/filters/taxonomy';
 import {
   compareParam, entryKey, readStoredEntries, setEntry, toggleEntry, writeStoredEntries, type CompareEntry,
@@ -151,8 +151,10 @@ export function LibraryView() {
     const title = menu.kind === 'bulk' ? `Set category · ${plural(bulkTargets.length, 'family', 'families')}` : 'Set category';
     // The checked item is the category that the tile shows (the tree node), not the file category.
     const name = menu.kind === 'cat' ? menu.family.familyName : '';
-    const current = name ? nodeCategory(tileNode(facts.get(name)?.classes ?? new Set(), resolved.get(name))) : undefined;
-    const reportUrl = name ? categoryReportUrl(name, current ? CAT_LABELS[current].long : 'none') : undefined;
+    const node = name ? tileNode(facts.get(name)?.classes ?? new Set(), resolved.get(name)) : undefined;
+    const current = nodeCategory(node);
+    // The report names the category as the tile shows it ("Slab", "Untagged"), not the file category.
+    const reportUrl = name ? categoryReportUrl(name, tileCategoryText(node)) : undefined;
     return <CategoryMenu anchor={menu.anchor} title={title} current={current} reportUrl={reportUrl} onPick={pickCategory} onClose={close} />;
   };
 
@@ -165,7 +167,7 @@ export function LibraryView() {
 
   return (
     <div className={`lib-page${bulk ? ' is-bulk' : ''}`}>
-      {data.fonts.length > 0 && <Intro fonts={data.fonts} />}
+      {IS_STATIC && data.fonts.length > 0 && <Intro fonts={data.fonts} />}
       <div className="toolbar">
         <button type="button" className="btn is-toggle" aria-expanded={sidebarOpen} aria-controls="lib-filters" onClick={() => setSidebarOpen((v) => !v)}>
           <Icon name="filters" />

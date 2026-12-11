@@ -2,7 +2,8 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { FeedbackLink, RepoLink } from '../src/components/RepoLink.tsx';
+import { FeedbackLink } from '../src/components/FeedbackLink.tsx';
+import { RepoLink } from '../src/components/RepoLink.tsx';
 
 const html = renderToStaticMarkup(createElement(RepoLink));
 
