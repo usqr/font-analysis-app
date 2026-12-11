@@ -12,7 +12,7 @@ export function useAnalyzedFont(fontId: string | undefined, reloadTick: number, 
   const openFont = useCallback((data: FontData, stored?: FullAnalysis) => load(data, stored, urlAxes()), [load, urlAxes]);
   const { loading, lib, error } = useLibraryFont(fontId, reloadTick, openFont);
   // Only a loaded library font has URL state. After a failed load, `fontData` and `lib` are still the font before it.
-  const urlFont = !loading && fontId && lib?.meta.id === fontId ? fontData?.font ?? null : null;
+  const urlFont = !loading && !error && fontId && lib?.meta.id === fontId ? fontData?.font ?? null : null;
   useAxesUrl(urlFont, axisValues, setAxisValues);
   return { ...state, loading, lib, error };
 }

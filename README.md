@@ -1,6 +1,6 @@
 # Fontgauge
 
-**Measure every letter.** Analyze and compare contrast, x-height, weight and width of 3,500+ Google Fonts, or of your own font files.
+**Measure every letter.** Analyze and compare contrast, x-height, weight and width of 3,500+ Google Fonts files, or of your own font files.
 
 **[Open Fontgauge →](https://usqr.github.io/fontgauge/)** · [Give feedback](https://github.com/usqr/fontgauge/issues/new/choose) · [Design system](https://usqr.github.io/fontgauge/#/design-system)
 

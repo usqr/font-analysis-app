@@ -1,7 +1,8 @@
 // T-040: Analyze shows an error, and ways to go on, when a library font does not load.
 import { test, expect, type Page } from '@playwright/test';
 
-const CDN = 'https://cdn.jsdelivr.net/gh/google/fonts@*/**';
+// Font files come from jsDelivr, or from raw.githubusercontent.com when they are over 20 MB.
+const CDN = /^https:\/\/(cdn\.jsdelivr\.net\/gh\/google\/fonts@|raw\.githubusercontent\.com\/google\/fonts\/)/;
 const errorHeading = (page: Page) => page.getByRole('heading', { level: 1, name: 'This font did not load' });
 
 async function firstFontUrl(page: Page): Promise<string> {
@@ -20,11 +21,16 @@ test.describe('Analyze load errors (static build)', () => {
     await expect(errorHeading(page)).toBeVisible({ timeout: 30_000 });
     await expect(page.getByRole('alert')).not.toBeEmpty();
     await expect(page.getByRole('button', { name: /Change font/ })).toHaveCount(0);
+    await expect(errorHeading(page)).toBeFocused();
 
     await page.unroute(CDN);
     await page.getByRole('button', { name: 'Try again' }).click();
     await expect(page.getByRole('button', { name: /Change font/ })).toBeVisible({ timeout: 30_000 });
     await expect(errorHeading(page)).toHaveCount(0);
+    // The app remembers the font again after the retry.
+    await page.goto('about:blank');
+    await page.goto('/#/analyze');
+    await expect(page).toHaveURL(url);
   });
 
   test('a failed download shows its status', async ({ page }) => {

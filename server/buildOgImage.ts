@@ -18,7 +18,7 @@ body { display: flex; flex-direction: column; justify-content: center; gap: 48px
 svg { width: 640px; height: auto; }
 p { margin: 0; font-size: 44px; line-height: 1.25; font-weight: 500; letter-spacing: -0.01em; max-width: 940px; text-wrap: balance; }
 </style>${brandSvg('lockup', 'light', 'lg')}
-<p>Measure every letter. Analyze and compare contrast, x-height, weight and width of 3,500+ fonts.</p>`;
+<p>Measure every letter. Analyze and compare contrast, x-height, weight and width of 3,500+ font files.</p>`;
 
 const browser = await chromium.launch();
 try {

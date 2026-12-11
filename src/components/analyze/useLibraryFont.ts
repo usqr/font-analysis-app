@@ -51,7 +51,7 @@ export function useLibraryFont(
   const [failed, setFailed] = useState<{ fontId: string; message: string } | null>(null);
 
   useEffect(() => {
-    if (!fontId) { setLib(null); return; }
+    if (!fontId) { setLib(null); setFailed(null); return; }
     let cancelled = false;
     setLoading(true);
     setFailed(null);
@@ -63,6 +63,8 @@ export function useLibraryFont(
         const meta = db.fonts.find((f) => f.id === fontId);
         setLib(meta ? toLibraryFont(meta, db.fonts, db.starredFamilies ?? []) : null);
         onFont(fontData, meta?.analysis);
+        // A retry changes only `reloadTick`, so remember the font here too: a failure before cleared it.
+        writeLastFont(fontId);
       })
       .catch((e) => {
         console.error('Failed to load font from library:', e);
