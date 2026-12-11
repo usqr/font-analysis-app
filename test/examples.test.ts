@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { exampleLinks, uprightId } from '../src/lib/examples.ts';
+import { exampleLinks, regularId } from '../src/lib/examples.ts';
 
 const font = (id: string, familyName: string, subfamilyName = 'Regular') => ({ id, familyName, subfamilyName });
 const ALL = [
@@ -8,18 +8,18 @@ const ALL = [
   font('in', 'Inter'), font('ro', 'Roboto'), font('rs', 'Roboto Slab'),
 ];
 
-test('uprightId prefers the upright file, also when the italic comes first', () => {
-  assert.equal(uprightId(ALL, 'Fraunces'), 'fr');
+test('regularId prefers the upright file, also when the italic comes first', () => {
+  assert.equal(regularId(ALL, 'Fraunces'), 'fr');
 });
 
-test('uprightId prefers Regular to other upright weights of static files', () => {
+test('regularId prefers Regular to other upright weights of static files', () => {
   const files = [font('t', 'S', 'Thin'), font('i', 'S', 'Italic'), font('r', 'S', 'Regular'), font('b', 'S', 'Black')];
-  assert.equal(uprightId(files, 'S'), 'r');
+  assert.equal(regularId(files, 'S'), 'r');
 });
 
-test('uprightId takes the only file of an italic-only family, and gives undefined for a missing family', () => {
-  assert.equal(uprightId([font('x-i', 'X', 'Italic')], 'X'), 'x-i');
-  assert.equal(uprightId(ALL, 'Nope'), undefined);
+test('regularId takes the only file of an italic-only family, and gives undefined for a missing family', () => {
+  assert.equal(regularId([font('x-i', 'X', 'Italic')], 'X'), 'x-i');
+  assert.equal(regularId(ALL, 'Nope'), undefined);
 });
 
 test('exampleLinks gives an Analyze link and two Compare links with readable ids', () => {

@@ -14,7 +14,7 @@ type FontRef = Pick<StoredFontMeta, 'id' | 'familyName' | 'subfamilyName'>;
  * The id of the Regular file of a family, else of an upright file, else of any file.
  * Undefined if the library does not have the family.
  */
-export function uprightId(fonts: FontRef[], family: string): string | undefined {
+export function regularId(fonts: FontRef[], family: string): string | undefined {
   const files = fonts.filter((f) => f.familyName === family);
   const regular = files.find((f) => /^(regular|roman|book)$/i.test(f.subfamilyName));
   return (regular ?? files.find((f) => !/italic|oblique/i.test(f.subfamilyName)) ?? files[0])?.id;
@@ -22,7 +22,7 @@ export function uprightId(fonts: FontRef[], family: string): string | undefined 
 
 /** The example links whose families are in the library. A missing family gives no link. */
 export function exampleLinks(fonts: FontRef[]): ExampleLink[] {
-  const id = (family: string) => uprightId(fonts, family);
+  const id = (family: string) => regularId(fonts, family);
   const fraunces = id('Fraunces');
   const inter = id('Inter');
   const roboto = id('Roboto');

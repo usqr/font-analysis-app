@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState, type CSSProperties } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState, type CSSProperties } from 'react';
 import { useNavigate } from 'react-router-dom';
 import type { FontCategory, FontFamily } from '../types';
 import { computeMetrics } from '../lib/api';
@@ -84,7 +84,7 @@ export function LibraryView() {
   const [bulkSel, setBulkSel] = useState<Set<string>>(new Set());
   const [compare, setCompare] = useState<CompareEntry[]>(readStoredEntries);
   const [menu, setMenu] = useState<MenuState | null>(null);
-
+  const searchRef = useRef<HTMLInputElement>(null);
   useEffect(() => writeStoredEntries(compare), [compare]);
   // A stored tray entry can point to a font that was deleted since. Remove it when the library loads.
   useEffect(() => {
@@ -149,7 +149,7 @@ export function LibraryView() {
       );
     }
     const title = menu.kind === 'bulk' ? `Set category · ${plural(bulkTargets.length, 'family', 'families')}` : 'Set category';
-    // The checked item is the category that the tile shows (the tree node), not the file category.
+    // The checked item is the file category of the tile node: a Slab tile checks Serif, and Glyphic, Blackletter and Untagged check nothing.
     const name = menu.kind === 'cat' ? menu.family.familyName : '';
     const node = name ? tileNode(facts.get(name)?.classes ?? new Set(), resolved.get(name)) : undefined;
     const current = nodeCategory(node);
@@ -167,7 +167,7 @@ export function LibraryView() {
 
   return (
     <div className={`lib-page${bulk ? ' is-bulk' : ''}`}>
-      {IS_STATIC && data.fonts.length > 0 && <Intro fonts={data.fonts} />}
+      {IS_STATIC && data.fonts.length > 0 && <Intro fonts={data.fonts} onClosed={() => searchRef.current?.focus()} />}
       <div className="toolbar">
         <button type="button" className="btn is-toggle" aria-expanded={sidebarOpen} aria-controls="lib-filters" onClick={() => setSidebarOpen((v) => !v)}>
           <Icon name="filters" />
@@ -176,7 +176,7 @@ export function LibraryView() {
         <label className="search">
           <Icon name="search" />
           <span className="sr">Search families</span>
-          <input type="search" placeholder="Search families…" autoComplete="off" value={filters.search} onChange={(e) => update((f) => ({ ...f, search: e.target.value }))} />
+          <input ref={searchRef} type="search" placeholder="Search families…" autoComplete="off" value={filters.search} onChange={(e) => update((f) => ({ ...f, search: e.target.value }))} />
         </label>
         <button type="button" className="btn" disabled={chips.length === 0} onClick={resetFilters}>
           <Icon name="x" />Clear filters

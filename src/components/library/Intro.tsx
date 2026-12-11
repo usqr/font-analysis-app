@@ -9,7 +9,8 @@ import { Icon } from '../ui/Icon';
 const INTRO_KEY = 'fa:intro';
 
 /** The first-visit banner of the Library: what Fontgauge does, examples, and a feedback link. */
-export function Intro({ fonts }: { fonts: StoredFontMeta[] }) {
+/** `onClosed` must move the focus, because the close button goes away. */
+export function Intro({ fonts, onClosed }: { fonts: StoredFontMeta[]; onClosed: () => void }) {
   const [open, setOpen] = useState(() => readJson(INTRO_KEY) !== 'closed');
   const links = useMemo(() => exampleLinks(fonts), [fonts]);
   if (!open) return null;
@@ -17,8 +18,7 @@ export function Intro({ fonts }: { fonts: StoredFontMeta[] }) {
   const close = () => {
     writeJson(INTRO_KEY, 'closed');
     setOpen(false);
-    // The close button goes away, so give the focus to the search box, not to the page.
-    document.querySelector<HTMLInputElement>('.lib-page .search input')?.focus();
+    onClosed();
   };
 
   return (
