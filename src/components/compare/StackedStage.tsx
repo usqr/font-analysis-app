@@ -1,4 +1,4 @@
-import { fontScales } from '../../lib/compareLayout';
+import { fittedSize, stageScales } from '../../lib/compareLayout';
 import { layoutText } from '../../lib/textLayout';
 import { SampleText } from './SampleText';
 import type { StageProps } from './types';
@@ -6,17 +6,17 @@ import type { StageProps } from './types';
 const LABEL_H = 20;  // height of the label above each line
 const PAD = 14;      // vertical padding above and below each line
 
-/** One line of the sample text for each visible font, with its label. The lines have the same scale. */
+/** One line of the sample text for each visible font, with its label. The lines have the same size, or the same x-height with `normalize`. */
 export function StackedStage({ fonts, text, size, normalize, width }: StageProps) {
-  const desc = `“${text}” at ${size}px, one line for each font: ${fonts.map((f) => `${f.family} ${f.style}`).join(', ') || 'no fonts'}`;
-  if (!fonts.length) return <svg className="stage" width={1} height={1} role="img" aria-label={desc} />;
+  const names = fonts.map((f) => `${f.family} ${f.style}`).join(', ');
+  if (!fonts.length) return <svg className="stage" width={1} height={1} role="img" aria-label={`“${text}” at ${size}px, one line for each font: no fonts`} />;
 
-  const ks = fontScales(fonts.map((f) => ({ upm: f.upm, xHeight: f.xh })), size, normalize);
+  const list = fonts.map((f) => ({ upm: f.upm, xHeight: f.xh, advance: layoutText(f.font, text).advance }));
+  const { ks0, ks, stageW: W } = stageScales(list, size, normalize, width, 0);
+  const desc = `“${text}” at ${fittedSize(size, ks0[0], ks[0])}, one line for each font: ${names}`;
   const top = Math.max(...fonts.map((f, i) => f.asc * ks[i]));
   const bottom = Math.max(...fonts.map((f, i) => -f.desc * ks[i]));
   const lineH = Math.ceil(LABEL_H + top + bottom + 2 * PAD);
-  const textW = Math.max(...fonts.map((f, i) => layoutText(f.font, text).advance * ks[i]));
-  const W = Math.ceil(Math.max(width - 40, textW + 24));
   const H = lineH * fonts.length;
 
   return (

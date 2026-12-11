@@ -1,4 +1,4 @@
-import { fontScales, spreadLabels } from '../../lib/compareLayout';
+import { fittedSize, spreadLabels, stageScales } from '../../lib/compareLayout';
 import { layoutText } from '../../lib/textLayout';
 import { SampleText, TEXT_X } from './SampleText';
 import type { StageProps } from './types';
@@ -11,16 +11,16 @@ const GUIDE_NAMES: [(typeof GUIDES)[number] | 'base', string][] = [['asc', 'Asce
 
 /** Overlay of the sample text in each visible font, with the metric lines of each font. */
 export function CompareStage({ fonts, text, size, normalize, width }: StageProps) {
-  const desc = `“${text}” at ${size}px in ${fonts.map((f) => `${f.family} ${f.style}`).join(', ') || 'no fonts'}`;
-  if (!fonts.length) return <svg className="stage" width={1} height={1} role="img" aria-label={desc} />;
+  const names = fonts.map((f) => `${f.family} ${f.style}`).join(', ');
+  if (!fonts.length) return <svg className="stage" width={1} height={1} role="img" aria-label={`“${text}” at ${size}px in no fonts`} />;
 
-  const ks = fontScales(fonts.map((f) => ({ upm: f.upm, xHeight: f.xh })), size, normalize);
+  const list = fonts.map((f) => ({ upm: f.upm, xHeight: f.xh, advance: layoutText(f.font, text).advance }));
+  const { ks0, ks, stageW: W } = stageScales(list, size, normalize, width, TEXT_X);
+  const desc = `“${text}” at ${fittedSize(size, ks0[0], ks[0])} in ${names}`;
   const top = Math.max(...fonts.map((f, i) => f.asc * ks[i]));
   const bottom = Math.max(...fonts.map((f, i) => -f.desc * ks[i]));
   const base = Math.round(PAD + top);
   const H = Math.ceil(base + bottom + PAD);
-  const textW = Math.max(...fonts.map((f, i) => layoutText(f.font, text).advance * ks[i]));
-  const W = Math.ceil(Math.max(width - 40, TEXT_X + textW + 24));
   const ref = fonts[0];
   const labels = spreadLabels(GUIDE_NAMES.map(([key, name]) => ({ name, y: key === 'base' ? base : base - ref[key] * ks[0] })), LABEL_GAP);
 
