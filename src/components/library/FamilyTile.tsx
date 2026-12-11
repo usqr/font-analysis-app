@@ -5,7 +5,7 @@ import { uniqueSortedWeights } from '../../lib/fontFamilies';
 import { useFontFace } from '../../lib/useFontFace';
 import { getAxisInfo } from '../../lib/axisDescriptions';
 import { pctOf } from '../../lib/format';
-import { nodeColor, tileLabel } from '../../lib/libraryFilters';
+import { nodeColor, tileCategoryText } from '../../lib/libraryFilters';
 import { tileNode } from '../../lib/filters/taxonomy';
 import {
   compareGroups, familyFaces, styleName, stylePool, variationSettings,
@@ -139,7 +139,7 @@ function TileMeta({ family, faces, cat, fromAnalysis }: { family: FontFamily; fa
     <span className="tile-meta">
       <span className="cat-dot" style={{ '--c': cat ? nodeColor(cat) : undefined } as CSSProperties} />
       <span>
-        {cat ? tileLabel(cat) : 'Untagged'}
+        {tileCategoryText(cat)}
         {fromAnalysis && <><span className="ast" aria-hidden="true">*</span><span className="sr"> (from outline analysis)</span></>}
       </span>
       <span className="sep" aria-hidden="true">·</span>
@@ -173,7 +173,7 @@ function FamilyTileImpl(props: FamilyTileProps) {
   const groups = useMemo(() => compareGroups(faces, shownName, widthKey), [faces, shownName, widthKey]);
   const multi = groups.reduce((n, g) => n + g.options.length, 0) > 1;
   const cat = useMemo(() => tileNode(classes ?? new Set(), resolved), [classes, resolved]);
-  const catLabel = cat ? tileLabel(cat) : 'Untagged';
+  const catLabel = tileCategoryText(cat);
   const fromAnalysis = resolved?.origin === 'analysis';
   const controls: TileControls = { faces, name, axisValues, setAxis };
 

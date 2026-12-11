@@ -1,4 +1,4 @@
-export const REPO_URL = 'https://github.com/usqr/fontgauge';
+import { REPO_URL } from '../lib/repo';
 
 // GitHub mark from Octicons (MIT). currentColor makes it follow the theme.
 const GITHUB_MARK =

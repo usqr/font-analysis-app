@@ -1,0 +1,32 @@
+name: Wrong category or metric
+description: Fontgauge shows a wrong category (serif, sans, slab, …) or a wrong measurement for a font.
+title: "Wrong category or metric: "
+labels: [classification]
+body:
+  - type: input
+    id: family
+    attributes:
+      label: Font family
+      placeholder: Roboto Slab
+    validations:
+      required: true
+  - type: input
+    id: shown
+    attributes:
+      label: What Fontgauge shows
+      description: The category or the value that you think is wrong.
+      placeholder: Sans-serif
+    validations:
+      required: true
+  - type: input
+    id: expected
+    attributes:
+      label: What it must be
+      placeholder: Slab serif
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why
+      description: A source (foundry page, specimen) or a short reason helps.

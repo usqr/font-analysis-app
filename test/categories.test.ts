@@ -1,7 +1,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import {
-  checkState, excludedBy, inheritedOut, migrateCats, setBelow, tileLabel, nodeCounts, nodeLabel, restoreFilters, setNode, type FacetSelection,
+  checkState, excludedBy, inheritedOut, migrateCats, setBelow, tileLabel, tileCategoryText, nodeCounts, nodeLabel, restoreFilters, setNode, type FacetSelection,
 } from '../src/lib/libraryFilters.ts';
 
 const click = (sel: FacetSelection, id: string) => setNode(sel, id, checkState(sel, id) === 'checked' ? undefined : 'in');
@@ -123,5 +123,9 @@ test('excludedBy names the excluded ancestor of an inherited ✕', () => {
 test('tile labels are short node labels', () => {
   assert.equal(tileLabel('monospace'), 'Mono');
   assert.equal(tileLabel('serif/slab'), 'Slab');
+  // The tile and the "Report a wrong category" link use this text.
+  assert.equal(tileCategoryText('serif/slab'), 'Slab');
+  assert.equal(tileCategoryText('blackletter'), 'Blackletter');
+  assert.equal(tileCategoryText(undefined), 'Untagged');
   assert.equal(tileLabel('script'), 'Script');
 });

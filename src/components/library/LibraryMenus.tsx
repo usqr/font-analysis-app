@@ -9,10 +9,12 @@ import { Popover } from '../ui/Popover';
 /** Categories that a user can set. "Slab" comes only from the outline analysis. */
 const SETTABLE: FontCategory[] = ['serif', 'sans-serif', 'monospace', 'display', 'script'];
 
-export function CategoryMenu({ anchor, title, current, onPick, onClose }: {
+export function CategoryMenu({ anchor, title, current, reportUrl, onPick, onClose }: {
   anchor: HTMLElement;
   title: string;
   current?: FontCategory;
+  /** A link to report a wrong category to the maintainers. Not for bulk edits. */
+  reportUrl?: string;
   onPick: (cat: FontCategory) => void;
   onClose: () => void;
 }) {
@@ -26,6 +28,11 @@ export function CategoryMenu({ anchor, title, current, onPick, onClose }: {
           {c === current && <Icon name="check" />}
         </button>
       ))}
+      {reportUrl && (
+        <a className="menu-item menu-link" role="menuitem" href={reportUrl} target="_blank" rel="noopener noreferrer" onClick={onClose}>
+          Report a wrong category<span className="sr"> (opens in a new tab)</span>
+        </a>
+      )}
     </Popover>
   );
 }

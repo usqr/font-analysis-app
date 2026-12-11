@@ -20,6 +20,18 @@ for (const width of [320, 375, 601, 760, 761]) {
       });
     }
 
+    test('the bar has two rows, and the outbound links share the tab row', async ({ page }) => {
+      test.skip(width > 760, 'the bar has one row above the breakpoint');
+      await page.goto('/compare');
+      const top = (sel: string) => page.locator(sel).evaluate((el) => Math.round(el.getBoundingClientRect().top));
+      const [brand, theme, tabs, feedback, repo] = await Promise.all(
+        ['.brand-link', '.theme-switch', '.tabs', '.feedback-link', '.repo-link'].map(top));
+      expect(theme).toBeLessThan(tabs);
+      expect(Math.abs(brand - theme)).toBeLessThan(10);
+      expect(Math.abs(feedback - tabs)).toBeLessThan(10);
+      expect(Math.abs(repo - tabs)).toBeLessThan(10);
+    });
+
     test('draws the tab focus ring inside the tab row', async ({ page }) => {
       // From 761px the tab row does not clip, so the ring can be outside the tab.
       test.skip(width > 760, 'the tab row clips only below the breakpoint');

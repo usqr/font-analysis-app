@@ -68,6 +68,8 @@ const TILE_LABELS: Record<string, string> = { monospace: 'Mono' };
 
 /** The tile label of a node (`tileNode`): its own label, not the path. */
 export const tileLabel = (id: string): string => TILE_LABELS[id] ?? NODES.get(id)?.label ?? id;
+/** The category text of a tile: the label of its tree node, or "Untagged" if it has no node. */
+export const tileCategoryText = (id: string | undefined): string => (id ? tileLabel(id) : 'Untagged');
 
 export type CheckState = 'checked' | 'mixed' | 'unchecked';
 
