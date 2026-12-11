@@ -1,6 +1,18 @@
-# Font Analysis App
+# Fontgauge
 
-A desktop-oriented web app for scanning, storing, analyzing, and comparing font files. Built with React, Express, and opentype.js.
+**Measure every letter.** Analyze and compare contrast, x-height, weight and width of 3,500+ Google Fonts, or of your own font files.
+
+**[Open Fontgauge →](https://usqr.github.io/fontgauge/)** · [Give feedback](https://github.com/usqr/fontgauge/issues/new/choose) · [Design system](https://usqr.github.io/fontgauge/#/design-system)
+
+To start, open the site and select an example in the banner: **Analyze Fraunces**, **Compare Inter and Roboto** or **Compare two weights of Roboto Slab**. You can also upload your own font on the [Analyze page](https://usqr.github.io/fontgauge/#/analyze). The browser parses the file, and the file does not go to a server.
+
+| Library | Analyze | Compare |
+|---|---|---|
+| [![The Library: a grid of font families with filters](docs/screenshots/library.webp)](docs/screenshots/library.webp) | [![Analyze: the stroke contrast of Fraunces](docs/screenshots/analyze.webp)](docs/screenshots/analyze.webp) | [![Compare: Inter and Roboto on one baseline](docs/screenshots/compare.webp)](docs/screenshots/compare.webp) |
+
+Found a wrong category or a wrong measurement? Open the category menu of a font and select **Report a wrong category**, or [open an issue](https://github.com/usqr/fontgauge/issues/new/choose).
+
+The web app is the static build of this repo. The full app also runs locally with an Express server: it scans your font folders. See [Getting Started](#getting-started).
 
 ## Features
 
@@ -58,6 +70,11 @@ npm run build:google-db
 ```
 
 This scans all fonts in the cloned repo, computes metrics, extracts SVG vectors, and writes `google-fonts-db.json`.
+
+### Screenshots and link preview
+
+- `npm run build:og` writes `public/og.png`, the 1200 × 630 link preview.
+- `npm run build:shots` writes `docs/screenshots/*.webp` from a running Pages build. It needs `cwebp` (`brew install webp`). Start the build first: `npm run build:pages && npx vite preview --port 4173`.
 
 ### GitHub Pages (static build)
 

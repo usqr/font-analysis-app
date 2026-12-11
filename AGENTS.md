@@ -235,3 +235,5 @@ Conventional commits (`feat:`, `fix:`, `chore:`, …).
 - Feedback goes to the GitHub issue forms in `.github/ISSUE_TEMPLATE/` (`src/lib/feedback.ts`). The category menu of a tile links to `classification.yml` with the `family` and `shown` fields filled from the URL.
 - The top bar has no "Design system" tab. The route `/design-system` still works.
 - `public/og.png` is the link preview. Make it again with `npm run build:og` after a brand change.
+- Analyze load errors (T-040): `useLibraryFont` returns `error` for the current id only. `AnalyzeView` then shows `analyze/LoadError.tsx` ("Try again", "Analyze another font", "Open the Library"), never the font from before.
+- README screenshots: `npm run build:shots` against a running Pages preview (needs `cwebp`).

@@ -8,6 +8,7 @@
   .start-title { margin: 0; font-size: var(--fs-24); font-weight: 600; letter-spacing: -0.02em; line-height: var(--lh-24); }
   .start-sub { margin: var(--sp-1) 0 0; color: var(--text-muted); }
   .start-sub a { color: var(--accent); }
+  .start-actions { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-2); }
   .start-error { margin: 0; padding: var(--sp-2) var(--sp-3); border-radius: var(--r-sm); background: color-mix(in srgb, var(--danger) 8%, transparent); color: var(--danger); }
   .drop {
     display: flex; flex-direction: column; align-items: center; gap: var(--sp-2);
