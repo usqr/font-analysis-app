@@ -3,6 +3,18 @@
 .lib-page {
   display: flex; flex-direction: column; height: 100%;
 
+  /* ───────────── Intro (first visit) ───────────── */
+  .intro {
+    display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-3) var(--sp-5);
+    padding: var(--sp-4) var(--sp-5);
+    border-bottom: 1px solid var(--border); background: var(--surface-2);
+  }
+  .intro-text { flex: 1 1 320px; min-width: 0; }
+  .intro-title { margin: 0; font-size: var(--fs-16); line-height: var(--lh-16); font-weight: 600; letter-spacing: -0.01em; }
+  .intro-sub { margin: var(--sp-1) 0 0; color: var(--text-muted); font-size: var(--fs-md); }
+  .intro-actions { display: flex; flex-wrap: wrap; gap: var(--sp-2); }
+  .intro-close { flex: none; }
+
   /* ───────────── Toolbar ───────────── */
   .toolbar {
     display: flex; flex-wrap: wrap; align-items: center; gap: var(--sp-2) var(--sp-3);
@@ -290,7 +302,10 @@
   }
   @media (max-width: 600px) {
     --tile-min: 148px;
-    .toolbar { padding-inline: var(--sp-4); }
+    .toolbar, .intro { padding-inline: var(--sp-4); }
+    /* The close button stays in the top corner, not on a row of its own. */
+    .intro { position: relative; padding-right: calc(var(--sp-4) + 36px); }
+    .intro-close { position: absolute; top: var(--sp-3); right: var(--sp-3); }
     .grid-scroll, .active-bar { padding-inline: var(--sp-4); }
     .dock { padding-inline: var(--sp-3); }
     .count { margin-left: 0; width: 100%; white-space: normal; }

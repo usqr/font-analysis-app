@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { createElement } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
-import { RepoLink } from '../src/components/RepoLink.tsx';
+import { FeedbackLink, RepoLink } from '../src/components/RepoLink.tsx';
 
 const html = renderToStaticMarkup(createElement(RepoLink));
 
@@ -18,4 +18,12 @@ test('RepoLink has an accessible name and a hidden icon', () => {
 test('RepoLink opens a new tab without an opener', () => {
   assert.match(html, /target="_blank"/);
   assert.match(html, /rel="noopener noreferrer"/);
+});
+
+test('FeedbackLink opens the issue forms in a new tab and has an accessible name', () => {
+  const link = renderToStaticMarkup(createElement(FeedbackLink));
+  assert.match(link, /href="https:\/\/github\.com\/usqr\/fontgauge\/issues\/new\/choose"/);
+  assert.match(link, /aria-label="Send feedback \(opens in a new tab\)"/);
+  assert.match(link, /rel="noopener noreferrer"/);
+  assert.match(link, /<svg[^>]*aria-hidden="true"/);
 });

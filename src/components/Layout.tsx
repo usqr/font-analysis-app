@@ -1,13 +1,12 @@
 import { Link, NavLink, Outlet } from 'react-router-dom';
 import { readJson, writeJson } from '../lib/storage';
 import { Brand } from './Brand';
-import { RepoLink } from './RepoLink';
+import { FeedbackLink, RepoLink } from './RepoLink';
 
 const NAV_ITEMS = [
   { to: '/', label: 'Library' },
   { to: '/analyze', label: 'Analyze' },
   { to: '/compare', label: 'Compare' },
-  { to: '/design-system', label: 'Design system' },
 ] as const;
 
 const THEMES = ['system', 'light', 'dark'] as const;
@@ -56,6 +55,7 @@ export function Layout() {
           ))}
         </nav>
         <ThemeSwitch />
+        <FeedbackLink />
         <RepoLink />
       </header>
       <div className="app-main">

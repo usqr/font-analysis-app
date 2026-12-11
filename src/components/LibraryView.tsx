@@ -3,6 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import type { FontCategory, FontFamily } from '../types';
 import { computeMetrics } from '../lib/api';
 import { IS_STATIC } from '../lib/env';
+import { categoryReportUrl } from '../lib/feedback';
 import { useToast } from '../lib/useToast';
 import { CAT_LABELS, clearChip, type ActiveChip } from '../lib/libraryFilters';
 import { nodeCategory, tileNode } from '../lib/filters/taxonomy';
@@ -14,6 +15,7 @@ import { FamilyTile, type TileMenu } from './library/FamilyTile';
 import { FilterSidebar } from './library/FilterSidebar';
 import { CategoryMenu, CompareMenu } from './library/LibraryMenus';
 import { BulkBar, CompareTray } from './library/Dock';
+import { Intro } from './library/Intro';
 import { LocalTools } from './library/LocalTools';
 import { useLibraryData } from './library/useLibraryData';
 import { useLibraryFilters } from './library/useLibraryFilters';
@@ -150,7 +152,8 @@ export function LibraryView() {
     // The checked item is the category that the tile shows (the tree node), not the file category.
     const name = menu.kind === 'cat' ? menu.family.familyName : '';
     const current = name ? nodeCategory(tileNode(facts.get(name)?.classes ?? new Set(), resolved.get(name))) : undefined;
-    return <CategoryMenu anchor={menu.anchor} title={title} current={current} onPick={pickCategory} onClose={close} />;
+    const reportUrl = name ? categoryReportUrl(name, current ? CAT_LABELS[current].long : 'none') : undefined;
+    return <CategoryMenu anchor={menu.anchor} title={title} current={current} reportUrl={reportUrl} onPick={pickCategory} onClose={close} />;
   };
 
   const tileMenu = (name: string): TileMenu | undefined =>
@@ -162,6 +165,7 @@ export function LibraryView() {
 
   return (
     <div className={`lib-page${bulk ? ' is-bulk' : ''}`}>
+      {data.fonts.length > 0 && <Intro fonts={data.fonts} />}
       <div className="toolbar">
         <button type="button" className="btn is-toggle" aria-expanded={sidebarOpen} aria-controls="lib-filters" onClick={() => setSidebarOpen((v) => !v)}>
           <Icon name="filters" />
