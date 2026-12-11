@@ -1,6 +1,6 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { fontScales, spreadLabels } from '../src/lib/compareLayout.ts';
+import { fitScales, fittedSize, fontScales, spreadLabels } from '../src/lib/compareLayout.ts';
 import { binValues, histogramPath } from '../src/lib/histogram.ts';
 
 test('fontScales gives pixels for each unit, and can match x-heights', () => {
@@ -10,6 +10,28 @@ test('fontScales gives pixels for each unit, and can match x-heights', () => {
   assert.equal(a * 500, 50);
   assert.ok(Math.abs(b * 800 - 50) < 1e-9);
   assert.deepEqual(fontScales([], 100, true), []);
+});
+
+test('fitScales makes the widest text fit the room, with the same ratio for each font', () => {
+  // Two fonts at 120px with 1172px and 1095px of text, in 1000px of room.
+  const ks = [120 / 2048, 120 / 2048];
+  const fitted = fitScales(ks, [20000, 18688], 1000);
+  const widths = fitted.map((k, i) => k * [20000, 18688][i]);
+  assert.ok(Math.abs(Math.max(...widths) - 1000) < 1e-9);
+  assert.ok(Math.abs(fitted[1] / fitted[0] - 1) < 1e-12);
+});
+
+test('fitScales does not change text that fits, or a room that is not known', () => {
+  const ks = [0.1, 0.05];
+  assert.equal(fitScales(ks, [5000, 8000], 600), ks);
+  assert.equal(fitScales(ks, [50000, 8000], 0), ks);
+  assert.equal(fitScales(ks, [50000, 8000], -40), ks);
+  assert.deepEqual(fitScales([], [], 100), []);
+});
+
+test('fittedSize names the size after the fit', () => {
+  assert.equal(fittedSize(120, 0.1, 0.1), '120px');
+  assert.equal(fittedSize(120, 0.1, 0.075), '90px (fitted from 120px)');
 });
 
 test('spreadLabels keeps a minimum gap and sorts from top to bottom', () => {
