@@ -39,6 +39,7 @@ function toLibraryFont(meta: StoredFontMeta, fonts: StoredFontMeta[], starredFam
 /**
  * Loads the library font `fontId` and gives it to `onFont`, with its stored
  * analysis when the library has one. A change of `reloadTick` loads it again.
+ * If the load fails, `error` has the reason, and `onFont` is not called.
  */
 export function useLibraryFont(
   fontId: string | undefined,
@@ -47,11 +48,13 @@ export function useLibraryFont(
 ) {
   const [loading, setLoading] = useState(false);
   const [lib, setLib] = useState<LibraryFont | null>(null);
+  const [failed, setFailed] = useState<{ fontId: string; message: string } | null>(null);
 
   useEffect(() => {
-    if (!fontId) { setLib(null); return; }
+    if (!fontId) { setLib(null); setFailed(null); return; }
     let cancelled = false;
     setLoading(true);
+    setFailed(null);
     Promise.all([fetchFontData(fontId), fetchDatabase()])
       .then(([data, db]) => {
         if (cancelled) return;
@@ -60,9 +63,12 @@ export function useLibraryFont(
         const meta = db.fonts.find((f) => f.id === fontId);
         setLib(meta ? toLibraryFont(meta, db.fonts, db.starredFamilies ?? []) : null);
         onFont(fontData, meta?.analysis);
+        // A retry changes only `reloadTick`, so remember the font here too: a failure before cleared it.
+        writeLastFont(fontId);
       })
       .catch((e) => {
         console.error('Failed to load font from library:', e);
+        if (!cancelled) setFailed({ fontId, message: e instanceof Error ? e.message : String(e) });
         // A stale id (font deleted or DB rebuilt) must not open again next time.
         if (readLastFont() === fontId) writeLastFont(null);
       })
@@ -72,5 +78,7 @@ export function useLibraryFont(
     return () => { cancelled = true; };
   }, [fontId, reloadTick, onFont]);
 
-  return { loading, lib };
+  // An error of an earlier id does not apply.
+  const error = failed && failed.fontId === fontId ? failed.message : null;
+  return { loading, lib, error };
 }

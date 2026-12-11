@@ -13,6 +13,7 @@ import { AddToCompare } from './analyze/AddToCompare';
 import { AnalysisArea } from './analyze/AnalysisPanel';
 import { AnalysisSide } from './analyze/AnalysisSide';
 import { FontHeader } from './analyze/FontHeader';
+import { LoadError } from './analyze/LoadError';
 import { LocalFontActions } from './analyze/LocalFontActions';
 import { SubTabs } from './analyze/SubTabs';
 import { useAnalysisTab } from './analyze/useAnalysisTab';
@@ -50,7 +51,7 @@ export function AnalyzeView() {
   const preview = usePreviewText();
   const {
     activeTab, setActiveTab, tabs, axes,
-    fontData, analysis, shownFont, analyzing, stale, features, rawMeta, axisValues, setAxisValue, setAxisValues, resetAxes, load, reset, loading, lib,
+    fontData, analysis, shownFont, analyzing, stale, features, rawMeta, axisValues, setAxisValue, setAxisValues, resetAxes, load, reset, loading, lib, error,
   } = useAnalysisTab(fontId, reloadTick);
 
   const instances = useMemo(() => (fontData ? readInstances(fontData.font) : []), [fontData]);
@@ -72,6 +73,7 @@ export function AnalyzeView() {
   if (loading) {
     return <div className="loading-state"><span className="spinner" aria-hidden="true" />Loading font from the library…</div>;
   }
+  if (error) return <LoadError message={error} onRetry={() => setReloadTick((n) => n + 1)} onOther={handleReset} />;
   if (!fontData) return <StartState onFontLoaded={load} />;
 
   return (

@@ -258,7 +258,9 @@ test.describe('Axis values in the URL', () => {
     const failed = page.waitForEvent('console', (m) => m.text().includes('Failed to load font'));
     await page.getByTestId('family-style-toggle').getByRole('button', { name: 'Upright' }).click();
     await failed;
-    await expect(slider(page)).toBeVisible();
+    // T-040: the page shows the error, not the font from before.
+    await expect(page.getByRole('heading', { level: 1, name: 'This font did not load' })).toBeVisible();
+    await expect(slider(page)).toHaveCount(0);
     await page.waitForTimeout(400);
     expect(axesOf(page)).toBeNull();
   });
